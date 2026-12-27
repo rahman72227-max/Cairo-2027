@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نظام بث قناة القاهرة (الثالثة) — 2027</title>
+
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            navy: '#1B365D',
+            slateBlue: '#2F5597',
+            studioBg: '#F4F6F9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', Tahoma, Arial, sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+    /* Print Styling for Official 9-Column Channel Sheet */
+    .print-only { display: none; }
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 10px !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      table.print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+      }
+      table.print-table th,
+      table.print-table td {
+        border: 1px solid #334155;
+        padding: 3px 5px;
+        text-align: right;
+        vertical-align: middle;
+      }
+      table.print-table th {
+        background-color: #1B365D !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      tr.print-adhan {
+        background-color: #FEF3C7 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      tr.print-locked {
+        background-color: #DCFCE7 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Hidden File Input for Colleague JSON Import -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden" onchange="handleColleagueFileImport(event)" />
+
+  <!-- Top Broadcast Header -->
+  <header class="no-print bg-navy text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center font-extrabold text-amber-400 text-lg shrink-0">
+          ق3
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold leading-tight truncate">نظام بث قناة القاهرة (الثالثة) — 2027</h1>
+          <p class="text-[11px] text-slate-300 truncate">الهيئة الوطنية للإعلام — قطاع القنوات الإقليمية</p>
+        </div>
+      </div>
+
+      <!-- Toolbar Actions -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="openWhatsappModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white text-xs font-bold px-2.5 py-2 rounded-xl flex items-center gap-1 shadow">
+          <span>💬</span>
+          <span>معدّين</span>
+        </button>
+        <button type="button" onclick="exportColleagueJson()" title="تصدير ملف الشغل لإرساله لزميل على الواتساب" class="bg-sky-600 hover:bg-sky-500 active:scale-95 transition text-white text-xs font-bold px-2.5 py-2 rounded-xl flex items-center gap-1 shadow">
+          <span>📤</span>
+          <span class="hidden sm:inline">تصدير ملف الشغل (لزميل)</span>
+          <span class="sm:hidden">تصدير لزميل</span>
+        </button>
+        <button type="button" onclick="triggerColleagueImport()" title="استيراد ملف شغل مستلم من زميل" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-white text-xs font-bold px-2.5 py-2 rounded-xl flex items-center gap-1 shadow">
+          <span>📥</span>
+          <span class="hidden sm:inline">استيراد ملف زميل</span>
+          <span class="sm:hidden">استيراد</span>
+        </button>
+        <button type="button" onclick="openResetConfirm()" title="إعادة تعيين اليوم للقالب الأصلي" class="bg-white/10 hover:bg-white/20 active:scale-95 transition text-white p-2 rounded-xl border border-white/15">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="no-print max-w-5xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
+
+    <!-- Date & Prayer Times Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-3">
+      <!-- Active Date Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-navy/5 border border-navy/10 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="bigDateBadge" class="text-sm sm:text-base font-extrabold text-navy">الجمعة 01 / 01 / 2027</span>
+        </div>
+        <span id="dstBadge" class="bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+          توقيت شتوي (UTC+2)
+        </span>
+      </div>
+
+      <!-- RTL Dropdown Date Picker (Day / Month / Year) -->
+      <div class="space-y-2">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="selDay" class="block text-[11px] font-bold text-slate-500 mb-1 text-center">اليوم</label>
+            <select id="selDay" class="w-full bg-slate-50 border border-slate-300 text-navy font-extrabold text-sm rounded-xl px-2 py-2.5 text-center focus:outline-none focus:ring-2 focus:ring-slateBlue"></select>
+          </div>
+          <div>
+            <label for="selMonth" class="block text-[11px] font-bold text-slate-500 mb-1 text-center">الشهر</label>
+            <select id="selMonth" class="w-full bg-slate-50 border border-slate-300 text-navy font-extrabold text-xs sm:text-sm rounded-xl px-1.5 py-2.5 text-center focus:outline-none focus:ring-2 focus:ring-slateBlue">
+              <option value="01">01 - يناير</option>
+              <option value="02">02 - فبراير</option>
+              <option value="03">03 - مارس</option>
+              <option value="04">04 - أبريل</option>
+              <option value="05">05 - مايو</option>
+              <option value="06">06 - يونيو</option>
+              <option value="07">07 - يوليو</option>
+              <option value="08">08 - أغسطس</option>
+              <option value="09">09 - سبتمبر</option>
+              <option value="10">10 - أكتوبر</option>
+              <option value="11">11 - نوفمبر</option>
+              <option value="12">12 - ديسمبر</option>
+            </select>
+          </div>
+          <div>
+            <label for="selYear" class="block text-[11px] font-bold text-slate-500 mb-1 text-center">السنة</label>
+            <select id="selYear" class="w-full bg-slate-50 border border-slate-300 text-navy font-extrabold text-sm rounded-xl px-2 py-2.5 text-center focus:outline-none focus:ring-2 focus:ring-slateBlue">
+              <option value="2026">2026</option>
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="stepDate(-1)" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-navy font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 transition">
+            ◀ السابق
+          </button>
+          <button type="button" onclick="stepDate(1)" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-navy font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 transition">
+            التالي ▶
+          </button>
+        </div>
+      </div>
+
+      <!-- 7-Day Quick Weekday Bar -->
+      <div id="weekdayBar" class="grid grid-cols-7 gap-1">
+        <button type="button" onclick="jumpToWeekday(6)" data-day="6" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">السبت</button>
+        <button type="button" onclick="jumpToWeekday(0)" data-day="0" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">الأحد</button>
+        <button type="button" onclick="jumpToWeekday(1)" data-day="1" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">الاثنين</button>
+        <button type="button" onclick="jumpToWeekday(2)" data-day="2" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">الثلاثاء</button>
+        <button type="button" onclick="jumpToWeekday(3)" data-day="3" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">الأربعاء</button>
+        <button type="button" onclick="jumpToWeekday(4)" data-day="4" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">الخميس</button>
+        <button type="button" onclick="jumpToWeekday(5)" data-day="5" class="wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border">الجمعة</button>
+      </div>
+
+      <!-- Prayer Times Bar -->
+      <div class="pt-2.5 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-slate-600">مواقيت صلاة القاهرة (الهيئة المصرية للمساحة)</span>
+          <span class="text-[11px] text-slate-400">تعديل ±1 دقيقة</span>
+        </div>
+        <div id="prayerBar" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Sticky Control Cards (16:00, 23:00, Adhan Check) -->
+    <section class="sticky top-0 z-30 bg-studioBg/95 backdrop-blur-sm py-1.5 -mx-1 px-1">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">تقفيل نشرة الرابعة (16:00)</div>
+            <div id="status16" class="text-sm font-extrabold text-emerald-700 font-mono">✔ 16:00:00</div>
+          </div>
+          <button type="button" id="btnFix16" onclick="autoLockTarget('16:00')" class="hidden bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-sm">
+            تقفيل 16:00
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">تقفيل أخبار القاهرة (23:00)</div>
+            <div id="status23" class="text-sm font-extrabold text-emerald-700 font-mono">✔ 23:00:00</div>
+          </div>
+          <button type="button" id="btnFix23" onclick="autoLockTarget('23:00')" class="hidden bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-sm">
+            تقفيل 23:00
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">فحص مواضع الأذان</div>
+            <div id="statusAdhan" class="text-sm font-extrabold text-emerald-700">✔ الأذانات مضبوطة</div>
+          </div>
+          <button type="button" id="btnFixAdhan" onclick="autoAlignAdhans()" class="hidden bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-sm">
+            ضبط الأذان
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Daily Shift Crew Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button type="button" onclick="toggleShiftPanel()" class="w-full px-4 py-3 flex items-center justify-between text-right hover:bg-slate-50 transition">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-navy/10 text-navy flex items-center justify-center font-bold text-xs">👥</span>
+          <span class="text-sm font-extrabold text-navy">بيانات الشفت اليومي (مخرجو التنفيذ والمراقبة)</span>
+        </div>
+        <span id="shiftChevron" class="text-slate-500 text-xs font-bold">▼ فتح</span>
+      </button>
+      <div id="shiftPanelBody" class="hidden border-t border-slate-100 p-4">
+        <div id="shiftFormGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- View Mode & Filler Visibility Toggles -->
+    <section class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+      <div class="grid grid-cols-2 gap-1.5 flex-1">
+        <button type="button" id="btnViewDetailed" onclick="setDetailMode(true)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-sm">
+          عرض مفصّل (كل التفاصيل)
+        </button>
+        <button type="button" id="btnViewCompact" onclick="setDetailMode(false)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+          عرض مختصر
+        </button>
+      </div>
+      <button type="button" id="btnToggleFillers" onclick="toggleFillers()" class="py-2 px-3.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-navy transition whitespace-nowrap">
+        👁️ إظهار الفواصل واللوجو
+      </button>
+    </section>
+
+    <!-- Main Broadcast Schedule List -->
+    <section id="scheduleSection" class="space-y-2.5"></section>
+
+    <!-- Collapsible Backup Tapes Panel (16 Tapes) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button type="button" onclick="toggleBackupPanel()" class="w-full px-4 py-3 flex items-center justify-between text-right hover:bg-slate-50 transition">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">📼</span>
+          <span class="text-sm font-extrabold text-navy">الشرائط الاحتياطية الثابتة (16 شريط)</span>
+        </div>
+        <span id="backupChevron" class="text-slate-500 text-xs font-bold">▼ فتح</span>
+      </button>
+      <div id="backupPanelBody" class="hidden border-t border-slate-100 p-3 overflow-x-auto">
+        <table class="w-full text-xs text-right border-collapse">
+          <thead>
+            <tr class="bg-navy text-white">
+              <th class="p-2 border border-slate-300">المكتبة</th>
+              <th class="p-2 border border-slate-300">المادة</th>
+              <th class="p-2 border border-slate-300 text-center">المدة</th>
+              <th class="p-2 border border-slate-300 text-center">رقم الشريط</th>
+              <th class="p-2 border border-slate-300 text-center">الجزء</th>
+              <th class="p-2 border border-slate-300">فريق العمل</th>
+              <th class="p-2 border border-slate-300">ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="backupTapesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Export Bar -->
+  <footer class="no-print fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center gap-2">
+      <button type="button" onclick="exportToExcel()" class="flex-1 bg-navy hover:bg-slateBlue active:scale-[0.98] transition text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-2 shadow-md">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>تحميل شيت Excel (RTL — 9 أعمدة)</span>
+      </button>
+      <button type="button" onclick="printSchedule()" class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition text-navy border border-slate-300 font-bold text-xs sm:text-sm py-3 px-3.5 rounded-xl flex items-center justify-center gap-1.5">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        <span>طباعة / PDF</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Full Edit Row Modal -->
+  <div id="editModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">تعديل بيانات الفقرة</h3>
+          <p id="editModalStartTime" class="text-xs text-amber-300 font-bold mt-0.5">التوقيت: 00:00:00</p>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">المادة المذاعة / اسم البرنامج</label>
+          <input type="text" id="edTitle" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">المدة (HH:MM:SS)</label>
+            <input type="text" id="edDuration" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-center font-mono font-bold text-sm focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+            <div class="grid grid-cols-4 gap-1 mt-1.5">
+              <button type="button" onclick="adjustModalDur(-300)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 rounded-lg">-5د</button>
+              <button type="button" onclick="adjustModalDur(-60)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 rounded-lg">-1د</button>
+              <button type="button" onclick="adjustModalDur(60)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 rounded-lg">+1د</button>
+              <button type="button" onclick="adjustModalDur(300)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 rounded-lg">+5د</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">المصدر / رقم الشريط (Source)</label>
+            <input type="text" id="edSource" placeholder="S7 / S32 / MC / Server / رقم الشريط" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الحلقة / الجزء</label>
+            <input type="text" id="edEpisode" placeholder="مثال: ج2 أو ستديو 11" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">إعادة / TC Out</label>
+            <input type="text" id="edRerun" placeholder="مثال: إعادة أو فولدر..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">فريق العمل (إعداد / تقديم / إخراج)</label>
+          <input type="text" id="edCrew" placeholder="أسماء فريق العمل..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">التفاصيل والضيوف والملاحظات</label>
+          <textarea id="edDetails" rows="3" placeholder="أسماء الضيوف، عناوين الفقرات، ملاحظات التنفيذ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-slateBlue focus:outline-none"></textarea>
+        </div>
+
+        <!-- Row Operations -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="moveEditingRow(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl">▲ أعلى</button>
+            <button type="button" onclick="moveEditingRow(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl">▼ أسفل</button>
+            <button type="button" onclick="addRowBelowEditing()" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2.5 py-2 rounded-xl">+ صف أسفل</button>
+          </div>
+          <button type="button" onclick="deleteEditingRow()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl">حذف الصف</button>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
+        <button type="button" onclick="saveEditModal()" class="flex-1 bg-navy hover:bg-slateBlue text-white font-bold py-2.5 rounded-xl text-sm shadow">حفظ التعديلات</button>
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Producer Import Modal -->
+  <div id="waModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-emerald-700 text-white px-4 py-3.5 flex items-center justify-between">
+        <h3 class="font-extrabold text-base">استيراد رسالة معدّ (واتساب)</h3>
+        <button type="button" onclick="closeWhatsappModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-amber-900">ابعت للمعدّين نموذج موحّد يملوه ويبعتوه على الواتساب</span>
+          <button type="button" onclick="copyProducerTemplate()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap shadow-xs">
+            نسخ نموذج رسالة للمعدّين
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اختر البرنامج (أو اتركه تلقائي ليتم مطابقته من الرسالة)</label>
+          <select id="waProgramSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الصق رسالة المعدّ هنا</label>
+          <textarea id="waRawText" rows="5" placeholder="البرنامج: صباح القاهرة&#10;المصدر: S7&#10;الحلقة: &#10;فريق العمل: ...&#10;الضيوف: ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+        </div>
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
+        <button type="button" onclick="applyWhatsappImport()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow">إدراج في الجدول</button>
+        <button type="button" onclick="closeWhatsappModal()" class="px-4 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4">
+      <h3 class="font-extrabold text-base text-navy">إعادة تعيين جدول اليوم؟</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">سيتم مسح التعديلات المحفوظة لهذا التاريخ والعودة إلى القالب الأسبوعي الأصلي ومواقيت الصلاة الافتراضية.</p>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="confirmResetDay()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm">نعم، إعادة تعيين</button>
+        <button type="button" onclick="closeResetConfirm()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print View -->
+  <div id="printArea" class="print-only p-2"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. SAFE STORAGE WRAPPER (localStorage + In-Memory Fallback)
+     *************************************************************************/
+    const memoryStore = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (memoryStore[key] || null);
+        } catch (e) {
+          return memoryStore[key] || null;
+        }
+      },
+      setItem(key, val) {
+        memoryStore[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      },
+      removeItem(key) {
+        delete memoryStore[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+    };
+
+    /*************************************************************************
+     * 2. EXACT EMBEDDED 7-DAY SCHEDULE & 16 BACKUP TAPES DATASET
+     *************************************************************************/
+    const SCHEDULE_DATA = {
+      days: {
+        "السبت": [
+          {t:"بداية_اليوم",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:04:00",s:"2725 /94",e:"ج 4",o:"",c:"تلاوة الشيخ / محمد محمود الطبلاوى",m:""},
+          {t:"عادي",n:"الان البرامج التعليميه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / فقه شافعى ع / ازهرى",d:"00:30:00",s:"64/17733",e:"ج2",o:"",c:"تقديم / محمد عمارة اخراج / عبير وجدى",m:""},
+          {t:"عادي",n:"مادة / حديث ث / ازهرى",d:"00:30:00",s:"94/22427",e:"ج1",o:"",c:"تقديم / عماد فتحى اخراج/ محمد فؤاد",m:""},
+          {t:"عادي",n:"مادة / برمجة 2 ث / بكالوريا",d:"00:30:00",s:"124/21687",e:"ج3",o:"",c:"تقديم / ايهاب المصرى اخراج / زينب بخيت",m:""},
+          {t:"عادي",n:"مادة / رياضيات / اعدادية",d:"00:30:00",s:"94/13212",e:"ج1",o:"",c:"تقديم / محمد حسن اخراج / وداد احمد",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:03:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:50:00",s:"S 7",e:"",o:"",c:"اعداد / أمنية الشيمي تقديم/ صلاح عبد الله إخراج/ ريهاف ابراهيم - دعاء كامل - محمد زرد",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / اهل الجنه",d:"00:30:00",s:"10015 /94",e:"ج2",o:"",c:"إعداد / إبراهيم السيد - الفت عبد الستار اخراج / غاده شلبى",m:""},
+          {t:"سنعود_ظهر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_ظهر",n:"آذان الظهر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_ظهر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_ظهر",n:"تنويه البرامج + لوحه وفنان",d:"00:06:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم التسجيلي سقارة",d:"00:35:00",s:"646 /94",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج +فقرة اغانى متنوعة",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / لايف استايل",d:"00:55:00",s:"S32",e:"",o:"",c:"إعداد / غادة محمد تقديم / دعاء حجاب إخراج/إيمان طلعت-عبيرفخري-نيفين هلال",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويهات البرامج+ اغانى متنوعة",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / شخصيات درامية",d:"00:43:00",s:"2173 /124",e:"",o:"",c:"",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه المشروعات القومية",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الكاميرا بين الناس",d:"00:55:00",s:"S7",e:"",o:"",c:"اعداد/ احمد الازهرى تقديم/ نشوى عاشور اخراج/ علاء عبد الرؤوف - محمد زرد",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو 11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقة (11) من كارتون الاطفال (الاسلام والمسلمون )الجزء الثانى",d:"00:12:00",s:"1847 /124",e:"ج5",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم التسجيلي مآذن وقباب",d:"00:12:00",s:"647 /94",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"فاصل دينى",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب_مستقل",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عادي",n:"تنويه البرامج +فواصل القاهرة الفاطمية",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بيت العيلة",d:"00:30:00",s:"Server فولدربيت العيلة",e:"",o:"",c:"تقديم/ علا عصام اعداد /هشام ابو رحاب - محمد عرابي إخراج / سالى حسن",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / سفير بلا سفارة",d:"00:40:00",s:"1091 /40",e:"",o:"",c:"اعداد / ايمان طلعت اخراج / لمياء صبري",m:""},
+          {t:"عادي",n:"فاصل دينى",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء_مستقل",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / العالم غنوة",d:"00:30:00",s:"Server",e:"",o:"فولدر العالم غنوه",c:"إعداد/ منال فراج - مها لبيب تقديم/ جيهان عزازى إخراج/ ايهاب الحريري - محمد صبرى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / سينمائيات",d:"00:30:00",s:"146 /124",e:"ج2",o:"اعادة",c:"اعداد / هبة خورشيد -علاء ذكى تقديم / دعاء حجاب اخراج /مجدى زكريا - جيهان ممدوح - اشرف نار",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7",e:"",o:"",c:"اعداد / محمد ابراهيم - رئيفة السيد تقديم / محمد آمين إخراج/أحمد صديق-منى فوده-نهى مجدي-هند سلام",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مواقف أنيس منصور ( حكايات حول العالم )",d:"00:35:00",s:"288 /94",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو قناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / كايروتيوب",d:"00:45:00",s:"S7",e:"",o:"",c:"تقديم / سمر طه اخراج/ وليد الاتربى -احمد حسن",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / اوبرا القاهرة",d:"00:30:00",s:"Server",e:"",o:"",c:"اخراج/ عمربسيونى- سالم سنوسى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S 7",e:"327 /40 328 /40",o:"411 /94 417 /94",c:"تحرير/دينا وجدى تقديم / سمر طه إخراج/ شيماء رفيق - حسين عبد الغفار",m:""},
+          {t:"عادي",n:"تنويه البرامج + اغانى متنوعة",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 18 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / حصاد مصر",d:"01:45:00",s:"Server",e:"",o:"إعادة",c:"اخراج / وسام ابراهيم - وليد عبد الرحيم",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"السهرة الدرامية ( انهم يقتلون الحب )",d:"01:30:00",s:"1233 /64 1234 /64",e:"مكتبة التليفزيون",o:"",c:"بطولة / فايزه كمال - عبد العزيز مخيون اخراج / الهام دراز",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:00",s:"2725 /94",e:"ج 2",o:"",c:"تلاوة الشيخ / على حجاج السويسى",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ],
+        "الأحد": [
+          {t:"بداية_اليوم",n:"لوجو القناة",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:30",s:"2725 /94",e:"ج 5",o:"",c:"تلاوة الشيخ / عبد الواحد ذكى راضى",m:""},
+          {t:"عادي",n:"الان البرامج التعليميه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / اصول دين ع / ازهرى",d:"00:30:00",s:"Server",e:"EDU179",o:"",c:"تقديم / احمد الجوهرى اخراج / نهلة عصام",m:""},
+          {t:"عادي",n:"مادة / بلاغة ث / ازهرى",d:"00:30:00",s:"94/14350",e:"ج2",o:"",c:"تقديم / سيد عبد اللطيف اخراج / عبد الحميد ابو ليله",m:""},
+          {t:"عادي",n:"مادة / لغة انجليزية 2ث / بكالوريا",d:"00:30:00",s:"94/16043",e:"ج2",o:"",c:"تقديم / خالد جوهر اخراج / نجلاء فتحى",m:""},
+          {t:"عادي",n:"مادة / لغة انجليزية / اعدادية",d:"00:30:00",s:"94/14779",e:"ج2",o:"",c:"تقديم / ايات الرفاعى اخراج / داليا سعيد",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:04:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:50:00",s:"S 7",e:"",o:"",c:"إعداد / نهلة البحيري - ريهام الشيخ تقديم / ايمن عبد الصادق إخراج/ ريهاف ابراهيم",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / على خطى الحبيب",d:"00:30:00",s:"5666 /124",e:"ج1",o:"",c:"اعداد/ رشا عبد الغنى تقديم / راندا ابو العز اخراج منال الوشاحى - عبير فخرى",m:""},
+          {t:"سنعود_ظهر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_ظهر",n:"آذان الظهر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_ظهر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_ظهر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / كايروتيوب",d:"00:45:00",s:"Server",e:"",o:"اعادة",c:"تقديم / سمر طه اخراج/ وليد الاتربى -احمد حسن",m:""},
+          {t:"عادي",n:"تنويه البرامج + لوحه وفنان",d:"00:04:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / هى والحياة",d:"00:52:00",s:"S32",e:"",o:"",c:"تقديم / امانى محمود اخراج / نهلة عبد الله",m:""},
+          {t:"عادي",n:"تنويه البرامج + همسه لصحتك",d:"00:02:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"فيلم تسجيلى عن التأمين الصحى الشامل",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / عيادة ق3",d:"00:45:00",s:"S7",e:"",o:"",c:"تقديم/ نشوى عاشور إخراج/ جيهان ممدوح - هانى السيد",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج+ فقرة اغانى متنوعة",d:"00:10:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الكاميرا بين الناس",d:"00:52:00",s:"S7",e:"",o:"",c:"اعداد/ سمية عبد الهادى - رئيفه السيد تقديم / عزه رمضان اخراج/ لبنى عبد الغفار - علي شعيب -نيفين حافظ",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو 11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج +لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقة (12) من كارتون الاطفال (الاسلام والمسلمون )الجزء الثانى",d:"00:16:00",s:"1847 /124",e:"ج6",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج+ فواصل القاهرة الفاطمية",d:"00:07:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"فاصل دينى",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب_مستقل",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عادي",n:"تنويه البرامج + لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / انتبهو يا سادة",d:"00:35:00",s:"Server",e:"",o:"",c:"اعداد / مايسة خليل تقديم / منى الطاهرى إخراج / نجلاء محروس",m:""},
+          {t:"عادي",n:"تنويه البرامج +فقرة اغانى متنوعة",d:"00:15:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الشوارع حواديت",d:"00:30:00",s:"Server",e:"",o:"",c:"اعداد/ حسام العاوى تقديم / هبه عز العرب اخراج/عبداللطيف ابوهميله- وليد امام",m:""},
+          {t:"سنعود_عشاء",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عشاء",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عشاء",n:"تنويه البرامج +فقرة اغانى متنوعة",d:"00:15:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / قصر الثقافة",d:"00:30:00",s:"354 /32",e:"",o:"",c:"إعداد/ وائل مفيد تقديم/ علا عصام إخراج/ منى محمد احمد",m:""},
+          {t:"عادي",n:"تنويه البرامج + لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7 663/ 94 664/ 94",e:"",o:"",c:"اعداد / اشرف عبد الموجود - رانيا فهمى تقديم / هالة فاروق اخراج / هانى عطوه-احمد بركات -على شعيب",m:""},
+          {t:"عادي",n:"تنويه البرامج +اغانى متنوعة",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / مسرح الزمن الجميل",d:"00:30:00",s:"Server",e:"",o:"",c:"اعداد / شيرين شعيب تقديم / جيهان عزازى اخراج / هانى فرج",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بانوراما رياضة",d:"00:45:00",s:"Server",e:"",o:"",c:"تقديم / ابراهيم صالح اخراج / هانى السيد - جمال فؤاد",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"جزء من حفل الفنانه اليسا",d:"00:30:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S7",e:"",o:"",c:"رئيس التحرير/ يسرا محمد - اشرف عبد الموجود تقديم/ ابراهيم صالح اخراج/ محمد حسن عبدالرحمن - محمد رمزى",m:""},
+          {t:"عادي",n:"تنويه البرامج+ فقرة اغانى متنوعة",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 19 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم العربى ( جحيم تحت الماء )",d:"02:10:00",s:"2424 /94 2425 /94",e:"",o:"",c:"بطولة / سمير صبرى - ليلى علوى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / فيديوكليب",d:"00:35:00",s:"2188 /94",e:"",o:"",c:"اعداد/ نجاة علي تقديم/ اميمه طنطاوى اخراج/ تامر جلهوم",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:00",s:"94/2725",e:"ج14",o:"",c:"تلاوة الشيخ / أحمد عامر",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ],
+        "الاثنين": [
+          {t:"بداية_اليوم",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:04:00",s:"2725 /94",e:"ج 16",o:"",c:"تلاوة الشيخ / احمد الرزيقى",m:""},
+          {t:"عادي",n:"الان البرامج التعليميه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / فقه حنفي ع / ازهري",d:"00:30:00",s:"94/14414",e:"ج1",o:"",c:"تقديم / منال شيب اخراج / شادية حلمي",m:""},
+          {t:"عادي",n:"مادة / صرف ث / ازهرى",d:"00:30:00",s:"17579/ 94",e:"ج3",o:"",c:"تقديم / محمود ربيع اخراج/ الهام يوسف",m:""},
+          {t:"عادي",n:"مادة / لغة عربية 2 ث / بكالوريا",d:"00:30:00",s:"124/15234",e:"ج3",o:"",c:"تقديم / محمد زيدان اخراج/ هيام سعد",m:""},
+          {t:"عادي",n:"مادة / لغة عربية 2 ث / بكالوريا",d:"00:30:00",s:"Server",e:"edu 126",o:"",c:"تقديم / تامر فارس اخراج / سامح شوقى",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:04:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:50:00",s:"S7",e:"",o:"",c:"إعداد / ثناء احمد - احمد كيشار تقديم / دينا مغربي إخراج/ ايمان عمار - كوثرالسنباطى - احمد حسين",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / واحة القلوب",d:"00:30:00",s:"10016 /94",e:"ج1",o:"",c:"إعداد / وداد حسن تقديم / عبير عطيه إخراج / منال الوشاحى - غاده شلبى",m:""},
+          {t:"سنعود_ظهر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_ظهر",n:"آذان الظهر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_ظهر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_ظهر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / عيادة ق3",d:"00:45:00",s:"Server",e:"",o:"اعادة",c:"تقديم/ نشوى عاشور إخراج/ جيهان ممدوح -هانى السيد",m:""},
+          {t:"عادي",n:"تنويه البرامج + لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / عشها صح",d:"00:55:00",s:"S7",e:"",o:"",c:"تقديم/ هبه الاخضر إعداد / هبه خورشيد - إخراج / ايمان احمد -عمرو شيحه -هيام منصور",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / شخصات دراميه",d:"00:30:00",s:"2203 /124",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الشوارع حواديت",d:"00:30:00",s:"Server",e:"",o:"اعادة",c:"اعداد/ حسام العاوى اخراج/عبداللطيف ابوهميله- وليد امام",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الكاميرا بين الناس",d:"00:52:00",s:"S7",e:"764 /64 1367 /94",o:"",c:"إعداد / منى مصريه - مها اسماعيل تقديم/ هبه الاخضر اخراج/ محمد عطيه - حسام ابو العلا",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو 11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو اكتوبر",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقة (13) من كارتون الاطفال (الاسلام والمسلمون )الجزء الثانى",d:"00:12:00",s:"1848 /124",e:"ج1",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم الروائى القصير ( طيور صغيرة )",d:"00:33:00",s:"947 /94",e:"",o:"",c:"بطولة / احمد بدير - انعام سالوسه اخراج / محمود ابراهيم",m:""},
+          {t:"سنعود_مغرب",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_مغرب",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_مغرب",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / شباب المستقبل",d:"00:30:00",s:"Server",e:"",o:"",c:"تقديم / هبه الاخضر اخراج / محمد نجم",m:""},
+          {t:"عادي",n:"تنويه البرامج +لوحه وفنان",d:"00:03:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بيوت مطمئنة",d:"00:12:00",s:"Server",e:"اعادة",o:"",c:"اخراج / ابراهيم علوان",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / شباب المبدعين",d:"00:30:00",s:"Server",e:"",o:"",c:"اعداد / علاء فؤاد تقديم / احمد الغمرى اخراج/ غاده الصباح - محمد صبرى",m:""},
+          {t:"سنعود_عشاء",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عشاء",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عشاء",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / رؤيه وطن",d:"00:30:00",s:"Server",e:"",o:"",c:"اعداد/ عزيمة البنا تقديم/ محمد آمين إخراج/ محمدعبدالمنعم - نفيسه لطفى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7",e:"",o:"",c:"اعدااد / محمد عرابي - اشرف عبد الموجود تقديم/ عبير محمود اخراج/ محمدرضوان-مرفت رشاد - مروه ربيع -أماني محمود يس",m:""},
+          {t:"عادي",n:"تنويه البرامج + اغانى متنوعة",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صندوق الدنيا",d:"00:45:00",s:"S7",e:"",o:"",c:"تقديم / عبير محمود اخراج/ وائل حسن - أحمد حسني",m:""},
+          {t:"عادي",n:"تنويه البرامج+فيلم تسجيلى الفلوكة 7",d:"00:14:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / رياضه× رياضه",d:"00:45:00",s:"S7 170 /94 171 / 94",e:"9888 /94 9889 /94 9890 /94",o:"",c:"تقديم / ايمن عبدالصادق اخراج/ هانى درويش- نهله سعيد - احمد نايل",m:""},
+          {t:"عادي",n:"تنويه البرامج + لوحه وفنان",d:"00:07:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S7",e:"342 /40 343 /40",o:"",c:"تحرير / وليد جمال - مارينا فيكتور تقديم/ صلاح عبدالله إخراج/ابراهيم علوان- نهله سعيد - مروة القاضى",m:""},
+          {t:"عادي",n:"تنويه البرامج + اغانى متنوعة",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 20 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية ( حبك انت شكل تانى ) للفنانه نجاة الصغيرة",d:"01:00:00",s:"7829 /94",e:"مكتبة الفيديو",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم العربى ( قصه ممنوعه )",d:"01:45:00",s:"1629 /124",e:"مكتبة اقليمية",o:"",c:"بطولة / ماجده - شكرى سرحان اخراج / طلبه رضوان",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:30",s:"2725 /94",e:"ج18",o:"",c:"تلاوة الشيخ / الشحات انور",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ],
+        "الثلاثاء": [
+          {t:"بداية_اليوم",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:00",s:"2725 /94",e:"جـ 1",o:"",c:"تلاوة الشيخ / عبد الباسط عبد الصمد",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الأن البرامج التعليمية",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / لغة عربية ع / ازهرى",d:"00:30:00",s:"124/262",e:"ج1",o:"",c:"تقديم / محمود ربيع اخراج / الهام يوسف",m:""},
+          {t:"عادي",n:"مادة / فقه مالكي ث / ازهرى",d:"00:30:00",s:"6188/ 124",e:"ج2",o:"",c:"تقديم / محمد عمارة اخراج / عبير وجدي",m:""},
+          {t:"عادي",n:"مادة / رياضيات 2 ث / بكالوريا",d:"00:30:00",s:"8533/ 124",e:"ج4",o:"",c:"تقديم / وليد صبحي اخراج / سماح رمضان",m:""},
+          {t:"عادي",n:"مادة / علوم / اعدادية",d:"00:30:00",s:"124/27400",e:"ج1",o:"",c:"تقديم / محمد عبدالقوى اخراج / عماد قابيل",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:03:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:50:00",s:"S7",e:"600 /124 مكتبة الفيديو",o:"",c:"إعداد / منال فراج تقديم / دينا مغربى إخراج/ شيرين ابراهيم-سحرابراهيم-رشا ناير-احمد فتحى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / فى حب الرسول",d:"00:30:00",s:"10 /64",e:"",o:"",c:"إعداد / ايمان عادل - منى فاروق تقديم / هبه فهمى إخراج / ايمان احمد - ريهام عطا الله",m:""},
+          {t:"سنعود_ظهر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_ظهر",n:"آذان الظهر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_ظهر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_ظهر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / رياضه× رياضه",d:"00:45:00",s:"Server",e:"",o:"اعادة",c:"تقديم / ايمن عبدالصادق اخراج/ هانى درويش-احمد نايل",m:""},
+          {t:"عادي",n:"تنويه البرامج + يلا نلف مصر",d:"00:04:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بيت العز",d:"00:52:00",s:"S32",e:"",o:"",c:"إعداد / وسام كرم تقديم / جيهان عزازى إخراج / فيفيان نبيل - منار سعد - نجى الجابرى",m:""},
+          {t:"عادي",n:"تنويه البرامج + همسه لصحتك",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"فيلم تسجيلى عن التأمين الصحى الشامل",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / عيادة ق3",d:"00:45:00",s:"S7",e:"",o:"",c:"تقديم/ عصمت سالم إخراج/ جيهان ممدوح -هانى السيد",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج+ فقرة اغانى متنوعة",d:"00:10:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الكاميرا بين الناس",d:"00:52:00",s:"S7",e:"297 /40 298 /40",o:"395 /40 396 /40",c:"اعداد/ ايمان عثمان- وليد الشحات- محمود هلال تقديم/ نشوى عاشور- اخراج/ عبير نصر- علاء عبد الرؤوف",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو 11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقة (14) من كارتون الاطفال (الاسلام والمسلمون )الجزء الثانى",d:"00:12:00",s:"1848 /124",e:"ج2",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / تحيه للوطن",d:"01:00:00",s:"S7",e:"",o:"",c:"تقديم / هاله فاروق اخراج / كمال الشرقاوى",m:""},
+          {t:"سنعود_مغرب",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_مغرب",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_مغرب",n:"تنويه البرامج + اغانى متنوعة",d:"00:10:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / مقالى",d:"00:30:00",s:"Server",e:"",o:"",c:"اعداد / وائل مفيد -اخراج/ مروه القاضى",m:""},
+          {t:"سنعود_عشاء",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عشاء",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عشاء",n:"تنويه البرامج + اغانى متنوعة",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / فنون",d:"00:30:00",s:"10892 /124 + Server",e:"",o:"",c:"اعداد / سميه عبد الهادى تقديم/ اميمة طنطاوي -اخراج/ هشام العراقى - نهله طنطاوى- رباب فريد",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو اكتوبر",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7",e:"1121 /64 1130 /64",o:"",c:"إعداد/ حاتم عزالدين - عزيز السيد تقديم/ سمر طه - إخراج/ هشام العراقى -هشام انيس - وسام ابراهيم- مروة مصطفى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / فيها حاجه حلوه",d:"00:35:00",s:"1161 /94",e:"ج2",o:"",c:"إعداد/ رشا محمدى تقديم / ايمن عبد الصادق إخراج / هناء مصطفى - شريف محمد - منى عوض",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مواقف أنيس منصور ( رحلات حول العالم )",d:"00:35:00",s:"7841 /124",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"جزء من حفل الفنان محمد منير",d:"00:45:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:04:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S 7",e:"",o:"",c:"تحرير / عزيز السيد - رانيا فهمى تقديم / هبه فهمى إخراج/ شرف الهم - محمد البدرى",m:""},
+          {t:"عادي",n:"تنويه البرامج + اغانى متنوعة",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 21 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية أم كلثوم ( للصبر حدود )",d:"01:00:00",s:"6405 /94",e:"مكتبة الفيديو",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم العربى ( رجل له ماضى )",d:"01:40:00",s:"1366 /124",e:"مكتبة اقليمية",o:"",c:"بطولة / ليلى علوى - كمال الفيشاوى اخرالج / احمد يحيى",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:04:00",s:"2725 /94",e:"ج2",o:"",c:"تلاوة الشيخ / على حجاج السويسى",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ],
+        "الأربعاء": [
+          {t:"بداية_اليوم",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:30",s:"2725 /94",e:"ج 13",o:"",c:"تلاوة الشيخ / ابو العينين شعيشع",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الان البرامج التعليميه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / نحو ث / ازهرى",d:"00:30:00",s:"14348/ 94",e:"ج1",o:"",c:"تقديم / سيد عبد اللطيف اخراج / عبد الحميد ابو ليلة",m:""},
+          {t:"عادي",n:"مادة / فقه حنفي ث / ازهرى",d:"00:30:00",s:"16378/ 94",e:"ج2",o:"",c:"تقديم / عمارة عبد اللطيف اخراج / لمياء وفيق",m:""},
+          {t:"عادي",n:"مادة / علم نفس 2 ث / بكالوريا",d:"00:30:00",s:"20781/ 124",e:"ج3",o:"",c:"تقديم / محمد جاد الرب اخراج / امينة جمال",m:""},
+          {t:"عادي",n:"مادة / علوم اعدادية / لغات",d:"00:30:00",s:"14618/ 94",e:"ج2",o:"",c:"تقديم / علاء احمد اخراج / تامر غنيم",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:03:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:50:00",s:"S7",e:"",o:"",c:"اعداد/ مايسة خليل- ايمان طلعت تقديم /ايمن عبد الصادق إخراج / وليد الاتربى - هبة السيد- سيلفيا عاطف",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / روضة الرحمن",d:"00:30:00",s:"10349/ 64",e:"ج2",o:"",c:"إعداد / هانى شاكر إخراج / اشرف نجم",m:""},
+          {t:"سنعود_ظهر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_ظهر",n:"آذان الظهر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_ظهر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_ظهر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / عيادة ق3",d:"00:45:00",s:"Server",e:"",o:"اعادة",c:"تقديم/ عصمت سالم إخراج/ جيهان ممدوح -هانى السيد",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:03:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بيتى جنتى",d:"00:55:00",s:"S32",e:"",o:"",c:"إعداد / مايسه خليل تقديم / عبير عطيه إخراج/ سلقيا عاطف - هبة السيد",m:""},
+          {t:"عادي",n:"تنويه البرامج+ فقرة اغانى متنوعة",d:"00:08:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / شخصيات دراميه",d:"00:45:00",s:"2204 /124",e:"",o:"",c:"",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج+ فقرة اغانى متنوعة",d:"00:07:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الكاميرا بين الناس",d:"00:55:00",s:"S7",e:"",o:"",c:"اعداد / امنيه الشيمى - معتز عبد الموجود تقديم/ صلاح عبد الله اخراج / حسين عبد الغفار-حسام حسن - احمد بكر",m:""},
+          {t:"عادي",n:"تنويه البرامج +لوحه وفنان",d:"00:03:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"آذانات",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج +لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقة (9) من كارتون الاطفال (الاسلام والمسلمون )الجزء الثانى",d:"00:12:00",s:"1846 /124",e:"ج3",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج+ فواصل القاهرة الفاطمية",d:"00:06:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"فاصل دينى",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب_مستقل",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم التسجيلى بليغ حمدى",d:"00:35:00",s:"645 /94",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / اصل الحكاية",d:"00:30:00",s:"872 /64",e:"",o:"اعادة",c:"اعداد / ايمان طلعت اخراج / لمياء صبري",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / مقالى",d:"00:30:00",s:"Server",e:"",o:"اعادة",c:"اعداد / وائل مفيد -اخراج/ مروه القاضى",m:""},
+          {t:"سنعود_عشاء",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عشاء",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عشاء",n:"تنويه البرامج+ فقرة اغانى متنوعة",d:"00:10:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / مواقف انيس منصور",d:"00:30:00",s:"7841 /124",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7",e:"",o:"",c:"إعداد/ نهلة البحيرى - رشا محمدي تقديم/ راندا أبو العز - اخراج/ نصرالتلبانى - محمد شعيب - احمد الانصارى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / آلة الزمن",d:"00:30:00",s:"Server",e:"فولدر آلة الزمن",o:"",c:"تقديم / دعاء حجاب اخراج / عطية عبد الموجود",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / ليلة فن",d:"00:30:00",s:"Server",e:"",o:"",c:"إعداد/ نجاة شمحوط إخراج / حسام حسن - احمد العالكي",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / رياضه × رياضه",d:"00:45:00",s:"9662/ 124 9661/ 124",e:"",o:"",c:"اعداد / احمد مصطفى تقديم / ابراهيم صالح اخراج/ أحمد الأنصارى-وليد عبدالرحيم",m:""},
+          {t:"عادي",n:"تنويه البرامج+فواصل القاهرة الفاطمية",d:"00:05:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S 7",e:"110 /40 521/ 94",o:"",c:"المحرر / نورا بلال - معتز عبد الموجود قارئ النشرة / راندا ابو العز إخراج/ محمد البدري- أيمن فرج الله - رحاب فتحي",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 15 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية ( حبيبى يا متغرب ) للفنانه فايزه احمد",d:"00:45:00",s:"10083 /94",e:"مكتبة الفيديو",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم العربى ( ريا وسكينه )",d:"01:55:00",s:"2452 /124",e:"مكتبة اقليمية",o:"",c:"بطولة / شريهان - يونس شلبى",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:04:00",s:"2725 /94",e:"ج 14",o:"",c:"تلاوة الشيخ / احمد عامر",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ],
+        "الخميس": [
+          {t:"بداية_اليوم",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:04:00",s:"2725 /94",e:"ج 5",o:"",c:"تلاوة الشيخ / عبد الواحد ذكى راضى",m:""},
+          {t:"عادي",n:"الان البرامج التعليميه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / فقه شافعي ع / ازهرى",d:"00:30:00",s:"17866/ 124",e:"ج1",o:"",c:"تقديم / محمد عمارة اخراج / عبير وجدي",m:""},
+          {t:"عادي",n:"مادة / توحيد ث / ازهرى",d:"00:30:00",s:"3305/ 124",e:"ج3",o:"",c:"تقديم / منال شيب اخراج/ امنية جمال",m:""},
+          {t:"عادي",n:"مادة / فيزياء 2 ث / بكالوريا",d:"00:30:00",s:"15287/ 124",e:"ج2",o:"",c:"تقديم / احمد جمال اخراج / سماح رمضان",m:""},
+          {t:"عادي",n:"مادة / رياضيات اعدادية/ لغات",d:"00:30:00",s:"21469/ 94",e:"ج2",o:"",c:"تقديم / ريهام كشك اخراج / لمياء وفيق",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:04:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:50:00",s:"S7",e:"",o:"",c:"إعداد / انعام القاضى تقديم / امانى محمود - هبه فهمى إخراج/ محمد شبانة - ايمان فرج - ايناس مفيد",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / جدد حياتك",d:"00:30:00",s:"6756 /124",e:"ج4",o:"",c:"اعداد/ هانى شاكر تقديم / صلاح عبد الله اخراج/ نهلة عبد الله",m:""},
+          {t:"سنعود_ظهر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_ظهر",n:"آذان الظهر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_ظهر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_ظهر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / رياضه × رياضه",d:"00:45:00",s:"Server",e:"",o:"اعادة",c:"تقديم / ابراهيم صالح اخراج/ أحمد الأنصارى-وليد عبدالرحيم",m:""},
+          {t:"عادي",n:"تنويه البرامج+ لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / عش الحب",d:"00:55:00",s:"S32",e:"",o:"",c:"إعداد / مها اسماعيل تقديم / اميمه طنطاوى إخراج / حنان حسن - جيهان سنبل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أية وحكاية",d:"00:30:00",s:"Server",e:"",o:"",c:"اخراج / ناهد عامر",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الثالثة زمان",d:"00:30:00",s:"Server",e:"",o:"",c:"إعداد / انعام القاضى تقديم / امانى محمود- هبه فهمى إخراج/ محمد شبانة-ايمان فرج-ايناس مفيد",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / الكاميرا بين الناس",d:"00:52:00",s:"S7",e:"",o:"",c:"اعداد / سامية سرية - هناء عبد الفتاح اخراج / جيهان سنبل -هانزادة عبد الرحمن-رشا الشربتلي",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقة (10) من كارتون الاطفال (الاسلام والمسلمون )الجزء الثانى",d:"00:11:00",s:"1847 /124",e:"ج4",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / يلا يا شباب",d:"01:00:00",s:"S7",e:"",o:"",c:"تقديم / اميمة طنطاوى اخراج/ حسين عبد الغفار- محمد شبانه- ميادة نصر",m:""},
+          {t:"سنعود_مغرب",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_مغرب",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_مغرب",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / افلام واغانى",d:"00:30:00",s:"Server",e:"",o:"",c:"تقديم / سمر طه اعداد / وائل منير اخراج / وليد امام - رشا الشربتلى",m:""},
+          {t:"عادي",n:"فاصل دينى",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء_مستقل",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / فوتوجرافيا",d:"00:30:00",s:"Server",e:"",o:"فولدر فوتوجرافيا",c:"اعداد / صفاء محمود اخراج/ طارق سلام",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / تراثنا",d:"00:30:00",s:"Server",e:"",o:"",c:"اعداد / هاله الجميل - رشا عبد الغنى اخراج/ريهام عبد الستار-ابتسام أنور-مروة مصطفى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7",e:"",o:"",c:"إعداد/ هالة الجميل - منتصر سويكر تقديم/ عبير محمود اخراج / شيماء الاحمدى-ابتسام انور - حازم حافظ",m:""},
+          {t:"عادي",n:"تنويه البرامج + الفلوكة 9",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / طرب",d:"00:45:00",s:"S7",e:"745 /40",o:"",c:"تقديم/ نشوى عاشور اعداد واخراج/ عبير متولى",m:""},
+          {t:"عادي",n:"تنويه البرامج + يلا نلف مصر",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / رياضه × رياضه",d:"00:40:00",s:"S7",e:"",o:"",c:"إعداد/ باسم عفيفى تقديم/عصمت سالم اخراج/ احمدالشرقاوى -اميرقويطه",m:""},
+          {t:"عادي",n:"تنويه البرامج + اغانى متنوعة",d:"00:09:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S7",e:"295 /94 296 /94",o:"684 /40 685 /40",c:"إعداد/ احمد الازهرى - منتصر سويكر تقديم/ شيرين فاروق اخراج/ عصام السيد - محمد سمير- رحاب فتحى",m:""},
+          {t:"عادي",n:"تنويه البرامج + اغانى متنوعة",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 16 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"المسرحية الكوميدية ( الدلوعة )",d:"02:50:00",s:"1892 /124 1672 /94",e:"مكتبه اقليميه",o:"",c:"بطولة / فريد شوقى - نيللى- ابة بكر عزت",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:00",s:"Server",e:"",o:"",c:"تلاوة الشيخ / محمود الحصرى",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ],
+        "الجمعة": [
+          {t:"بداية_اليوم",n:"القرآن الكريم",d:"00:04:30",s:"2725 /94",e:"ج2",o:"",c:"تلاوة الشيخ / على حجاج السويسى",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الان البرامج التعليميه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"مادة / تجويد ع / ازهرى",d:"00:30:00",s:"14178/ 124",e:"ج3",o:"",c:"تقديم / صبري رجب اخراج/ هيام سعد",m:""},
+          {t:"عادي",n:"مادة / ادب ونصوص ث / ازهري",d:"00:30:00",s:"13542/ 64",e:"ج2",o:"",c:"تقديم / احمد العربي اخراج / وداد احمد",m:""},
+          {t:"عادي",n:"مادة / رياضيات 2 ث / بكالوريا",d:"00:30:00",s:"8533/ 124",e:"ج1",o:"",c:"تقديم / وليد صبحي اخراج / سماح رمضان",m:""},
+          {t:"عادي",n:"مادة / علوم / اعدادية",d:"00:30:00",s:"27400/ 124",e:"ج2",o:"",c:"تقديم / عبير وجدي اخراج / عماد قابيل",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية بلادى بلادى انغام",d:"00:03:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / امم امثالكم",d:"00:17:00",s:"Server",e:"",o:"",c:"اخراج / ابراهيم علوان",m:""},
+          {t:"عادي",n:"تنويهات البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / صباح القاهرة",d:"01:05:00",s:"S 7",e:"",o:"",c:"إعداد / محمد على سلمان - هبه فريد تقديم / علا عصام - إخراج/ حنان غانم -ولاء فوزي- امنيه احمد",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة + ادعية دينية",d:"00:15:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الان نقل شعائر صلاة الجمعه",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"شعائر صلاة الجمعه",d:"01:00:00",s:"MC",e:"",o:"",c:"الضم من بدايه القرآن الكريم",m:""},
+          {t:"أذان_ظهر_جمعة",n:"أذان الظهر+ دعاء",d:"00:00:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"بعد_أذان_ظهر_جمعة",n:"لوجو القناة + ادعية دينية",d:"00:10:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / طريق الحياة",d:"00:30:00",s:"1051 /94",e:"ج2",o:"",c:"إعداد / هدى حسين تقديم / عبير ابراهيم إخراج / فاتن مسعود - لميس مجاهد",m:""},
+          {t:"عادي",n:"تنويه البرامج+فواصل القاهرة الفاطمية",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بيوت مطمئنة",d:"00:10:00",s:"Server",e:"",o:"",c:"اخراج / ابراهيم علوان",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم العربى ( الفرسان الثلاثة )",d:"01:35:00",s:"1788 /124",e:"مكتبة اقليمية",o:"",c:"",m:""},
+          {t:"سنعود_عصر",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عصر",n:"آذان العصر+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عصر",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عصر",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / نص الدنيا",d:"00:55:00",s:"1034 / 64",e:"",o:"",c:"إعداد / شيرين عامر تقديم / عبير عطيه إخراج/ جيهان سنبل",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الضم على قطاع الاخبار",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"نشرة الرابعة من قطاع الاخبار",d:"00:30:00",s:"MC",e:"ستديو11",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / فيها حاجه حلوه",d:"00:30:00",s:"1161 /94",e:"ج3",o:"اعاده",c:"إعداد/ رشا محمدى تقديم / ايمن عبد الصادق إخراج / هناء مصطفى - شريف محمد - منى عوض",m:""},
+          {t:"سنعود_مغرب",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_مغرب",n:"آذان المغرب+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"بصوت الشيخ / محمد رفعت",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_مغرب",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_مغرب",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / حصاد مصر",d:"01:45:00",s:"S7",e:"",o:"",c:"اخراج / وسام ابراهيم - وليد عبد الرحيم",m:""},
+          {t:"سنعود_عشاء",n:"سنعود",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"أذان_عشاء",n:"آذان العشاء+ دعاء",d:"00:04:00",s:"Server",e:"آذانات",o:"",c:"",m:"شريط الاذنات 171/ 32"},
+          {t:"عدنا_عشاء",n:"عدنا",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"بعد_أذان_عشاء",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / سينمائيات",d:"00:30:00",s:"146 /124",e:"ج2",o:"",c:"اعداد / هبة خورشيد -علاء ذكى تقديم / دعاء حجاب اخراج /مجدى زكريا - جيهان ممدوح - اشرف نار",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / القاهرة هذا المساء",d:"01:30:00",s:"S7",e:"",o:"",c:"إعداد/ محمد على - محمد ابراهيم تقديم/ شيرين فاروق اخراج / محجوب سعدة- كمال الشرقاوي - سامح نبيل",m:""},
+          {t:"عادي",n:"تنويه البرامج +فقرة اغانى متنوعة",d:"00:12:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / مصر المستقبل",d:"00:30:00",s:"Server",e:"",o:"اعادة",c:"اخراج / مروة مصطفى",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / بحر النجوم",d:"00:30:00",s:"Server",e:"",o:"فولدر بحرالنجوم",c:"اعداد / صفاء محمود اخراج/ تامر امام - طارق سلام",m:""},
+          {t:"عادي",n:"تنويه البرامج +يلا نلف مصر",d:"00:06:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / افلام واغانى",d:"00:30:00",s:"Server",e:"",o:"اعادة",c:"تقديم / سمر طه اعداد / وائل منير اخراج / وليد امام - رشا الشربتلى",m:""},
+          {t:"عادي",n:"تنويه البرامج + لوحه وفنان",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"برنامج / أخبار القاهرة",d:"00:55:00",s:"S7 871 / 94",e:"612 /40 613 /40",o:"614 /40 615 /40",c:"اعداد / محمد على تقديم / احمد الغمرى إخراج/ عمرو طنطاوى - مياده نصر",m:""},
+          {t:"عادي",n:"تنويه البرامج + فقرة اغانى متنوعة",d:"00:05:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الحلقه( 17 ) من المسلسل العربى ( بالحجم العائلى )",d:"00:35:00",s:"Server",e:"",o:"",c:"بطولة/ يحيى الفخرانى - ميرفت آمين اخراج / هاله خليل",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:02:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"اغنية ( بعيد عنك ) أم كلثوم",d:"00:45:00",s:"1343 /124",e:"مكتبة الفيديو",o:"",c:"",m:""},
+          {t:"عادي",n:"تنويه البرامج",d:"00:01:00",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"الفيلم العربى ( عنتر شايل سيفه )",d:"01:40:00",s:"2473 /124",e:"مكتبة اقليمية",o:"",c:"بطولة/عادل امام - نورا",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"القرآن الكريم",d:"00:03:00",s:"2725 /94",e:"ج 10",o:"",c:"تلاوة الشيخ / محمود على البنا",m:""},
+          {t:"عادي",n:"لوجو القناة",d:"00:00:30",s:"Server",e:"",o:"",c:"",m:""},
+          {t:"عادي",n:"السلام الجمهوري",d:"00:01:00",s:"Server",e:"الثالثة",o:"",c:"",m:""}
+        ]
+      },
+      backups: [
+        ["مكتبة إقليمية","أفلام تسجيلية","01:30:00","2466/ 94","","","الشعب هوالبطل- البحرية المصرية- مراكز ومؤتمرات- صناع الأمل"],
+        ["مكتبة إقليمية","أفلام تسجيلية","02:00:00","1310/ 124","","","فولدر إنجازات ومشروعات"],
+        ["مكتبة إقليمية","تنويهات برامج القناة","-","202 / 32","","",""],
+        ["مكتبة إقليمية","كنوز مصرية","00:23:00","10296 / 124","ج 1","إخراج / محيي سعد","متحف أحمد شوقي"],
+        ["مكتبة إقليمية","كنوز مصرية","00:15:00","4903 / 94","ج 3","إخراج / محيي سعد","متحف أم كلثوم"],
+        ["مكتبة إقليمية","كنوز مصرية","00:19:00","6435 / 32","ج 3","إخراج / محيي سعد","قصر الأمير طاز"],
+        ["مكتبة إقليمية","مآذن وقباب","00:11:59","4548 / 94","ج 1","إخراج / محيي سعد","مسجد ومدرسة قلاوون"],
+        ["مكتبة إقليمية","شخصيات درامية","00:40:00","2208 /124","","",""],
+        ["مكتبة فيديو","شخصيات درامية","00:40:00","2189 /124","","",""],
+        ["مكتبة إقليمية","أفلام تسجيلية","00:17:25","646 / 94","ج 1","","مكتبة الأزهر"],
+        ["مكتبة إقليمية","أفلام تسجيلية","00:30:00","645 / 94","ج 2","","المتحف القبطي"],
+        ["مكتبة إقليمية","أحتياطى تسجيل الرئيس","00:17:04","1675 /94","","",""],
+        ["مكتبة إقليمية","أحتياطى تسجيل الرئيس","00:10:29","1676 /94","","",""],
+        ["مكتبة إقليمية","أحتياطى تسجيل الرئيس","00:07:15","1677 /94","","",""],
+        ["","تنويهات القناه","00:05:13","1679 /94","","",""],
+        ["","مواد أحتياطي 2314/ 94","","","","",""]
+      ]
+    };
+
+    /*************************************************************************
+     * 3. DATE & PRAYER TIME CALCULATOR (CAIRO - EGYPTIAN SURVEY)
+     *************************************************************************/
+    const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const PRAYER_NAMES = {
+      fajr: 'الفجر',
+      dhuhr: 'الظهر',
+      asr: 'العصر',
+      maghrib: 'المغرب',
+      isha: 'العشاء'
+    };
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = String(dateStr).split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function formatDateYMD(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateDMY(dateStr, sep = '/') {
+      const [y, m, d] = dateStr.split('-');
+      return `${d}${sep}${m}${sep}${y}`;
+    }
+
+    function formatArabicDateFull(dateStr) {
+      const dayName = ARABIC_DAYS[parseLocalDate(dateStr).getDay()];
+      return `${dayName} ${formatDateDMY(dateStr, ' / ')}`;
+    }
+
+    function daysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function populateDayDropdown(year, month, selectedDay) {
+      const selDay = document.getElementById('selDay');
+      const maxDays = daysInMonth(year, month);
+      const clampedDay = Math.min(selectedDay, maxDays);
+      selDay.innerHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const val = String(d).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        if (d === clampedDay) opt.selected = true;
+        selDay.appendChild(opt);
+      }
+      return clampedDay;
+    }
+
+    function isEgyptDST(dateStr) {
+      return dateStr >= '2027-04-30' && dateStr <= '2027-10-28';
+    }
+
+    function dtr(d) { return (d * Math.PI) / 180.0; }
+    function rtd(r) { return (r * 180.0) / Math.PI; }
+
+    function julianDate(year, month, day) {
+      let y = year, m = month;
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + B - 1524.5;
+    }
+
+    function sunPosition(jd) {
+      const D = jd - 2451545.0;
+      const g = (357.529 + 0.98560028 * D) % 360;
+      const q = (280.459 + 0.98564736 * D) % 360;
+      const L = (q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g))) % 360;
+      const e = 23.439 - 0.00000036 * D;
+      const RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15.0;
+      let raNorm = RA % 24;
+      if (raNorm < 0) raNorm += 24;
+      const decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+      let eqT = q / 15.0 - raNorm;
+      if (eqT > 12) eqT -= 24;
+      if (eqT < -12) eqT += 24;
+      return { decl, eqT };
+    }
+
+    function computeCairoPrayers(dateStr, offsets = {}) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const lat = 30.0444;
+      const lon = 31.2357;
+      const tz = isEgyptDST(dateStr) ? 3 : 2;
+      const jd = julianDate(y, m, d) - lon / (15 * 24);
+      const { decl, eqT } = sunPosition(jd + 0.5);
+      const dhuhrH = 12 + tz - lon / 15.0 - eqT;
+
+      function hourAngle(angle) {
+        const cosH = (Math.sin(dtr(angle)) - Math.sin(dtr(lat)) * Math.sin(dtr(decl))) /
+                     (Math.cos(dtr(lat)) * Math.cos(dtr(decl)));
+        return rtd(Math.acos(Math.max(-1, Math.min(1, cosH)))) / 15.0;
+      }
+
+      const fajrH = dhuhrH - hourAngle(-19.5);
+      const maghribH = dhuhrH + hourAngle(-0.8333);
+      const ishaH = dhuhrH + hourAngle(-17.5);
+      const asrAngle = rtd(Math.atan(1 / (1 + Math.tan(dtr(Math.abs(lat - decl))))));
+      const asrH = dhuhrH + hourAngle(asrAngle);
+
+      const toSec = (h, key) => (Math.round(h * 60) + (offsets[key] || 0)) * 60;
+      return {
+        fajr: toSec(fajrH, 'fajr'),
+        dhuhr: toSec(dhuhrH, 'dhuhr'),
+        asr: toSec(asrH, 'asr'),
+        maghrib: toSec(maghribH, 'maghrib'),
+        isha: toSec(ishaH, 'isha'),
+      };
+    }
+
+    function parseTimeToSec(str) {
+      if (!str || typeof str !== 'string') return 0;
+      const parts = str.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 3600 + parts[1] * 60;
+      return 0;
+    }
+
+    function formatSecToTime(totalSec, wrap24 = true) {
+      let s = Math.round(totalSec);
+      if (wrap24) s = ((s % 86400) + 86400) % 86400;
+      else s = Math.max(0, s);
+      const hh = Math.floor(s / 3600);
+      const mm = Math.floor((s % 3600) / 60);
+      const ss = s % 60;
+      return [hh, mm, ss].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    /*************************************************************************
+     * 4. APPLICATION STATE & EXACT TIMING ENGINE
+     *************************************************************************/
+    const DEFAULT_SHIFT = {
+      dir1: '', dir2: '', dir3: '', dir4: '',
+      dirEdu: '', nightSup: '', responsible: '', reviewer: '',
+    };
+
+    const SHIFT_FIELDS = [
+      { key: 'dir1', label: 'مخرج تنفيذ فترة 1' },
+      { key: 'dir2', label: 'مخرج تنفيذ فترة 2' },
+      { key: 'dir3', label: 'مخرج تنفيذ فترة 3' },
+      { key: 'dir4', label: 'مخرج تنفيذ فترة 4' },
+      { key: 'dirEdu', label: 'مخرج البرامج التعليمية' },
+      { key: 'nightSup', label: 'مراقب السهرة' },
+      { key: 'responsible', label: 'المسؤول' },
+      { key: 'reviewer', label: 'المراجع' },
+    ];
+
+    const state = {
+      dateStr: '2027-01-01',
+      detailedView: true,
+      showFillers: false,
+      prayerOffsets: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+      rows: [],
+      shift: { ...DEFAULT_SHIFT },
+      editingIndex: -1,
+    };
+
+    function storageKey(dateStr) {
+      return `cairo_broadcast_final_2027_${dateStr}`;
+    }
+
+    function isFillerRow(row) {
+      if (!row) return false;
+      if (row.t.startsWith('أذان') || row.t.startsWith('سنعود') || row.t.startsWith('عدنا')) return false;
+      const n = (row.n || '').trim();
+      return /^(لوجو|تنويه|تنويهات|فاصل|الضم على|الان البرامج|الأن البرامج|الان نقل)/.test(n);
+    }
+
+    function isAnchor16(row) {
+      return (row.n || '').includes('نشرة الرابعة');
+    }
+
+    function isAnchor23(row) {
+      return (row.n || '').includes('أخبار القاهرة');
+    }
+
+    function prayerKeyFromType(t) {
+      if (t.includes('ظهر')) return 'dhuhr';
+      if (t.includes('عصر')) return 'asr';
+      if (t.includes('مغرب')) return 'maghrib';
+      if (t.includes('عشاء')) return 'isha';
+      return null;
+    }
+
+    function saveState() {
+      if (!state.dateStr || !state.rows.length) return;
+      safeStorage.setItem(storageKey(state.dateStr), JSON.stringify({
+        prayerOffsets: state.prayerOffsets,
+        rows: state.rows,
+        shift: state.shift,
+      }));
+    }
+
+    function loadDate(dateStr, showNotice = false) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+
+      if (state.rows.length > 0 && state.dateStr !== dateStr) {
+        saveState();
+      }
+
+      state.dateStr = dateStr;
+      const dt = parseLocalDate(dateStr);
+      const dayName = ARABIC_DAYS[dt.getDay()];
+
+      const savedRaw = safeStorage.getItem(storageKey(dateStr));
+      if (savedRaw) {
+        try {
+          const parsed = JSON.parse(savedRaw);
+          state.prayerOffsets = parsed.prayerOffsets || { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+          state.rows = parsed.rows || [];
+          state.shift = { ...DEFAULT_SHIFT, ...(parsed.shift || {}) };
+          renderAll();
+          if (showNotice) showToast(`تم التحميل: ${formatArabicDateFull(dateStr)}`, 'success');
+          return;
+        } catch (e) {}
+      }
+
+      const template = SCHEDULE_DATA.days[dayName] || SCHEDULE_DATA.days['الجمعة'];
+      state.prayerOffsets = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+      state.rows = template.map(r => ({ ...r }));
+      state.shift = { ...DEFAULT_SHIFT };
+
+      saveState();
+      renderAll();
+      if (showNotice) showToast(`تم التحميل: ${formatArabicDateFull(dateStr)}`, 'success');
+    }
+
+    function onDropdownDateChange() {
+      const y = Number(document.getElementById('selYear').value);
+      const m = Number(document.getElementById('selMonth').value);
+      const d = Number(document.getElementById('selDay').value) || 1;
+      const clampedDay = populateDayDropdown(y, m, d);
+      const newDateStr = `${y}-${String(m).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+      if (newDateStr !== state.dateStr) {
+        loadDate(newDateStr, true);
+      }
+    }
+
+    function stepDate(deltaDays) {
+      const dt = parseLocalDate(state.dateStr);
+      dt.setDate(dt.getDate() + deltaDays);
+      if (dt.getFullYear() < 2026 || dt.getFullYear() > 2028) {
+        showToast('التاريخ خارج النطاق المتاح (2026 - 2028)', 'error');
+        return;
+      }
+      loadDate(formatDateYMD(dt), true);
+    }
+
+    function jumpToWeekday(targetDayIdx) {
+      const dt = parseLocalDate(state.dateStr);
+      const curDayIdx = dt.getDay();
+      const satOrder = (d) => (d + 1) % 7;
+      const diff = satOrder(targetDayIdx) - satOrder(curDayIdx);
+      dt.setDate(dt.getDate() + diff);
+      if (dt.getFullYear() < 2026) dt.setDate(dt.getDate() + 7);
+      if (dt.getFullYear() > 2028) dt.setDate(dt.getDate() - 7);
+      loadDate(formatDateYMD(dt), true);
+    }
+
+    function computeSchedule(rows, prayers) {
+      const computed = [];
+      const adhanIssues = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const durSec = parseTimeToSec(row.d);
+        let startSec = 7 * 3600 + 30 * 60; // 07:30:00
+        let adhanWarning = null;
+
+        if (i === 0 || row.t === 'بداية_اليوم') {
+          startSec = 7 * 3600 + 30 * 60;
+        } else if (row.t.startsWith('سنعود_')) {
+          const pKey = prayerKeyFromType(row.t);
+          startSec = prayers[pKey] - 30;
+          const parent = computed[i - 1];
+          if (parent && (startSec < parent.startSec || startSec >= parent.startSec + parent.durSec)) {
+            adhanWarning = `أذان ${PRAYER_NAMES[pKey]} خارج وقت "${parent.n}"`;
+            adhanIssues.push({ index: i, prayerKey: pKey, msg: adhanWarning });
+          }
+        } else if (row.t.startsWith('أذان_')) {
+          const pKey = prayerKeyFromType(row.t);
+          startSec = prayers[pKey];
+        } else if (row.t.startsWith('عدنا_')) {
+          const pKey = prayerKeyFromType(row.t);
+          startSec = prayers[pKey] + 240;
+        } else if (row.t === 'بعد_أذان_ظهر_جمعة' && i >= 2) {
+          startSec = computed[i - 2].startSec + computed[i - 2].durSec;
+        } else if (row.t.startsWith('بعد_أذان_') && i >= 4) {
+          startSec = computed[i - 4].startSec + computed[i - 4].durSec +
+                     computed[i - 3].durSec + computed[i - 2].durSec + computed[i - 1].durSec;
+        } else {
+          startSec = computed[i - 1].startSec + computed[i - 1].durSec;
+        }
+
+        computed.push({ ...row, index: i, startSec, durSec, adhanWarning });
+      }
+
+      return { computed, adhanIssues };
+    }
+
+    /*************************************************************************
+     * 5. ONE-CLICK AUTO-FIXERS (16:00, 23:00, ADHAN ALIGNMENT)
+     *************************************************************************/
+    function autoLockTarget(targetStr) {
+      const targetSec = parseTimeToSec(targetStr + ':00');
+      const prayers = computeCairoPrayers(state.dateStr, state.prayerOffsets);
+      const { computed } = computeSchedule(state.rows, prayers);
+      const lockIdx = computed.findIndex(x => targetStr === '16:00' ? isAnchor16(x) : isAnchor23(x));
+      if (lockIdx === -1) return;
+
+      const diff = targetSec - computed[lockIdx].startSec;
+      if (diff === 0) {
+        showToast(`توقيت ${targetStr} مضبوط بالفعل!`, 'success');
+        return;
+      }
+
+      // Find nearest promo/filler before the target
+      let fillerIdx = -1;
+      for (let i = lockIdx - 1; i >= 0; i--) {
+        if ((state.rows[i].n || '').includes('تنويه')) {
+          fillerIdx = i;
+          break;
+        }
+      }
+      if (fillerIdx === -1) {
+        for (let i = lockIdx - 1; i >= 0; i--) {
+          if (isFillerRow(state.rows[i])) {
+            fillerIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (fillerIdx !== -1) {
+        const curDur = parseTimeToSec(state.rows[fillerIdx].d);
+        const newDur = curDur + diff;
+        if (newDur >= 0) {
+          state.rows[fillerIdx].d = formatSecToTime(newDur, false);
+          saveState();
+          renderAll();
+          showToast(`تم تقفيل ${targetStr} تلقائياً بتعديل "${state.rows[fillerIdx].n}"`, 'success');
+          return;
+        }
+      }
+      showToast(`الفارق كبير (${Math.round(diff / 60)} دقيقة) — عدّل مدة أحد الفواصل قبل ${targetStr}`, 'error');
+    }
+
+    function autoAlignAdhans() {
+      const prayers = computeCairoPrayers(state.dateStr, state.prayerOffsets);
+      const types = [
+        { pre: 'سنعود_ظهر', after: 'بعد_أذان_ظهر', key: 'dhuhr' },
+        { pre: 'سنعود_عصر', after: 'بعد_أذان_عصر', key: 'asr' },
+        { pre: 'سنعود_مغرب', after: 'بعد_أذان_مغرب', key: 'maghrib' },
+        { pre: 'سنعود_عشاء', after: 'بعد_أذان_عشاء', key: 'isha' },
+      ];
+      let moved = 0;
+
+      for (const item of types) {
+        const preIdx = state.rows.findIndex(r => r.t === item.pre);
+        if (preIdx === -1) continue;
+
+        // Reset old "after" row type to normal
+        if (state.rows[preIdx + 3] && state.rows[preIdx + 3].t === item.after) {
+          state.rows[preIdx + 3].t = 'عادي';
+        }
+        const block = state.rows.splice(preIdx, 3);
+        const pSec = prayers[item.key] - 30;
+        const { computed } = computeSchedule(state.rows, prayers);
+
+        let hostIdx = -1;
+        for (let i = 0; i < computed.length; i++) {
+          const c = computed[i];
+          if (!isFillerRow(c) && !c.t.startsWith('أذان') && pSec >= c.startSec && pSec < c.startSec + c.durSec) {
+            hostIdx = i;
+            break;
+          }
+        }
+
+        const insertAt = hostIdx !== -1 ? hostIdx + 1 : preIdx;
+        state.rows.splice(insertAt, 0, ...block);
+        if (state.rows[insertAt + 3]) {
+          state.rows[insertAt + 3].t = item.after;
+        }
+        if (insertAt !== preIdx) moved++;
+      }
+
+      saveState();
+      renderAll();
+      showToast(moved > 0 ? `تم نقل ${moved} أذان لموضعه الصحيح` : 'مواضع الأذان مضبوطة', 'success');
+    }
+
+    /*************************************************************************
+     * 6. UI RENDERING (FULL DETAILS DIRECTLY ON MAIN SCREEN)
+     *************************************************************************/
+    function renderAll() {
+      const dt = parseLocalDate(state.dateStr);
+      const dayIdx = dt.getDay();
+      const dst = isEgyptDST(state.dateStr);
+      const [yStr, mStr, dStr] = state.dateStr.split('-');
+
+      document.getElementById('selYear').value = yStr;
+      document.getElementById('selMonth').value = mStr;
+      populateDayDropdown(Number(yStr), Number(mStr), Number(dStr));
+      document.getElementById('bigDateBadge').textContent = formatArabicDateFull(state.dateStr);
+
+      const dstEl = document.getElementById('dstBadge');
+      dstEl.textContent = dst ? 'توقيت صيفي (UTC+3)' : 'توقيت شتوي (UTC+2)';
+      dstEl.className = dst
+        ? 'bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-lg'
+        : 'bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold px-2.5 py-1 rounded-lg';
+
+      document.querySelectorAll('.wd-btn').forEach(btn => {
+        const active = Number(btn.dataset.day) === dayIdx;
+        btn.className = active
+          ? 'wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-navy bg-navy text-white shadow-sm transition'
+          : 'wd-btn py-2 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 active:scale-95 transition';
+      });
+
+      const prayers = computeCairoPrayers(state.dateStr, state.prayerOffsets);
+      renderPrayerBar(prayers);
+
+      const { computed, adhanIssues } = computeSchedule(state.rows, prayers);
+      renderIndicators(computed, adhanIssues);
+      renderScheduleCards(computed);
+      renderShiftForm();
+      renderBackupTapes();
+    }
+
+    function renderPrayerBar(prayers) {
+      const bar = document.getElementById('prayerBar');
+      bar.innerHTML = '';
+      for (const [key, label] of Object.entries(PRAYER_NAMES)) {
+        const t = formatSecToTime(prayers[key]).slice(0, 5);
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-center flex flex-col items-center';
+        div.innerHTML = `
+          <span class="text-[11px] font-bold text-slate-500">${label}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-navy font-mono my-0.5">${t}</span>
+          ${key === 'fajr'
+            ? `<span class="text-[10px] text-slate-400">للعلم</span>`
+            : `<div class="flex items-center gap-1 mt-0.5">
+                <button type="button" onclick="nudgePrayer('${key}', -1)" class="w-6 h-5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 active:scale-90">-</button>
+                <button type="button" onclick="nudgePrayer('${key}', 1)" class="w-6 h-5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 active:scale-90">+</button>
+              </div>`
+          }
+        `;
+        bar.appendChild(div);
+      }
+    }
+
+    function nudgePrayer(key, delta) {
+      state.prayerOffsets[key] = (state.prayerOffsets[key] || 0) + delta;
+      saveState();
+      renderAll();
+    }
+
+    function renderIndicators(computed, adhanIssues) {
+      const item16 = computed.find(isAnchor16);
+      const st16 = document.getElementById('status16');
+      const btn16 = document.getElementById('btnFix16');
+      if (item16) {
+        const t = formatSecToTime(item16.startSec);
+        if (t === '16:00:00') {
+          st16.textContent = '✔ 16:00:00';
+          st16.className = 'text-sm font-extrabold text-emerald-700 font-mono';
+          btn16.classList.add('hidden');
+        } else {
+          st16.textContent = `⚠ ${t}`;
+          st16.className = 'text-sm font-extrabold text-rose-600 font-mono';
+          btn16.classList.remove('hidden');
+        }
+      }
+
+      const item23 = computed.find(isAnchor23);
+      const st23 = document.getElementById('status23');
+      const btn23 = document.getElementById('btnFix23');
+      if (item23) {
+        const t = formatSecToTime(item23.startSec);
+        if (t === '23:00:00') {
+          st23.textContent = '✔ 23:00:00';
+          st23.className = 'text-sm font-extrabold text-emerald-700 font-mono';
+          btn23.classList.add('hidden');
+        } else {
+          st23.textContent = `⚠ ${t}`;
+          st23.className = 'text-sm font-extrabold text-rose-600 font-mono';
+          btn23.classList.remove('hidden');
+        }
+      }
+
+      const stAdhan = document.getElementById('statusAdhan');
+      const btnAdhan = document.getElementById('btnFixAdhan');
+      if (adhanIssues.length === 0) {
+        stAdhan.textContent = '✔ الأذانات مضبوطة';
+        stAdhan.className = 'text-sm font-extrabold text-emerald-700';
+        btnAdhan.classList.add('hidden');
+      } else {
+        stAdhan.textContent = `⚠ ${adhanIssues.length} أذان خارج برنامجه`;
+        stAdhan.className = 'text-sm font-extrabold text-amber-700';
+        btnAdhan.classList.remove('hidden');
+      }
+    }
+
+    function setDetailMode(isDetailed) {
+      state.detailedView = isDetailed;
+      const bDet = document.getElementById('btnViewDetailed');
+      const bCom = document.getElementById('btnViewCompact');
+      if (isDetailed) {
+        bDet.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-sm';
+        bCom.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+      } else {
+        bCom.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-sm';
+        bDet.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+      }
+      renderAll();
+    }
+
+    function toggleFillers() {
+      state.showFillers = !state.showFillers;
+      const btn = document.getElementById('btnToggleFillers');
+      btn.textContent = state.showFillers ? '🙈 إخفاء الفواصل واللوجو' : '👁️ إظهار الفواصل واللوجو';
+      btn.className = state.showFillers
+        ? 'py-2 px-3.5 rounded-xl text-xs sm:text-sm font-bold border border-navy bg-navy/10 text-navy transition whitespace-nowrap'
+        : 'py-2 px-3.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-navy transition whitespace-nowrap';
+      renderAll();
+    }
+
+    function renderScheduleCards(computed) {
+      const container = document.getElementById('scheduleSection');
+      container.innerHTML = '';
+
+      const items = state.showFillers
+        ? computed
+        : computed.filter(x => !isFillerRow(x) && !x.t.startsWith('سنعود_') && !x.t.startsWith('عدنا_'));
+
+      items.forEach(item => {
+        const isAdhan = item.t.startsWith('أذان') || item.t.startsWith('سنعود') || item.t.startsWith('عدنا');
+        const isLocked = isAnchor16(item) || isAnchor23(item);
+        const isFiller = isFillerRow(item);
+
+        let cardCls = 'bg-white border-slate-200 hover:border-slateBlue';
+        if (isAdhan) cardCls = 'bg-amber-50 border-amber-300';
+        else if (isLocked) cardCls = 'bg-emerald-50 border-emerald-400';
+        else if (isFiller) cardCls = 'bg-slate-50/90 border-slate-200 opacity-85';
+
+        const card = document.createElement('div');
+        card.onclick = () => openEditModal(item.index, formatSecToTime(item.startSec));
+        card.className = `cursor-pointer rounded-2xl border p-3 shadow-xs transition active:scale-[0.99] ${cardCls}`;
+
+        const sourceBadge = item.s
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-800 text-white">📼 ${item.s}</span>`
+          : '';
+        const epBadge = item.e
+          ? `<span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-200">${item.e}</span>`
+          : '';
+        const rerunBadge = item.o
+          ? `<span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 border border-purple-200">${item.o}</span>`
+          : '';
+
+        const detailsBlock = state.detailedView ? `
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            ${sourceBadge}
+            ${epBadge}
+            ${rerunBadge}
+          </div>
+          ${item.c ? `
+            <div class="mt-2 pt-2 border-t border-slate-200/70 text-xs text-slate-700 leading-relaxed flex items-start gap-1.5">
+              <span class="shrink-0">🎬</span>
+              <span><strong class="text-navy">فريق العمل:</strong> ${item.c}</span>
+            </div>
+          ` : ''}
+          ${item.m ? `
+            <div class="mt-1.5 bg-amber-100/70 border border-amber-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 leading-relaxed">
+              <strong class="text-amber-900">📝 التفاصيل والملاحظات:</strong> ${item.m}
+            </div>
+          ` : ''}
+        ` : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="bg-navy/5 border border-navy/15 rounded-xl px-2.5 py-1.5 text-center shrink-0">
+                <div class="font-mono font-extrabold text-sm text-navy leading-none">${formatSecToTime(item.startSec)}</div>
+                <div class="font-mono text-[10px] text-slate-500 mt-1">${item.d}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">${item.n}</div>
+              </div>
+            </div>
+            <button type="button" class="text-slate-400 hover:text-navy shrink-0 p-1 rounded-lg bg-white/70 border border-slate-200 text-[11px] font-bold">
+              تعديل
+            </button>
+          </div>
+          ${detailsBlock}
+          ${item.adhanWarning ? `
+            <div class="mt-2 bg-rose-100 text-rose-800 text-[11px] font-bold px-2.5 py-1 rounded-lg">⚠ ${item.adhanWarning}</div>
+          ` : ''}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleShiftPanel() {
+      const body = document.getElementById('shiftPanelBody');
+      const chev = document.getElementById('shiftChevron');
+      const isHidden = body.classList.toggle('hidden');
+      chev.textContent = isHidden ? '▼ فتح' : '▲ إغلاق';
+    }
+
+    function renderShiftForm() {
+      const grid = document.getElementById('shiftFormGrid');
+      grid.innerHTML = '';
+      SHIFT_FIELDS.forEach(f => {
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <label class="block text-xs font-bold text-slate-600 mb-1">${f.label}</label>
+          <input type="text" value="${state.shift[f.key] || ''}"
+            oninput="updateShiftField('${f.key}', this.value)"
+            placeholder="أدخل الاسم..."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-slateBlue focus:outline-none" />
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function updateShiftField(key, val) {
+      state.shift[key] = val;
+      saveState();
+    }
+
+    function toggleBackupPanel() {
+      const body = document.getElementById('backupPanelBody');
+      const chev = document.getElementById('backupChevron');
+      const isHidden = body.classList.toggle('hidden');
+      chev.textContent = isHidden ? '▼ فتح' : '▲ إغلاق';
+    }
+
+    function renderBackupTapes() {
+      const tbody = document.getElementById('backupTapesBody');
+      if (!tbody || tbody.children.length > 0) return;
+      tbody.innerHTML = SCHEDULE_DATA.backups.map((row, idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+          <td class="p-2 border border-slate-200 font-semibold">${row[0]}</td>
+          <td class="p-2 border border-slate-200 font-bold text-navy">${row[1]}</td>
+          <td class="p-2 border border-slate-200 text-center font-mono">${row[2]}</td>
+          <td class="p-2 border border-slate-200 text-center font-mono font-bold">${row[3]}</td>
+          <td class="p-2 border border-slate-200 text-center">${row[4]}</td>
+          <td class="p-2 border border-slate-200 text-slate-700">${row[5]}</td>
+          <td class="p-2 border border-slate-200 text-slate-600">${row[6]}</td>
+        </tr>
+      `).join('');
+    }
+
+    /*************************************************************************
+     * 7. EDIT MODAL, WHATSAPP IMPORT, AND COLLEAGUE JSON SHARE
+     *************************************************************************/
+    function openEditModal(index, startTimeStr) {
+      const row = state.rows[index];
+      if (!row) return;
+      state.editingIndex = index;
+      document.getElementById('editModalStartTime').textContent = `التوقيت: ${startTimeStr}`;
+      document.getElementById('edTitle').value = row.n || '';
+      document.getElementById('edDuration').value = row.d || '00:00:00';
+      document.getElementById('edSource').value = row.s || '';
+      document.getElementById('edEpisode').value = row.e || '';
+      document.getElementById('edRerun').value = row.o || '';
+      document.getElementById('edCrew').value = row.c || '';
+      document.getElementById('edDetails').value = row.m || '';
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+      state.editingIndex = -1;
+    }
+
+    function adjustModalDur(deltaSec) {
+      const inp = document.getElementById('edDuration');
+      const cur = parseTimeToSec(inp.value);
+      inp.value = formatSecToTime(Math.max(0, cur + deltaSec), false);
+    }
+
+    function saveEditModal() {
+      if (state.editingIndex < 0) return;
+      const row = state.rows[state.editingIndex];
+      row.n = document.getElementById('edTitle').value.trim() || row.n;
+      row.d = formatSecToTime(parseTimeToSec(document.getElementById('edDuration').value), false);
+      row.s = document.getElementById('edSource').value.trim();
+      row.e = document.getElementById('edEpisode').value.trim();
+      row.o = document.getElementById('edRerun').value.trim();
+      row.c = document.getElementById('edCrew').value.trim();
+      row.m = document.getElementById('edDetails').value.trim();
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast('تم حفظ تعديلات الفقرة', 'success');
+    }
+
+    function moveEditingRow(dir) {
+      const idx = state.editingIndex;
+      const target = idx + dir;
+      if (target < 0 || target >= state.rows.length) return;
+      const [item] = state.rows.splice(idx, 1);
+      state.rows.splice(target, 0, item);
+      state.editingIndex = target;
+      saveState();
+      renderAll();
+      showToast(dir < 0 ? 'تم تحريك الصف لأعلى' : 'تم تحريك الصف لأسفل', 'info');
+    }
+
+    function addRowBelowEditing() {
+      const idx = state.editingIndex;
+      state.rows.splice(idx + 1, 0, { t: 'عادي', n: 'فقرة جديدة / تنويه', d: '00:05:00', s: 'Server', e: '', o: '', c: '', m: '' });
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast('تم إضافة صف جديد أسفل الفقرة', 'success');
+    }
+
+    function deleteEditingRow() {
+      if (state.editingIndex < 0) return;
+      state.rows.splice(state.editingIndex, 1);
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast('تم حذف الصف', 'info');
+    }
+
+    // Colleague JSON Export & Import
+    function exportColleagueJson() {
+      const payload = {
+        app: 'cairo_broadcast_2027',
+        dateStr: state.dateStr,
+        prayerOffsets: state.prayerOffsets,
+        shift: state.shift,
+        rows: state.rows,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `شغل_قناة_القاهرة_${formatDateDMY(state.dateStr, '-')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف الشغل (.json) لإرساله لزميلك!', 'success');
+    }
+
+    function triggerColleagueImport() {
+      document.getElementById('jsonImportInput').value = '';
+      document.getElementById('jsonImportInput').click();
+    }
+
+    function handleColleagueFileImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.dateStr || !Array.isArray(parsed.rows)) {
+            showToast('ملف غير صالح — يرجى اختيار ملف شغل قناة القاهرة', 'error');
+            return;
+          }
+          state.dateStr = parsed.dateStr;
+          state.prayerOffsets = parsed.prayerOffsets || { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+          state.shift = { ...DEFAULT_SHIFT, ...(parsed.shift || {}) };
+          state.rows = parsed.rows;
+          saveState();
+          renderAll();
+          showToast(`تم استيراد شغل يوم ${formatArabicDateFull(state.dateStr)} بنجاح!`, 'success');
+        } catch (err) {
+          showToast('تعذر قراءة الملف — تأكد أنه بصيغة JSON صحيحة', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // WhatsApp Producer Import
+    function openWhatsappModal() {
+      const sel = document.getElementById('waProgramSelect');
+      sel.innerHTML = '<option value="auto">-- مطابقة تلقائية من نص الرسالة --</option>';
+      state.rows.forEach((row, idx) => {
+        if (!isFillerRow(row) && !row.t.startsWith('أذان') && !row.t.startsWith('سنعود') && !row.t.startsWith('عدنا')) {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = row.n;
+          sel.appendChild(opt);
+        }
+      });
+      document.getElementById('waRawText').value = '';
+      document.getElementById('waModal').classList.remove('hidden');
+    }
+
+    function closeWhatsappModal() {
+      document.getElementById('waModal').classList.add('hidden');
+    }
+
+    function copyProducerTemplate() {
+      const text = `بيانات حلقة قناة القاهرة (الثالثة):\nالتاريخ: ${formatDateDMY(state.dateStr)}\nالبرنامج: \nالمصدر: \nالحلقة: \nفريق العمل: \nالضيوف: `;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ نموذج رسالة المعدّين للحافظة!', 'success');
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً', 'error');
+      }
+      ta.remove();
+    }
+
+    function applyWhatsappImport() {
+      const raw = document.getElementById('waRawText').value.trim();
+      if (!raw) {
+        showToast('الرجاء لصق رسالة المعدّ أولاً', 'error');
+        return;
+      }
+
+      const selVal = document.getElementById('waProgramSelect').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let parsedProg = '', parsedSource = '', parsedEp = '', parsedCrew = '', parsedDetails = [];
+      lines.forEach(line => {
+        if (/^(البرنامج|اسم البرنامج)\s*[:\-]/.test(line)) {
+          parsedProg = line.replace(/^(البرنامج|اسم البرنامج)\s*[:\-]\s*/, '').trim();
+        } else if (/^(المصدر|الشريط|الاستوديو)\s*[:\-]/.test(line)) {
+          parsedSource = line.replace(/^(المصدر|الشريط|الاستوديو)\s*[:\-]\s*/, '').trim();
+        } else if (/^(الحلقة|الجزء)\s*[:\-]/.test(line)) {
+          parsedEp = line.replace(/^(الحلقة|الجزء)\s*[:\-]\s*/, '').trim();
+        } else if (/^(فريق العمل|الإعداد|إعداد)\s*[:\-]/.test(line)) {
+          parsedCrew = line.replace(/^(فريق العمل)\s*[:\-]\s*/, '').trim();
+        } else if (/^(الضيوف|التفاصيل|الفقرات|ملاحظات)\s*[:\-]/.test(line)) {
+          parsedDetails.push(line.replace(/^(الضيوف|التفاصيل|الفقرات|ملاحظات)\s*[:\-]\s*/, '').trim());
+        } else if (!/^(بيانات حلقة|التاريخ)/.test(line)) {
+          parsedDetails.push(line);
+        }
+      });
+
+      let targetIdx = -1;
+      if (selVal !== 'auto') {
+        targetIdx = Number(selVal);
+      } else if (parsedProg) {
+        const norm = s => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/\s+/g, '');
+        const needle = norm(parsedProg);
+        targetIdx = state.rows.findIndex(r => !isFillerRow(r) && norm(r.n).includes(needle));
+      }
+
+      if (targetIdx < 0 || !state.rows[targetIdx]) {
+        showToast('لم يتم التعرف على اسم البرنامج، يرجى اختياره من القائمة', 'error');
+        return;
+      }
+
+      if (parsedSource) state.rows[targetIdx].s = parsedSource;
+      if (parsedEp) state.rows[targetIdx].e = parsedEp;
+      if (parsedCrew) state.rows[targetIdx].c = parsedCrew;
+      if (parsedDetails.length) state.rows[targetIdx].m = parsedDetails.join(' | ');
+
+      saveState();
+      closeWhatsappModal();
+      renderAll();
+      showToast(`تم إدراج بيانات المعدّ في "${state.rows[targetIdx].n}"`, 'success');
+    }
+
+    function openResetConfirm() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetConfirm() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmResetDay() {
+      safeStorage.removeItem(storageKey(state.dateStr));
+      closeResetConfirm();
+      loadDate(state.dateStr, false);
+      showToast('تمت إعادة تعيين اليوم للقالب الأصلي', 'success');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-600' : 'bg-navy';
+      el.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg text-center transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    /*************************************************************************
+     * 8. OFFLINE RTL EXCEL (.xls — 9 OFFICIAL COLUMNS) & PRINT / PDF
+     *************************************************************************/
+    function exportToExcel() {
+      const dt = parseLocalDate(state.dateStr);
+      const dayName = ARABIC_DAYS[dt.getDay()];
+      const prayers = computeCairoPrayers(state.dateStr, state.prayerOffsets);
+      const { computed } = computeSchedule(state.rows, prayers);
+
+      const rowsHtml = computed.map(item => {
+        const bg = (item.t.startsWith('أذان') || item.t.startsWith('سنعود') || item.t.startsWith('عدنا'))
+          ? '#FEF3C7'
+          : (isAnchor16(item) || isAnchor23(item))
+            ? '#DCFCE7'
+            : '#FFFFFF';
+        return `
+          <tr style="background:${bg};">
+            <td style="text-align:center;font-weight:bold;">${formatSecToTime(item.startSec)}</td>
+            <td style="font-weight:bold;">${item.n}</td>
+            <td style="text-align:center;">${item.d}</td>
+            <td>${item.s || ''}</td>
+            <td style="text-align:center;">${item.e || ''}</td>
+            <td style="text-align:center;">${item.o || ''}</td>
+            <td></td>
+            <td>${item.c || ''}</td>
+            <td>${item.m || ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <!--[if gte mso 9]>
+          <xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>بث ${dayName}</x:Name>
+                  <x:WorksheetOptions>
+                    <x:DisplayRightToLeft/>
+                  </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml>
+          <![endif]-->
+          <style>
+            table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt; }
+            th, td { border: 1px solid #334155; padding: 5px 8px; text-align: right; }
+            th { background: #1B365D; color: #FFFFFF; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <table dir="rtl">
+            <tr><th colspan="9" style="font-size:14pt;text-align:center;">الهيئة الوطنية للإعلام — قطاع القنوات الإقليمية — قناة القاهرة (الثالثة)</th></tr>
+            <tr><td colspan="9" style="background:#E2E8F0;font-weight:bold;text-align:center;">برنامج التنفيذ ليوم ${dayName} الموافق ${formatDateDMY(state.dateStr, ' / ')} (${isEgyptDST(state.dateStr) ? 'توقيت صيفي' : 'توقيت شتوي'})</td></tr>
+            <tr>
+              <td style="background:#F1F5F9;font-weight:bold;">فترة 1:</td><td>${state.shift.dir1}</td>
+              <td style="background:#F1F5F9;font-weight:bold;">فترة 2:</td><td>${state.shift.dir2}</td>
+              <td style="background:#F1F5F9;font-weight:bold;">فترة 3:</td><td>${state.shift.dir3}</td>
+              <td style="background:#F1F5F9;font-weight:bold;">فترة 4:</td><td colspan="2">${state.shift.dir4}</td>
+            </tr>
+            <tr>
+              <td style="background:#F1F5F9;font-weight:bold;">التعليمية:</td><td>${state.shift.dirEdu}</td>
+              <td style="background:#F1F5F9;font-weight:bold;">مراقب السهرة:</td><td>${state.shift.nightSup}</td>
+              <td style="background:#F1F5F9;font-weight:bold;">المسؤول:</td><td>${state.shift.responsible}</td>
+              <td style="background:#F1F5F9;font-weight:bold;">المراجع:</td><td colspan="2">${state.shift.reviewer}</td>
+            </tr>
+            <tr><td colspan="9"></td></tr>
+            <tr>
+              <th>التوقيت</th><th>المادة المذاعة</th><th>المدة</th><th>Source</th>
+              <th>الحلقة / الجزء</th><th>TC Out / إعادة</th><th>TC In</th><th>فريق العمل</th><th>التفاصيل - الملاحظات</th>
+            </tr>
+            ${rowsHtml}
+            <tr><td colspan="9"></td></tr>
+            <tr style="background:#FEF3C7;font-weight:bold;">
+              <td>مواقيت الصلاة:</td>
+              <td>الفجر: ${formatSecToTime(prayers.fajr).slice(0,5)}</td>
+              <td>الظهر: ${formatSecToTime(prayers.dhuhr).slice(0,5)}</td>
+              <td>العصر: ${formatSecToTime(prayers.asr).slice(0,5)}</td>
+              <td>المغرب: ${formatSecToTime(prayers.maghrib).slice(0,5)}</td>
+              <td>العشاء: ${formatSecToTime(prayers.isha).slice(0,5)}</td>
+              <td colspan="3">شريط الأذانات: 171/32 | الاحتياطي: 2314/94</td>
+            </tr>
+            <tr><td colspan="9"></td></tr>
+            <tr><th colspan="9" style="text-align:center;">الشرائط الاحتياطية الثابتة (16 شريط)</th></tr>
+            <tr>
+              <th>المكتبة</th><th colspan="2">المادة</th><th>المدة</th><th>رقم الشريط</th><th>الجزء</th><th>فريق العمل</th><th colspan="2">ملاحظات</th>
+            </tr>
+            ${SCHEDULE_DATA.backups.map(b => `
+              <tr>
+                <td>${b[0]}</td><td colspan="2">${b[1]}</td><td style="text-align:center;">${b[2]}</td>
+                <td style="text-align:center;">${b[3]}</td><td style="text-align:center;">${b[4]}</td>
+                <td>${b[5]}</td><td colspan="2">${b[6]}</td>
+              </tr>
+            `).join('')}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `بث_قناة_القاهرة_${formatDateDMY(state.dateStr, '-')}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل شيت Excel (9 أعمدة RTL) بنجاح!', 'success');
+    }
+
+    function printSchedule() {
+      const prayers = computeCairoPrayers(state.dateStr, state.prayerOffsets);
+      const { computed } = computeSchedule(state.rows, prayers);
+
+      const rowsHtml = computed.map(item => {
+        const cls = (item.t.startsWith('أذان') || item.t.startsWith('سنعود') || item.t.startsWith('عدنا'))
+          ? 'print-adhan'
+          : (isAnchor16(item) || isAnchor23(item))
+            ? 'print-locked'
+            : '';
+        return `
+          <tr class="${cls}">
+            <td style="text-align:center;font-family:monospace;font-weight:bold;">${formatSecToTime(item.startSec)}</td>
+            <td style="font-weight:bold;">${item.n}</td>
+            <td style="text-align:center;font-family:monospace;">${item.d}</td>
+            <td>${item.s || ''}</td>
+            <td style="text-align:center;">${item.e || ''}</td>
+            <td style="text-align:center;">${item.o || ''}</td>
+            <td></td>
+            <td>${item.c || ''}</td>
+            <td>${item.m || ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <div style="text-align:center;margin-bottom:8px;">
+          <h2 style="font-size:15px;font-weight:800;margin:0;">الهيئة الوطنية للإعلام — قطاع القنوات الإقليمية — قناة القاهرة (الثالثة)</h2>
+          <p style="font-size:12px;font-weight:700;margin:3px 0;">برنامج التنفيذ اليومي: ${formatArabicDateFull(state.dateStr)}</p>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>التوقيت</th><th>المادة المذاعة</th><th>المدة</th><th>Source</th>
+              <th>الحلقة / الجزء</th><th>TC Out / إعادة</th><th>TC In</th><th>فريق العمل</th><th>التفاصيل - الملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:8px;font-size:10px;font-weight:bold;display:flex;justify-content:space-between;border:1px solid #334155;padding:5px;">
+          <span>الفجر: ${formatSecToTime(prayers.fajr).slice(0,5)}</span>
+          <span>الظهر: ${formatSecToTime(prayers.dhuhr).slice(0,5)}</span>
+          <span>العصر: ${formatSecToTime(prayers.asr).slice(0,5)}</span>
+          <span>المغرب: ${formatSecToTime(prayers.maghrib).slice(0,5)}</span>
+          <span>العشاء: ${formatSecToTime(prayers.isha).slice(0,5)}</span>
+          <span>شريط الأذانات: 171/32</span>
+        </div>
+      `;
+      window.print();
+    }
+
+    /*************************************************************************
+     * 9. INITIALIZATION
+     *************************************************************************/
+    (function initApp() {
+      document.getElementById('selDay').addEventListener('change', onDropdownDateChange);
+      document.getElementById('selMonth').addEventListener('change', onDropdownDateChange);
+      document.getElementById('selYear').addEventListener('change', onDropdownDateChange);
+      loadDate('2027-01-01', false);
+    })();
+  </script>
+</body>
+</html>
