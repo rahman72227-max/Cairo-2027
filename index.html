@@ -175,14 +175,23 @@
 
     .date-row {
       display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
+      grid-template-columns: 1fr 1.2fr 0.9fr;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    @media (max-width: 600px) {
-      .date-row { grid-template-columns: 1fr 1fr; }
-      .date-row .field-date { grid-column: 1 / -1; }
+    .date-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .date-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .field-group {
@@ -984,12 +993,40 @@
       <!-- Date, Grid & Prayer Panel -->
       <div class="panel no-print">
         <div class="date-row">
-          <div class="field-group field-date">
-            <label for="dateInput">التاريخ (يحسب اليوم والمناسبات والمواقيت تلقائياً)</label>
-            <input type="date" id="dateInput" class="input-ctrl" value="2027-01-01" onchange="onDateChange()" />
+          <div class="field-group">
+            <label for="daySelect">اليوم</label>
+            <select id="daySelect" class="input-ctrl" onchange="onDateSelectChange()"></select>
           </div>
           <div class="field-group">
-            <label for="dayDisplay">اليوم</label>
+            <label for="monthSelect">الشهر</label>
+            <select id="monthSelect" class="input-ctrl" onchange="onDateSelectChange()">
+              <option value="01">01 - يناير</option>
+              <option value="02">02 - فبراير</option>
+              <option value="03">03 - مارس</option>
+              <option value="04">04 - أبريل</option>
+              <option value="05">05 - مايو</option>
+              <option value="06">06 - يونيو</option>
+              <option value="07">07 - يوليو</option>
+              <option value="08">08 - أغسطس</option>
+              <option value="09">09 - سبتمبر</option>
+              <option value="10">10 - أكتوبر</option>
+              <option value="11">11 - نوفمبر</option>
+              <option value="12">12 - ديسمبر</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="yearSelect">السنة</label>
+            <select id="yearSelect" class="input-ctrl" onchange="onDateSelectChange()">
+              <option value="2026">2026</option>
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="date-meta-row">
+          <div class="field-group">
+            <label for="dayDisplay">اسم اليوم</label>
             <input type="text" id="dayDisplay" class="input-ctrl" readonly />
           </div>
           <div class="field-group">
@@ -1002,6 +1039,11 @@
               <option value="eid_adha">خريطة عيد الأضحى (4 أيام)</option>
             </select>
           </div>
+        </div>
+
+        <div class="date-nav-row">
+          <button type="button" class="btn btn-soft btn-sm" onclick="stepDate(-1)">◀ اليوم السابق</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="stepDate(1)">اليوم التالي ▶</button>
         </div>
 
         <!-- Quick Jump Buttons -->
@@ -1403,6 +1445,7 @@
     const OCCASIONS_2027 = {
       '2027-01-06': { label: 'ليلة الإسراء والمعراج (دينية)', autoGrid: 'regular' },
       '2027-01-07': { label: 'عيد الميلاد المجيد (رسمية)', autoGrid: 'regular' },
+      '2027-01-24': { label: 'ليلة النصف من شعبان (دينية)', autoGrid: 'regular' },
       '2027-01-25': { label: 'عيد الشرطة وثورة 25 يناير (وطنية)', autoGrid: 'regular' },
       '2027-04-25': { label: 'عيد تحرير سيناء (وطنية)', autoGrid: 'regular' },
       '2027-05-01': { label: 'عيد العمال (رسمية)', autoGrid: 'regular' },
@@ -1950,9 +1993,52 @@
     /* =====================================================================
        7. DATE LOADING & RENDERING
        ===================================================================== */
+    function daysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function populateDayOptions(year, month, selectedDay) {
+      const maxDays = daysInMonth(year, month);
+      const clamped = Math.min(Math.max(1, selectedDay), maxDays);
+      const sel = document.getElementById('daySelect');
+      let opts = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const val = String(d).padStart(2, '0');
+        opts += `<option value="${val}" ${d === clamped ? 'selected' : ''}>${val}</option>`;
+      }
+      sel.innerHTML = opts;
+      return clamped;
+    }
+
+    function syncDateControls(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      document.getElementById('yearSelect').value = String(y);
+      document.getElementById('monthSelect').value = String(m).padStart(2, '0');
+      populateDayOptions(y, m, d);
+    }
+
+    function onDateSelectChange() {
+      const y = Number(document.getElementById('yearSelect').value);
+      const m = Number(document.getElementById('monthSelect').value);
+      const rawDay = Number(document.getElementById('daySelect').value) || 1;
+      const clampedDay = populateDayOptions(y, m, rawDay);
+      const nextDateStr = `${y}-${String(m).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+      loadDay(nextDateStr, false);
+    }
+
+    function stepDate(deltaDays) {
+      const dt = parseLocalDate(state.dateStr);
+      dt.setDate(dt.getDate() + deltaDays);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const clampedYear = Math.min(2028, Math.max(2026, y));
+      loadDay(`${clampedYear}-${m}-${d}`, false);
+    }
+
     function loadDay(dateStr, forceRebuild = false) {
       state.dateStr = dateStr;
-      document.getElementById('dateInput').value = dateStr;
+      syncDateControls(dateStr);
       const dt = parseLocalDate(dateStr);
       const weekday = dt.getDay();
       document.getElementById('dayDisplay').value = AR_WEEKDAYS[weekday];
@@ -2001,11 +2087,6 @@
         <span class="occ-chip">${gridNames[state.effectiveGrid] || 'الخريطة العادية'}</span>
         <span class="occ-chip">${AR_WEEKDAYS[weekday]} ${state.dateStr}</span>
       `;
-    }
-
-    function onDateChange() {
-      const val = document.getElementById('dateInput').value;
-      if (val) loadDay(val, false);
     }
 
     function onGridModeChange() {
@@ -2515,7 +2596,7 @@
           if (Array.isArray(data.items)) {
             if (data.dateStr) {
               state.dateStr = data.dateStr;
-              document.getElementById('dateInput').value = data.dateStr;
+              syncDateControls(data.dateStr);
             }
             const weekday = parseLocalDate(state.dateStr).getDay();
             state.items = applyDefaultLocks(data.items, weekday);
