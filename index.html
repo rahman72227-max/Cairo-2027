@@ -1001,6 +1001,136 @@
     }
 
     /* =====================================================================
+       7B. SMART PASTE MODAL & PREVIEW CARDS
+       ===================================================================== */
+    .action-btn.smart-paste-btn {
+      background: linear-gradient(135deg, #2C241B, #4A3B2B);
+      border-color: var(--gold-dark);
+      color: #F7DC79;
+      font-weight: 800;
+      grid-column: 1 / -1;
+      box-shadow: 0 3px 10px rgba(44, 36, 27, 0.16);
+    }
+
+    .action-btn.smart-paste-btn:hover {
+      background: linear-gradient(135deg, #3A2F23, #5B4935);
+      color: #FFF4CC;
+    }
+
+    .sp-textarea {
+      width: 100%;
+      min-height: 135px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border-sand);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .sp-textarea:focus {
+      border-color: var(--gold);
+      background: var(--bg-card);
+    }
+
+    .sp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sp-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .sp-preview-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sp-preview-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sp-parsed-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .sp-match-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sp-match-badge.matched {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .sp-match-badge.unmatched {
+      background: var(--gap-bg);
+      color: var(--gap-text);
+      border: 1px solid var(--gap-border);
+    }
+
+    .sp-select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-sand);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .sp-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid #EFE7DA;
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+
+    .sp-fields strong { color: var(--gold-dark); }
+
+    .program-card.just-updated {
+      animation: cardFlashGold 1.8s ease-out;
+    }
+
+    @keyframes cardFlashGold {
+      0% { box-shadow: 0 0 0 4px rgba(184, 147, 71, 0.55); background: #FFF8E7; }
+      100% { box-shadow: 0 2px 7px rgba(44, 36, 27, 0.04); background: var(--bg-card); }
+    }
+
+    /* =====================================================================
        8. PRINT / PDF OFFICIAL 9-COLUMN TABLE
        ===================================================================== */
     .print-only { display: none; }
@@ -1154,6 +1284,10 @@
     <!-- 2. Top Action Bar (with Prominent Gap Checker Button) -->
     <section class="panel">
       <div class="action-grid">
+        <button type="button" class="action-btn smart-paste-btn" onclick="openSmartPasteModal()">
+          <span>📋</span>
+          <span>لصق ذكي (واتساب / كشوف)</span>
+        </button>
         <button type="button" class="action-btn gap-check-btn" onclick="runGapCheck()">
           <span>🔍 فحص الفجوات</span>
           <span id="gapBadge" class="gap-badge ok">✓ مقفول</span>
@@ -1320,6 +1454,48 @@
       <div class="modal-footer">
         <button type="button" class="btn-danger" style="flex:1" onclick="confirmDeleteSlot()">حذف</button>
         <button type="button" class="btn-secondary" style="flex:1" onclick="closeDeleteModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Paste Modal (WhatsApp & Transcribed Sheets) -->
+  <div id="smartPasteModal" class="modal-backdrop no-print" onclick="if(event.target===this) closeSmartPasteModal()">
+    <div class="modal-sheet" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>📋 لصق ذكي (رسائل واتساب / كشوف مفرّغة)</h3>
+        <button type="button" class="close-x" onclick="closeSmartPasteModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:12.5px; color:var(--text-secondary);">
+          الصق رسالة معد من الواتساب أو نص كشف البرامج التعليمية (يمكن لصق أكثر من مادة مفصولة بسطر فارغ أو أرقام 1) 2) أو ---).
+        </p>
+        <textarea id="spInput" class="sp-textarea" placeholder="مثال:
+1) فقه شافعي (ع أزهري)
+الجزء: الأول
+الشريط: 124/17866 ص1
+المدة: 29 د
+التقديم: محمد عمارة
+الإخراج: عبير وجدي
+الموضوع: فصل في أحكام البغاة"></textarea>
+
+        <div class="sp-toolbar">
+          <button type="button" class="mini-btn" onclick="fillSmartPasteExample()">✨ تجربة مثال</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="mini-btn" onclick="clearSmartPaste()">مسح</button>
+            <button type="button" class="btn-gold" style="padding:7px 14px; font-size:12.5px; flex:none;" onclick="parseAndPreviewSmartPaste()">🔍 تحليل ومعاينة</button>
+          </div>
+        </div>
+
+        <div id="spPreviewWrap" style="display:none;">
+          <div style="font-size:12.5px; font-weight:800; color:var(--gold-dark); margin:4px 0 6px;">
+            معاينة التسكين (يمكنك تغيير البطاقة المستهدفة يدوياً إذا لزم):
+          </div>
+          <div id="spPreviewList" class="sp-preview-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="spConfirmBtn" class="btn-gold" style="display:none;" onclick="applySmartPasteAll()">✓ تسكين الكل في الجدول</button>
+        <button type="button" class="btn-secondary" onclick="closeSmartPasteModal()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -2044,7 +2220,7 @@
       else if (item.type === 'فاصل/تنويه') extraCls = 'card-promo';
 
       return `
-        <article class="program-card ${extraCls}">
+        <article class="program-card ${extraCls}" data-card-idx="${idx}">
           <div class="card-top">
             <h2 class="program-title">${item.name}</h2>
             <div class="card-badges">
@@ -2479,6 +2655,321 @@
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 250);
       }, 2600);
+    }
+
+    /* =====================================================================
+       9B. SMART PASTE ENGINE (WHATSAPP & TRANSCRIBED SHEETS)
+       ===================================================================== */
+    let spParsedBlocks = [];
+
+    function openSmartPasteModal() {
+      document.getElementById('smartPasteModal').classList.add('open');
+      document.getElementById('spInput').focus();
+    }
+
+    function closeSmartPasteModal() {
+      document.getElementById('smartPasteModal').classList.remove('open');
+    }
+
+    function clearSmartPaste() {
+      document.getElementById('spInput').value = '';
+      document.getElementById('spPreviewWrap').style.display = 'none';
+      document.getElementById('spPreviewList').innerHTML = '';
+      document.getElementById('spConfirmBtn').style.display = 'none';
+      spParsedBlocks = [];
+    }
+
+    function fillSmartPasteExample() {
+      const sample = `1) فقه شافعي (ع أزهري)
+الجزء: الأول
+رقم الشريط: 124/17866 ص1
+المدة: 29 د
+التقديم: محمد عمارة
+الإخراج: عبير وجدي
+موضوع الحلقة: فصل في أحكام البغاة
+
+---
+
+برنامج صباح القاهرة
+المصدر: S7
+المدة: 1 ساعة و 50 دقيقة
+إعداد: أمنية الشيمي
+تقديم: صلاح عبد الله
+إخراج: ريهاف إبراهيم
+التفاصيل: متابعة حالة الطقس وخدمات محافظة القاهرة اليوم`;
+      document.getElementById('spInput').value = sample;
+      parseAndPreviewSmartPaste();
+    }
+
+    function normalizeArabic(str) {
+      return String(str || '')
+        .replace(/[\u064B-\u065F\u0670]/g, '') // remove tashkeel
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/برنامج\s*[\/:-]?/g, ' ')
+        .replace(/ماده\s*[\/:-]?/g, ' ')
+        .replace(/الحلقه/g, ' ')
+        .replace(/[()\/\\\-–—:،.,|]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function toWesternDigits(str) {
+      return String(str || '').replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+    }
+
+    function parseArabicDuration(raw) {
+      const text = toWesternDigits(raw).trim();
+      if (!text) return '';
+
+      // HH:MM:SS or MM:SS
+      const hmsMatch = text.match(/(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+      if (hmsMatch) {
+        if (hmsMatch[3] !== undefined) {
+          return `${String(Number(hmsMatch[1])).padStart(2, '0')}:${String(Number(hmsMatch[2])).padStart(2, '0')}:${String(Number(hmsMatch[3])).padStart(2, '0')}`;
+        }
+        return `00:${String(Number(hmsMatch[1])).padStart(2, '0')}:${String(Number(hmsMatch[2])).padStart(2, '0')}`;
+      }
+
+      let h = 0, m = 0, s = 0;
+      const hMatch = text.match(/(\d+)\s*(?:ساعه|ساعة|ساعات|س\b)/);
+      const mMatch = text.match(/(\d+)\s*(?:دقيقه|دقيقة|دقائق|د\b)/);
+      const sMatch = text.match(/(\d+)\s*(?:ثانيه|ثانية|ثواني|ث\b)/);
+
+      if (hMatch) h = Number(hMatch[1]);
+      if (mMatch) m = Number(mMatch[1]);
+      if (sMatch) s = Number(sMatch[1]);
+
+      if (h || m || s) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      const plainNum = text.match(/^(\d{1,3})$/);
+      if (plainNum) {
+        return `00:${String(Number(plainNum[1])).padStart(2, '0')}:00`;
+      }
+      return '';
+    }
+
+    function splitIntoBlocks(rawText) {
+      const cleaned = rawText.replace(/\r/g, '').trim();
+      if (!cleaned) return [];
+
+      // Split by --- or blank lines
+      let chunks = cleaned.split(/\n\s*---+\s*\n|\n\s*\n+/).map(c => c.trim()).filter(Boolean);
+
+      // Further split if a single chunk contains numbered items like "1) ..." "2) ..."
+      const finalBlocks = [];
+      chunks.forEach(chunk => {
+        const numberedSplit = chunk.split(/(?=(?:^|\n)\s*[٠-٩0-9]+[\)\-\.]\s+)/).map(c => c.trim()).filter(Boolean);
+        if (numberedSplit.length > 1) {
+          finalBlocks.push(...numberedSplit);
+        } else {
+          finalBlocks.push(chunk);
+        }
+      });
+      return finalBlocks;
+    }
+
+    function parseSingleBlock(blockText) {
+      const res = {
+        name: '',
+        source: '',
+        episode: '',
+        duration: '',
+        crewParts: [],
+        detailsParts: []
+      };
+
+      // Support both newline-separated and "|" separated lines
+      const lines = blockText
+        .split(/\n|\|/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      lines.forEach((line, idx) => {
+        // Strip leading numbering like "1)" or "2-"
+        const cleanLine = line.replace(/^[٠-٩0-9]+[\)\-\.]\s*/, '').trim();
+        const colonIdx = cleanLine.indexOf(':');
+
+        if (colonIdx > 0 && colonIdx < 28) {
+          const key = normalizeArabic(cleanLine.slice(0, colonIdx));
+          const val = cleanLine.slice(colonIdx + 1).trim();
+          if (!val) return;
+
+          if (/^(اسم البرنامج|البرنامج|الماده|اسم الماده|الفقره)$/.test(key)) {
+            res.name = val;
+          } else if (/^(رقم الشريط|الشريط|المصدر|السيرفر|source)$/.test(key)) {
+            res.source = val;
+          } else if (/^(الجزء|الحلقه|ج)$/.test(key)) {
+            res.episode = val;
+          } else if (/^(المده|الوقت|زمن)$/.test(key)) {
+            res.duration = parseArabicDuration(val);
+          } else if (/^(التقديم|تقديم)$/.test(key)) {
+            res.crewParts.push(`تقديم: ${val}`);
+          } else if (/^(الاعداد|اعداد)$/.test(key)) {
+            res.crewParts.push(`إعداد: ${val}`);
+          } else if (/^(الاخراج|اخراج)$/.test(key)) {
+            res.crewParts.push(`إخراج: ${val}`);
+          } else if (/^(فريق العمل|التحرير|تحرير)$/.test(key)) {
+            res.crewParts.push(val);
+          } else if (/^(موضوع الحلقه|الموضوع|التفاصيل|الملاحظات|ملاحظات)$/.test(key)) {
+            res.detailsParts.push(val);
+          } else if (!res.name && idx === 0) {
+            res.name = cleanLine;
+          }
+        } else {
+          if (!res.name && idx === 0) {
+            res.name = cleanLine;
+          } else {
+            res.detailsParts.push(cleanLine);
+          }
+        }
+      });
+
+      return {
+        name: res.name,
+        source: res.source,
+        episode: res.episode,
+        duration: res.duration,
+        crew: res.crewParts.join(' | '),
+        details: res.detailsParts.join(' — ')
+      };
+    }
+
+    function findBestScheduleMatch(parsedName) {
+      const target = normalizeArabic(parsedName);
+      if (!target) return -1;
+
+      const targetTokens = target.split(' ').filter(t => t.length >= 2);
+      let bestIdx = -1;
+      let bestScore = 0;
+
+      state.items.forEach((item, idx) => {
+        const cand = normalizeArabic(item.name);
+        if (!cand) return;
+
+        let score = 0;
+        if (cand === target) score = 100;
+        else if (cand.includes(target) || target.includes(cand)) score = 80;
+        else {
+          const candTokens = cand.split(' ');
+          let hits = 0;
+          targetTokens.forEach(tk => {
+            if (candTokens.some(ct => ct.includes(tk) || tk.includes(ct))) hits++;
+          });
+          if (hits > 0) score = Math.round((hits / Math.max(targetTokens.length, 1)) * 70);
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = idx;
+        }
+      });
+
+      return bestScore >= 35 ? bestIdx : -1;
+    }
+
+    function parseAndPreviewSmartPaste() {
+      const raw = document.getElementById('spInput').value.trim();
+      if (!raw) {
+        showToast('يرجى لصق نص رسالة الواتساب أو الكشف أولاً');
+        return;
+      }
+
+      const blocks = splitIntoBlocks(raw);
+      spParsedBlocks = blocks.map(b => {
+        const parsed = parseSingleBlock(b);
+        const matchIdx = findBestScheduleMatch(parsed.name);
+        return { parsed, targetIdx: matchIdx };
+      }).filter(x => x.parsed.name || x.parsed.source || x.parsed.duration || x.parsed.crew || x.parsed.details);
+
+      if (!spParsedBlocks.length) {
+        showToast('لم يتم التعرف على بيانات قابلة للتسكين');
+        return;
+      }
+
+      const optionsHtml = `<option value="-1">— تخطي (عدم التسكين) —</option>` +
+        state.items.map((it, i) => `<option value="${i}">${formatShortTime(it.start)} — ${it.name}</option>`).join('');
+
+      const listEl = document.getElementById('spPreviewList');
+      listEl.innerHTML = spParsedBlocks.map((entry, idx) => {
+        const p = entry.parsed;
+        const isMatched = entry.targetIdx >= 0;
+        const fieldsHtml = [
+          p.source ? `<span><strong>الشريط/المصدر:</strong> ${p.source}</span>` : '',
+          p.episode ? `<span><strong>الجزء/الحلقة:</strong> ${p.episode}</span>` : '',
+          p.duration ? `<span><strong>المدة:</strong> ${p.duration}</span>` : '',
+          p.crew ? `<span><strong>فريق العمل:</strong> ${p.crew}</span>` : '',
+          p.details ? `<span><strong>التفاصيل:</strong> ${p.details}</span>` : ''
+        ].filter(Boolean).join('');
+
+        return `
+          <div class="sp-preview-card">
+            <div class="sp-preview-head">
+              <span class="sp-parsed-title">${idx + 1}) ${p.name || 'فقرة بدون اسم'}</span>
+              <span class="sp-match-badge ${isMatched ? 'matched' : 'unmatched'}">
+                ${isMatched ? '✓ تم التطابق تلقائياً' : '⚠ اختر البطاقة يدوياً'}
+              </span>
+            </div>
+            <select class="sp-select" onchange="spParsedBlocks[${idx}].targetIdx = Number(this.value)">
+              ${optionsHtml}
+            </select>
+            <div class="sp-fields">${fieldsHtml || '<span>سيتم تحديث البيانات الأساسية فقط</span>'}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Set selected index for each dropdown
+      listEl.querySelectorAll('.sp-select').forEach((sel, idx) => {
+        sel.value = String(spParsedBlocks[idx].targetIdx);
+      });
+
+      document.getElementById('spPreviewWrap').style.display = 'block';
+      document.getElementById('spConfirmBtn').style.display = 'block';
+    }
+
+    function applySmartPasteAll() {
+      const updatedIndices = [];
+
+      spParsedBlocks.forEach(({ parsed, targetIdx }) => {
+        if (targetIdx < 0 || !state.items[targetIdx]) return;
+        const item = state.items[targetIdx];
+        if (parsed.source) item.source = parsed.source;
+        if (parsed.episode) item.episode = parsed.episode;
+        if (parsed.duration) item.duration = parsed.duration;
+        if (parsed.crew) item.crew = parsed.crew;
+        if (parsed.details) item.details = parsed.details;
+        updatedIndices.push(targetIdx);
+      });
+
+      if (!updatedIndices.length) {
+        showToast('اختر بطاقة واحدة على الأقل لتسكين البيانات');
+        return;
+      }
+
+      saveDay();
+      closeSmartPasteModal();
+      clearSmartPaste();
+      renderSchedule();
+
+      // Highlight updated cards and re-run gap check
+      updatedIndices.forEach(idx => {
+        const card = document.querySelector(`.program-card[data-card-idx="${idx}"]`);
+        if (card) card.classList.add('just-updated');
+      });
+
+      const firstCard = document.querySelector(`.program-card[data-card-idx="${updatedIndices[0]}"]`);
+      if (firstCard) firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const analysis = analyzeTimings(state.items);
+      if (analysis.total > 0) {
+        showToast(`تم تسكين ${updatedIndices.length} فقرة — تنبيه: توجد ${analysis.total} فجوة/تداخل`);
+      } else {
+        showToast(`تم تسكين ${updatedIndices.length} فقرة بنجاح والجدول مقفول 100%`, true);
+      }
     }
 
     /* =====================================================================
