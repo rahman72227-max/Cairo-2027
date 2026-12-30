@@ -1,0 +1,3328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نظام بث قناة القاهرة (الثالثة) — 2027</title>
+
+  <!-- PWA & Mobile App Icons -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#f5efe6" />
+
+  <!-- Arabic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- SheetJS for authentic .xlsx export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #f7f3eb;
+      --bg-card: #fffdf9;
+      --bg-soft: #f1e9da;
+      --bg-tint: #faf6ee;
+      --border: #e2d6c1;
+      --border-strong: #d1bfa0;
+      --text-main: #362b20;
+      --text-muted: #756452;
+      --gold: #a67c37;
+      --gold-dark: #8c6222;
+      --gold-soft: #f5ebd6;
+      --gold-border: #d9be89;
+
+      /* Semantic Status Colors (Warm Palette — NO Blue) */
+      --live-text: #9f3a38;
+      --live-bg: #fcecec;
+      --live-border: #efc6c5;
+
+      --rec-text: #6b563e;
+      --rec-bg: #f3ece0;
+      --rec-border: #dfd3bf;
+
+      --edu-text: #2f6b4f;
+      --edu-bg: #e9f4ee;
+      --edu-border: #bddcc9;
+
+      --adhan-text: #9a6510;
+      --adhan-bg: #fdf3dc;
+      --adhan-border: #edd08f;
+
+      --lock-text: #7c2d12;
+      --lock-bg: #ffedd5;
+      --lock-border: #fdba74;
+
+      --ok-text: #2f6b4f;
+      --ok-bg: #e9f4ee;
+      --ok-border: #b7d9c6;
+
+      --warn-text: #92400e;
+      --warn-bg: #fef7e0;
+      --warn-border: #f0d07a;
+
+      --err-text: #9f3a38;
+      --err-bg: #fcecec;
+      --err-border: #eababa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Screen Container */
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 12px 72px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #fffdf9 0%, #f1e9da 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(54, 43, 32, 0.05);
+      margin-bottom: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--gold-dark);
+      border-color: var(--gold-border);
+      box-shadow: 0 2px 6px rgba(54, 43, 32, 0.08);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(54, 43, 32, 0.03);
+    }
+
+    .date-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .date-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .date-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input-ctrl {
+      width: 100%;
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-ctrl:focus {
+      border-color: var(--gold);
+      background: var(--bg-card);
+    }
+
+    /* Quick Jump Pills */
+    .quick-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .jump-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .jump-btn:hover, .jump-btn:active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold-dark);
+    }
+
+    /* Occasion Banner */
+    .occasion-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      background: var(--adhan-bg);
+      border: 1px solid var(--adhan-border);
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--adhan-text);
+      margin-bottom: 10px;
+    }
+
+    .occ-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--adhan-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-main);
+    }
+
+    /* Prayer Bar */
+    .prayer-bar {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .prayer-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prayer-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .prayer-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .prayer-item label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .prayer-item input {
+      width: 100%;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .adhan-mode-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .adhan-mode-row label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .adhan-mode-select {
+      flex: 1;
+      min-width: 210px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .print-controls-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 4px 8px;
+    }
+
+    .print-controls-group .print-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .print-mode-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .print-pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .print-pill-btn.active {
+      background: var(--gold);
+      color: #fffdf9;
+      box-shadow: 0 2px 5px rgba(166, 124, 55, 0.28);
+    }
+
+    .page-est-badge {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Live Preview Sheet Frame inside Modal */
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-scroll-area {
+      background: #d8d0c2;
+      padding: 12px;
+      overflow: auto;
+      max-height: 68vh;
+    }
+
+    .preview-paper-frame {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #8a7f6f;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      padding: 6mm;
+      min-width: 780px;
+      margin: 0 auto;
+      direction: rtl;
+      font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+    }
+
+    .print-controls-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    .print-size-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fffdf9;
+      border-color: var(--gold-dark);
+    }
+
+    .btn-gold:hover { background: var(--gold-dark); }
+
+    .btn-soft {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      border-color: var(--gold-border);
+    }
+
+    .btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .btn-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    /* Filter Pills */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--gold);
+      color: #fffdf9;
+      border-color: var(--gold-dark);
+    }
+
+    .dup-alert {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--edu-text);
+    }
+
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--edu-border);
+    }
+
+    /* Cards List */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .program-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: 0 2px 6px rgba(54, 43, 32, 0.03);
+    }
+
+    .program-card.card-adhan { border-right: 4px solid var(--adhan-text); background: #fffdf4; }
+    .program-card.card-edu { border-right: 4px solid var(--edu-text); }
+    .program-card.card-live { border-right: 4px solid var(--live-text); }
+    .program-card.card-promo { background: var(--bg-tint); border-style: dashed; }
+    .program-card.card-locked { border-left: 4px solid var(--lock-text); }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .program-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .split-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 5px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-live { background: var(--live-bg); color: var(--live-text); border-color: var(--live-border); }
+    .badge-rec { background: var(--rec-bg); color: var(--rec-text); border-color: var(--rec-border); }
+    .badge-edu { background: var(--edu-bg); color: var(--edu-text); border-color: var(--edu-border); }
+    .badge-adhan { background: var(--adhan-bg); color: var(--adhan-text); border-color: var(--adhan-border); }
+    .badge-promo { background: var(--bg-soft); color: var(--text-muted); border-color: var(--border); }
+    .badge-lock { background: var(--lock-bg); color: var(--lock-text); border-color: var(--lock-border); }
+
+    .time-pill {
+      background: var(--gold);
+      color: #fffdf9;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      font-size: 12px;
+      padding: 6px 0;
+      border-top: 1px solid #f0e8da;
+      border-bottom: 1px solid #f0e8da;
+      margin-bottom: 6px;
+    }
+
+    .meta-label { color: var(--text-muted); font-weight: 700; }
+    .meta-val { font-weight: 700; color: var(--text-main); }
+
+    .card-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-details {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: var(--gold-soft); color: var(--gold-dark); border-color: var(--gold-border); }
+    .mini-btn.del-btn:hover { background: var(--live-bg); color: var(--live-text); border-color: var(--live-border); }
+    .mini-btn.lock-btn.is-locked { background: var(--lock-bg); color: var(--lock-text); border-color: var(--lock-border); }
+
+    /* Inline Gap / Overlap Alert Strip */
+    .timing-alert-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .timing-alert-bar.gap { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .timing-alert-bar.overlap { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+
+    .alert-info { display: flex; flex-direction: column; gap: 2px; }
+    .alert-sub { font-size: 11px; opacity: 0.9; font-weight: 600; }
+
+    .fix-btns-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .fix-gap-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fix-gap-btn.auto-fill { background: var(--gold); color: #fffdf9; }
+    .fix-gap-btn.shift-next { background: var(--err-text); color: #fffdf9; }
+
+    /* Backups Collapsible */
+    .backups-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .backups-header {
+      width: 100%;
+      background: var(--bg-soft);
+      border: none;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .backups-body { padding: 12px; display: none; }
+    .backups-body.open { display: block; }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 8px;
+    }
+
+    .backup-card {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Tab 2: WhatsApp Templates */
+    .wa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .wa-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .wa-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 12px;
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    /* Tab 3: Rules & Checklist */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .rule-box {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .rule-box h4 { margin: 0 0 4px; font-size: 13px; color: var(--gold-dark); }
+    .rule-box p { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+
+    .check-item input { margin-top: 3px; accent-color: var(--gold); width: 16px; height: 16px; flex-shrink: 0; }
+    .check-item.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 26, 18, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      padding: 13px 16px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 { margin: 0; font-size: 15px; font-weight: 800; }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    @media (max-width: 480px) { .modal-grid { grid-template-columns: 1fr; } }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkbox-row input { accent-color: var(--gold); width: 16px; height: 16px; }
+
+    .modal-footer {
+      padding: 11px 16px;
+      background: var(--bg-tint);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .paste-preview-item {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2b2118;
+      color: #fffdf9;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 2000;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--gold);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       OFFICIAL COMPACT LANDSCAPE PRINT SHEET (HIDDEN ON SCREEN)
+       ===================================================================== */
+    .print-only { display: none; }
+
+    @page {
+      size: A4 landscape;
+      margin: 4mm 5mm;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print,
+      .app-container,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+        width: 100%;
+        font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+        color: #000;
+        direction: rtl;
+      }
+
+      /* Print Header Box */
+      .ps-header {
+        width: 100%;
+        border: 1pt solid #444;
+        border-collapse: collapse;
+        margin-bottom: 2.5mm;
+        background: #f5efe6;
+      }
+
+      .ps-header td {
+        border: 0.6pt solid #666;
+        padding: 2px 6px;
+        vertical-align: middle;
+      }
+
+      .ps-right {
+        width: 24%;
+        font-size: 7.5pt;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: right;
+      }
+
+      .ps-center {
+        width: 46%;
+        text-align: center;
+        line-height: 1.2;
+      }
+
+      .ps-main-title {
+        font-size: 10pt;
+        font-weight: 800;
+        color: #000;
+      }
+
+      .ps-date-line {
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #222;
+      }
+
+      .ps-occ-tag {
+        display: inline-block;
+        margin-top: 1px;
+        padding: 0 5px;
+        border: 0.5pt solid #8c6222;
+        background: #fdf3dc;
+        border-radius: 3px;
+        font-size: 6.5pt;
+        font-weight: 700;
+        color: #5a3b08;
+      }
+
+      .ps-left {
+        width: 30%;
+        font-size: 6.8pt;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: left;
+        direction: rtl;
+      }
+
+      /* Main 9-Column Schedule Table */
+      .ps-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .ps-table thead {
+        display: table-header-group;
+      }
+
+      .ps-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .ps-table th {
+        background: #e9dfd0;
+        color: #000;
+        font-weight: 800;
+        text-align: center;
+        border: 0.6pt solid #555;
+      }
+
+      .ps-table td {
+        border: 0.5pt solid #777;
+        color: #000;
+        vertical-align: middle;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+      }
+
+      .ps-repeat-bar th {
+        background: #f5efe6;
+        font-size: 6.5pt;
+        font-weight: 700;
+        padding: 1px 4px;
+        text-align: right;
+      }
+
+      .ps-row-live td { background: #fcf2f2; }
+      .ps-row-adhan td { background: #fdf6e3; }
+      .ps-row-edu td { background: #f2f8f4; }
+      .ps-row-promo td { background: #f8f6f2; color: #333; }
+
+      .ps-center-cell { text-align: center; }
+      .ps-right-cell { text-align: right; }
+      .ps-mono { font-family: monospace; direction: ltr; white-space: nowrap; }
+      .ps-tag {
+        font-size: 5.8pt;
+        font-weight: 700;
+        color: #555;
+        margin-right: 2px;
+      }
+
+      /* Ultra-Compact Print Mode (Default: 1–2 pages) */
+      body.print-compact .ps-header td,
+      .preview-paper-frame.print-compact .ps-header td {
+        padding: 2px 5px;
+      }
+
+      body.print-compact .ps-main-title,
+      .preview-paper-frame.print-compact .ps-main-title {
+        font-size: 11px;
+      }
+
+      body.print-compact .ps-table th,
+      body.print-compact .ps-table td,
+      .preview-paper-frame.print-compact .ps-table th,
+      .preview-paper-frame.print-compact .ps-table td {
+        font-size: 7.5px;
+        line-height: 1.15;
+        padding: 1.5px 3px;
+      }
+
+      body.print-compact .ps-backup-grid,
+      .preview-paper-frame.print-compact .ps-backup-grid {
+        font-size: 7px;
+        line-height: 1.15;
+      }
+
+      body.print-compact .ps-backup-cell,
+      .preview-paper-frame.print-compact .ps-backup-cell {
+        padding: 1.5px 3px;
+      }
+
+      body.print-compact .ps-footer,
+      .preview-paper-frame.print-compact .ps-footer {
+        font-size: 7.5px;
+        padding: 2px 5px;
+      }
+
+      /* Comfortable Print Mode (Clearer font: 3–4 pages) */
+      body.print-comfort .ps-header td,
+      .preview-paper-frame.print-comfort .ps-header td {
+        padding: 6px 9px;
+      }
+
+      body.print-comfort .ps-main-title,
+      .preview-paper-frame.print-comfort .ps-main-title {
+        font-size: 14px;
+      }
+
+      body.print-comfort .ps-table th,
+      body.print-comfort .ps-table td,
+      .preview-paper-frame.print-comfort .ps-table th,
+      .preview-paper-frame.print-comfort .ps-table td {
+        font-size: 10px;
+        line-height: 1.35;
+        padding: 4px 6px;
+        border-color: #b8a68a;
+      }
+
+      body.print-comfort .ps-table tbody tr:nth-child(even) td,
+      .preview-paper-frame.print-comfort .ps-table tbody tr:nth-child(even) td {
+        background-color: #faf6ee;
+      }
+
+      body.print-comfort .ps-backup-grid,
+      .preview-paper-frame.print-comfort .ps-backup-grid {
+        font-size: 9px;
+        line-height: 1.25;
+      }
+
+      body.print-comfort .ps-backup-cell,
+      .preview-paper-frame.print-comfort .ps-backup-cell {
+        padding: 3px 5px;
+      }
+
+      body.print-comfort .ps-footer,
+      .preview-paper-frame.print-comfort .ps-footer {
+        font-size: 9.5px;
+        padding: 6px 8px;
+        min-height: 28px;
+      }
+      /* Dedicated Print Sheet Shared Styles */
+      .preview-paper-frame .ps-header,
+      .print-only .ps-header {
+        width: 100%;
+        border: 1pt solid #444;
+        border-collapse: collapse;
+        margin-bottom: 2.5mm;
+        background: #f5efe6;
+      }
+
+      .preview-paper-frame .ps-header td,
+      .print-only .ps-header td {
+        border: 0.6pt solid #666;
+        vertical-align: middle;
+      }
+
+      .preview-paper-frame .ps-right,
+      .print-only .ps-right {
+        width: 24%;
+        font-size: 7.5pt;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: right;
+      }
+
+      .preview-paper-frame .ps-center,
+      .print-only .ps-center {
+        width: 46%;
+        text-align: center;
+        line-height: 1.25;
+      }
+
+      .preview-paper-frame .ps-date-line,
+      .print-only .ps-date-line {
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #222;
+      }
+
+      .preview-paper-frame .ps-occ-tag,
+      .print-only .ps-occ-tag {
+        display: inline-block;
+        margin-top: 1px;
+        padding: 0 5px;
+        border: 0.5pt solid #8c6222;
+        background: #fdf3dc;
+        border-radius: 3px;
+        font-size: 6.5pt;
+        font-weight: 700;
+        color: #5a3b08;
+      }
+
+      .preview-paper-frame .ps-left,
+      .print-only .ps-left {
+        width: 30%;
+        font-size: 6.8pt;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: left;
+        direction: rtl;
+      }
+
+      .preview-paper-frame .ps-table,
+      .print-only .ps-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .preview-paper-frame .ps-table th,
+      .print-only .ps-table th {
+        background: #e9dfd0;
+        color: #000;
+        font-weight: 800;
+        text-align: center;
+        border: 0.6pt solid #555;
+      }
+
+      .preview-paper-frame .ps-table td,
+      .print-only .ps-table td {
+        border: 0.5pt solid #777;
+        color: #000;
+        vertical-align: middle;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+      }
+
+      .preview-paper-frame .ps-backup-wrap,
+      .print-only .ps-backup-wrap {
+        margin-top: 2mm;
+        border: 0.6pt solid #555;
+      }
+
+      .preview-paper-frame .ps-backup-title,
+      .print-only .ps-backup-title {
+        background: #e9dfd0;
+        font-size: 7pt;
+        font-weight: 800;
+        padding: 2px 5px;
+        border-bottom: 0.5pt solid #666;
+      }
+
+      .preview-paper-frame .ps-backup-grid,
+      .print-only .ps-backup-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .preview-paper-frame .ps-backup-cell,
+      .print-only .ps-backup-cell {
+        border-left: 0.5pt solid #999;
+        border-bottom: 0.5pt solid #999;
+        text-align: right;
+      }
+
+      .preview-paper-frame .ps-backup-cell:nth-child(4n),
+      .print-only .ps-backup-cell:nth-child(4n) {
+        border-left: none;
+      }
+
+      .preview-paper-frame .ps-footer,
+      .print-only .ps-footer {
+        margin-top: 2mm;
+        border: 0.6pt solid #555;
+        background: #faf6ee;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      body.print-ultra .ps-backup-cell {
+        padding: 1px 2.5px;
+      }
+
+      /* Comfortable Print Mode (2–3 pages) */
+      body.print-comfort .ps-table th,
+      body.print-comfort .ps-table td {
+        font-size: 8pt;
+        line-height: 1.25;
+        padding: 2.5px 3.5px;
+      }
+
+      body.print-comfort .ps-backup-grid {
+        font-size: 7.2pt;
+        line-height: 1.2;
+      }
+
+      body.print-comfort .ps-backup-cell {
+        padding: 2px 4px;
+      }
+
+      /* 4-Column Compact Backup Tapes Grid */
+      .ps-backup-wrap {
+        margin-top: 2mm;
+        border: 0.6pt solid #555;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .ps-backup-title {
+        background: #e9dfd0;
+        font-size: 6.8pt;
+        font-weight: 800;
+        padding: 1.5px 5px;
+        border-bottom: 0.5pt solid #666;
+      }
+
+      .ps-backup-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .ps-backup-cell {
+        border-left: 0.5pt solid #999;
+        border-bottom: 0.5pt solid #999;
+        text-align: right;
+      }
+
+      .ps-backup-cell:nth-child(4n) {
+        border-left: none;
+      }
+
+      /* Single-Line Sign-Off Footer */
+      .ps-footer {
+        margin-top: 2mm;
+        padding: 2px 6px;
+        border: 0.6pt solid #555;
+        background: #faf6ee;
+        font-size: 6.8pt;
+        font-weight: 700;
+        text-align: center;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="print-compact">
+
+  <!-- ==================== SCREEN APP (NO PRINT) ==================== -->
+  <div class="app-container no-print">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="logo-box" aria-label="شعار قناة القاهرة الثالثة">
+          <svg viewBox="0 0 100 100" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cairoGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7df8b" />
+                <stop offset="50%" stop-color="#d4a438" />
+                <stop offset="100%" stop-color="#9e6f18" />
+              </linearGradient>
+            </defs>
+            <polygon points="50,8 88,66 12,66" fill="none" stroke="url(#cairoGold)" stroke-width="6.5" stroke-linejoin="round" />
+            <text x="50" y="57" text-anchor="middle" fill="url(#cairoGold)" font-family="Arial, sans-serif" font-weight="900" font-size="34">3</text>
+            <text x="50" y="90" text-anchor="middle" fill="url(#cairoGold)" font-family="Cairo, Arial, sans-serif" font-weight="800" font-size="22">القاهرة</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>نظام بث قناة القاهرة (الثالثة) — 2027</h1>
+          <p>إدارة خريطة البث اليومي</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3 Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button type="button" class="nav-tab active" id="tabBtn-schedule" onclick="switchTab('schedule')">📺 جدول البث اليومي</button>
+      <button type="button" class="nav-tab" id="tabBtn-whatsapp" onclick="switchTab('whatsapp')">💬 رسائل المعدين</button>
+      <button type="button" class="nav-tab" id="tabBtn-rules" onclick="switchTab('rules')">✅ المراجعة والقواعد</button>
+    </nav>
+
+    <!-- ==================== TAB 1: SCHEDULE ==================== -->
+    <section id="tab-schedule">
+
+      <!-- Date, Grid & Prayer Panel -->
+      <div class="panel">
+        <div class="date-row">
+          <div class="field-group">
+            <label for="daySelect">اليوم</label>
+            <select id="daySelect" class="input-ctrl" onchange="onDateDropdownChange()"></select>
+          </div>
+          <div class="field-group">
+            <label for="monthSelect">الشهر</label>
+            <select id="monthSelect" class="input-ctrl" onchange="onDateDropdownChange()">
+              <option value="01">01 - يناير</option>
+              <option value="02">02 - فبراير</option>
+              <option value="03">03 - مارس</option>
+              <option value="04">04 - أبريل</option>
+              <option value="05">05 - مايو</option>
+              <option value="06">06 - يونيو</option>
+              <option value="07">07 - يوليو</option>
+              <option value="08">08 - أغسطس</option>
+              <option value="09">09 - سبتمبر</option>
+              <option value="10">10 - أكتوبر</option>
+              <option value="11">11 - نوفمبر</option>
+              <option value="12">12 - ديسمبر</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="yearSelect">السنة</label>
+            <select id="yearSelect" class="input-ctrl" onchange="onDateDropdownChange()">
+              <option value="2026">2026</option>
+              <option value="2027" selected>2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="date-meta-row">
+          <div class="field-group">
+            <label for="dayDisplay">اسم اليوم</label>
+            <input type="text" id="dayDisplay" class="input-ctrl" readonly />
+          </div>
+          <div class="field-group">
+            <label for="gridModeSelect">نوع الخريطة</label>
+            <select id="gridModeSelect" class="input-ctrl" onchange="onGridModeChange()">
+              <option value="auto" selected>تلقائي حسب التاريخ</option>
+              <option value="regular">خريطة عادية</option>
+              <option value="ramadan">خريطة رمضان</option>
+              <option value="eid_fitr">خريطة عيد الفطر (3 أيام)</option>
+              <option value="eid_adha">خريطة عيد الأضحى (4 أيام)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="date-nav-row">
+          <button type="button" class="btn btn-soft btn-sm" onclick="stepDate(-1)">◀ اليوم السابق</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="stepDate(1)">اليوم التالي ▶</button>
+        </div>
+
+        <div class="quick-jumps">
+          <button type="button" class="jump-btn" onclick="jumpToDate('2027-01-01')">📅 1 يناير</button>
+          <button type="button" class="jump-btn" onclick="jumpToDate('2027-02-08')">🌙 رمضان</button>
+          <button type="button" class="jump-btn" onclick="jumpToDate('2027-03-09')">🎉 عيد الفطر</button>
+          <button type="button" class="jump-btn" onclick="jumpToDate('2027-05-16')">🐑 عيد الأضحى</button>
+          <button type="button" class="jump-btn" onclick="jumpToDate('2027-10-06')">🇪🇬 6 أكتوبر</button>
+        </div>
+
+        <div id="occasionBanner" class="occasion-banner"></div>
+
+        <!-- Prayer Times -->
+        <div class="prayer-bar">
+          <div class="prayer-header">
+            <span class="prayer-title" id="prayerTitle">🕌 مواقيت صلاة القاهرة</span>
+            <button type="button" class="btn btn-soft btn-sm" onclick="applyAdhanSplit(true)">🕌 تطبيق قطع الأذان</button>
+          </div>
+          <div class="prayer-grid">
+            <div class="prayer-item">
+              <label for="pDhuhr">الظهر</label>
+              <input type="text" id="pDhuhr" value="11:58" dir="ltr" onchange="onPrayerEdit(true)" />
+            </div>
+            <div class="prayer-item">
+              <label for="pAsr">العصر</label>
+              <input type="text" id="pAsr" value="14:47" dir="ltr" onchange="onPrayerEdit(true)" />
+            </div>
+            <div class="prayer-item">
+              <label for="pMaghrib">المغرب</label>
+              <input type="text" id="pMaghrib" value="17:06" dir="ltr" onchange="onPrayerEdit(true)" />
+            </div>
+            <div class="prayer-item">
+              <label for="pIsha">العشاء</label>
+              <input type="text" id="pIsha" value="18:29" dir="ltr" onchange="onPrayerEdit(true)" />
+            </div>
+          </div>
+          <div class="adhan-mode-row">
+            <label for="adhanModeSelect">طريقة حساب وقت الأذان داخل البرامج:</label>
+            <select id="adhanModeSelect" class="adhan-mode-select" onchange="onAdhanModeChange()">
+              <option value="deduct_live" selected>خصم 5 د من البرامج المباشرة فقط</option>
+              <option value="deduct_all">خصم 5 د من كل البرامج</option>
+              <option value="extend_all">إضافة بدون خصم</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <button type="button" class="btn btn-gold" onclick="openSmartPasteModal()">📋 لصق ذكي (واتساب / كشوف)</button>
+        <button type="button" class="btn" id="gapCheckBtn" onclick="scrollToFirstIssue()">🔍 فحص الفجوات</button>
+        <button type="button" class="btn btn-soft" onclick="openAddModal()">+ إضافة فقرة</button>
+        <button type="button" class="btn" onclick="exportExcelXLSX()">📊 تحميل Excel (.xlsx)</button>
+
+        <div class="print-controls-group">
+          <span class="print-label">شكل ورقة الطباعة:</span>
+          <div class="print-mode-pills" role="group" aria-label="شكل ورقة الطباعة">
+            <button type="button" id="btnPrintCompact" class="print-pill-btn active" onclick="setPrintMode('compact')">مضغوط (أقل صفحات)</button>
+            <button type="button" id="btnPrintComfort" class="print-pill-btn" onclick="setPrintMode('comfort')">مريح للعين (خط أوضح)</button>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" onclick="openPrintPreviewModal()">🖨️ طباعة / معاينة</button>
+        </div>
+
+        <button type="button" class="btn" onclick="exportWorkJSON()">📤 تصدير ملف الشغل</button>
+        <button type="button" class="btn" onclick="document.getElementById('importFileInput').click()">📥 استيراد ملف زميل</button>
+        <button type="button" class="btn" onclick="resetCurrentDay()">↺ استعادة القالب</button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importWorkJSON(event)" />
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="filter-pills">
+        <button type="button" class="filter-pill active" data-filter="الكل" onclick="setFilter('الكل')">الكل</button>
+        <button type="button" class="filter-pill" data-filter="مثبّت" onclick="setFilter('مثبّت')">مثبّت 🔒</button>
+        <button type="button" class="filter-pill" data-filter="مباشر" onclick="setFilter('مباشر')">مباشر</button>
+        <button type="button" class="filter-pill" data-filter="مسجل" onclick="setFilter('مسجل')">مسجل</button>
+        <button type="button" class="filter-pill" data-filter="تعليمي" onclick="setFilter('تعليمي')">البرامج التعليمية</button>
+        <button type="button" class="filter-pill" data-filter="أذان/ديني" onclick="setFilter('أذان/ديني')">الأذان</button>
+        <button type="button" class="filter-pill" data-filter="فجوات فقط" onclick="setFilter('فجوات فقط')">فجوات فقط</button>
+        <button type="button" class="filter-pill" onclick="jumpToBackups()">الشرائط الاحتياطية</button>
+      </div>
+
+      <!-- Duplicate Episode Warning -->
+      <div id="dupAlertBox" class="dup-alert hidden"></div>
+
+      <!-- Schedule Cards -->
+      <div id="scheduleList" class="cards-list"></div>
+
+      <!-- Collapsible Backup Tapes (16 Tapes) -->
+      <div class="backups-box" id="backupsSection">
+        <button type="button" class="backups-header" onclick="toggleBackups()">
+          <span>📼 الشرائط الاحتياطية (16 شريط)</span>
+          <span id="backupsChevron">▼ عرض</span>
+        </button>
+        <div class="backups-body" id="backupsBody">
+          <div class="backup-grid" id="backupGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WHATSAPP TEMPLATES ==================== -->
+    <section id="tab-whatsapp" class="hidden">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <h2 style="margin:0;font-size:15px;">رسائل طلب البيانات الجاهزة للمعدين (WhatsApp)</h2>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">تتحدث تلقائياً باليوم والتاريخ والمناسبة المحددة — اضغط «نسخ» وأرسلها فوراً</p>
+          </div>
+          <span id="waDateBadge" class="type-badge badge-lock"></span>
+        </div>
+      </div>
+      <div id="waTemplatesGrid" class="wa-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: RULES & CHECKLIST ==================== -->
+    <section id="tab-rules" class="hidden">
+      <div class="rules-grid">
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h2 style="margin:0;font-size:15px;">✅ قائمة المراجعة قبل الطباعة والاعتماد</h2>
+            <button type="button" class="btn btn-sm" onclick="resetChecklist()">تصفير العلامات</button>
+          </div>
+          <div id="checklistContainer"></div>
+        </div>
+
+        <div class="panel">
+          <h2 style="margin:0 0 10px;font-size:15px;">📘 قواعد التوحيد والتنفيذ القياسية</h2>
+          <div class="rule-box">
+            <h4>1) قاعدة القفل الزمني (🔒 ميعاد مثبّت)</h4>
+            <p>يُقفل تلقائياً: <strong>الضم (15:59:30)</strong> و<strong>نشرة الرابعة (16:00)</strong> و<strong>الأذانات وشعائر الصلاة</strong> و<strong>أخبار القاهرة (23:00)</strong> و<strong>القاهرة هذا المساء</strong> و<strong>صباح القاهرة (السبت–الخميس فقط، ما عدا يوم الجمعة)</strong>. أي تداخل قبل فقرة مثبّتة يُعالج بزر <strong>تقليص مدة الفقرة السابقة</strong> دون تحريك المثبّت أبداً.</p>
+          </div>
+          <div class="rule-box">
+            <h4>2) قطع الأذان وخصم الـ 5 دقائق</h4>
+            <p>عند وقوع الأذان داخل برنامج، يُقسم إلى: <strong>جزء 1</strong> ← <strong>سنعود (00:30)</strong> ← <strong>آذان ودعاء (04:00)</strong> ← <strong>عدنا (00:30)</strong> ← <strong>جزء 2 - استكمال</strong>. في الوضع الافتراضي تُخصم الـ 5 دقائق من البرامج المباشرة لينتهي البرنامج في موعده الأصلي.</p>
+          </div>
+          <div class="rule-box">
+            <h4>3) موازن الفجوات (Time Padding)</h4>
+            <p><strong>30 ثانية:</strong> لوجو القناة | <strong>1–2 دقيقة:</strong> تنويه البرامج | <strong>3–6 دقائق:</strong> تنويه البرامج + لوحة وفنان | <strong>أكثر من 6 دقائق:</strong> تنويه البرامج + فقرة أغاني متنوعة.</p>
+          </div>
+          <div class="rule-box">
+            <h4>4) المصادر الموحدة (Source)</h4>
+            <p>فقط: <strong>Server</strong> ، <strong>S7</strong> ، <strong>S32</strong> ، <strong>MC</strong> ، أو رقم شريط موحد مثل <strong>2725/94</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== DEDICATED OFFICIAL PRINT SHEET ==================== -->
+  <div id="printSheet" class="print-only" aria-hidden="true"></div>
+
+  <!-- ==================== MODAL: ADD / EDIT ITEM ==================== -->
+  <div class="modal-backdrop no-print" id="editModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="editModalTitle">تعديل فقرة</h3>
+        <button type="button" class="mini-btn" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="fName">اسم البرنامج / المادة المذاعة</label>
+          <input type="text" id="fName" class="input-ctrl" />
+        </div>
+        <div class="modal-grid">
+          <div class="field-group">
+            <label for="fType">التصنيف</label>
+            <select id="fType" class="input-ctrl">
+              <option value="مباشر">مباشر</option>
+              <option value="مسجل">مسجل</option>
+              <option value="تعليمي">تعليمي</option>
+              <option value="أذان/ديني">أذان/ديني</option>
+              <option value="فاصل/تنويه">فاصل/تنويه</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="fSource">المصدر / رقم الشريط (Source)</label>
+            <input type="text" id="fSource" class="input-ctrl" placeholder="S7 / Server / 2725/94" />
+          </div>
+          <div class="field-group">
+            <label for="fStart">التوقيت (HH:MM:SS)</label>
+            <input type="text" id="fStart" class="input-ctrl" dir="ltr" placeholder="09:40:00" />
+          </div>
+          <div class="field-group">
+            <label for="fDuration">المدة (HH:MM:SS)</label>
+            <input type="text" id="fDuration" class="input-ctrl" dir="ltr" placeholder="00:30:00" />
+          </div>
+          <div class="field-group">
+            <label for="fEpisode">الحلقة / الجزء</label>
+            <input type="text" id="fEpisode" class="input-ctrl" />
+          </div>
+          <div class="field-group">
+            <label for="fCrew">فريق العمل</label>
+            <input type="text" id="fCrew" class="input-ctrl" />
+          </div>
+          <div class="field-group">
+            <label for="fTcOut">TC Out</label>
+            <input type="text" id="fTcOut" class="input-ctrl" dir="ltr" />
+          </div>
+          <div class="field-group">
+            <label for="fTcIn">TC In</label>
+            <input type="text" id="fTcIn" class="input-ctrl" dir="ltr" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="fDetails">التفاصيل / الملاحظات</label>
+          <input type="text" id="fDetails" class="input-ctrl" />
+        </div>
+        <label class="checkbox-row" id="cascadeRow">
+          <input type="checkbox" id="fCascade" />
+          <span>إعادة ضبط توقيت الفقرات التالية (مع احترام الفقرات المثبّتة 🔒)</span>
+        </label>
+        <label class="checkbox-row" style="background:var(--lock-bg);border-color:var(--lock-border);color:var(--lock-text);">
+          <input type="checkbox" id="fLocked" />
+          <span>🔒 تثبيت ميعاد هذه الفقرة</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('editModal')">إلغاء</button>
+  <!-- ==================== MODAL: PRINT PREVIEW ==================== -->
+  <div class="modal-backdrop no-print" id="printPreviewModal">
+    <div class="modal-box" style="max-width:960px;width:96vw;">
+      <div class="modal-header">
+        <h3>🖨️ معاينة ورقة الطباعة (A4 بالعرض)</h3>
+        <button type="button" class="mini-btn" onclick="closeModal('printPreviewModal')">✕</button>
+      </div>
+      <div class="preview-toolbar">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span style="font-size:12px;font-weight:800;">شكل ورقة الطباعة:</span>
+          <div class="print-mode-pills">
+            <button type="button" id="btnModalPrintCompact" class="print-pill-btn active" onclick="setPrintMode('compact')">مضغوط (أقل صفحات)</button>
+            <button type="button" id="btnModalPrintComfort" class="print-pill-btn" onclick="setPrintMode('comfort')">مريح للعين (خط أوضح)</button>
+          </div>
+          <span id="pageEstBadge" class="page-est-badge">متوقع: ~1 إلى 2 صفحة</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn btn-gold btn-sm" onclick="executePrint()">🖨️ طباعة / حفظ PDF الآن</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('printPreviewModal')">إغلاق</button>
+        </div>
+      </div>
+      <div class="preview-scroll-area">
+        <div id="printPreviewMirror" class="preview-paper-frame print-compact"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DELETE CONFIRM ==================== -->
+  <div class="modal-backdrop no-print" id="deleteModal">
+    <div class="modal-box" style="max-width:390px;">
+      <div class="modal-header">
+        <h3>تأكيد الحذف</h3>
+        <button type="button" class="mini-btn" onclick="closeModal('deleteModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalMsg" style="margin:0;font-size:13.5px;font-weight:700;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('deleteModal')">إلغاء</button>
+        <button type="button" class="btn btn-err" onclick="confirmDeleteItem()">✕ حذف الفقرة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast no-print"></div>
+
+  <script>
+    /* =====================================================================
+       1. STORAGE, ESCAPING & TIME HELPERS
+       ===================================================================== */
+    const storage = {
+      get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+      remove(k) { try { localStorage.removeItem(k); } catch {} }
+    };
+
+    function escHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2700);
+    }
+
+    function normalizeHMS(str, fallback = '00:00:00') {
+      if (!str) return fallback;
+      const clean = String(str).trim().replace(/[^\d:]/g, '');
+      const parts = clean.split(':').filter(x => x !== '').map(Number);
+      if (!parts.length || parts.some(isNaN)) return fallback;
+      return `${String(parts[0] || 0).padStart(2, '0')}:${String(parts[1] || 0).padStart(2, '0')}:${String(parts[2] || 0).padStart(2, '0')}`;
+    }
+
+    function durationToSec(str) {
+      const [h, m, s] = normalizeHMS(str, '00:00:00').split(':').map(Number);
+      return h * 3600 + m * 60 + s;
+    }
+
+    function broadcastStartSec(str) {
+      const s = durationToSec(str);
+      return s < 6 * 3600 ? s + 86400 : s;
+    }
+
+    function secToClockHMS(sec) {
+      const norm = ((Math.round(sec) % 86400) + 86400) % 86400;
+      const h = Math.floor(norm / 3600);
+      const m = Math.floor((norm % 3600) / 60);
+      const s = norm % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function secToDurationHMS(sec) {
+      const norm = Math.max(0, Math.round(sec));
+      const h = Math.floor(norm / 3600);
+      const m = Math.floor((norm % 3600) / 60);
+      const s = norm % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatShortTime(hms) {
+      return normalizeHMS(hms).slice(0, 5);
+    }
+
+    function formatDurationLabel(hms) {
+      const sec = durationToSec(hms);
+      if (sec === 0) return '0 د';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s} ث`;
+      if (s === 0) return `${m} د`;
+      return `${m} د ${s} ث`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    const AR_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    /* =====================================================================
+       2. EGYPT 2027 OCCASIONS & ASTRONOMICAL CAIRO PRAYER TIMES
+       ===================================================================== */
+    function lastWeekdayOfMonth(year, monthIdx, targetDow) {
+      const last = new Date(Date.UTC(year, monthIdx + 1, 0));
+      const diff = (last.getUTCDay() - targetDow + 7) % 7;
+      return last.getUTCDate() - diff;
+    }
+
+    function isEgyptDST(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const startDay = lastWeekdayOfMonth(y, 3, 5); // Last Friday of April
+      const endDay = lastWeekdayOfMonth(y, 9, 4);   // Last Thursday of October
+      if (m > 4 && m < 10) return true;
+      if (m === 4 && d >= startDay) return true;
+      if (m === 10 && d <= endDay) return true;
+      return false;
+    }
+
+    function calcCairoPrayers(dateStr) {
+      let [y, m, d] = dateStr.split('-').map(Number);
+      const tz = isEgyptDST(dateStr) ? 3 : 2;
+      const lat = 30.0444, lon = 31.2357;
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+      const rad = deg => deg * Math.PI / 180;
+      const deg = r => r * 180 / Math.PI;
+      const sunPos = (jdT) => {
+        const D = jdT - 2451545.0;
+        const g = rad(((357.529 + 0.98560028 * D) % 360 + 360) % 360);
+        const q = ((280.459 + 0.98564736 * D) % 360 + 360) % 360;
+        const L = rad(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+        const e = rad(23.439 - 0.00000036 * D);
+        let RA = deg(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L))) / 15.0;
+        RA = ((RA % 24) + 24) % 24;
+        const decl = deg(Math.asin(Math.sin(e) * Math.sin(L)));
+        let eqt = q / 15.0 - RA;
+        if (eqt > 12) eqt -= 24;
+        if (eqt < -12) eqt += 24;
+        return [decl, eqt];
+      };
+      const hourAngle = (angleDeg, declDeg) => {
+        const val = Math.max(-1, Math.min(1,
+          (Math.sin(rad(angleDeg)) - Math.sin(rad(lat)) * Math.sin(rad(declDeg))) /
+          (Math.cos(rad(lat)) * Math.cos(rad(declDeg)))
+        ));
+        return deg(Math.acos(val)) / 15.0;
+      };
+      const toHHMM = (h) => {
+        const tot = Math.round(h * 60);
+        const hh = Math.floor(((tot % 1440) + 1440) % 1440 / 60);
+        const mm = ((tot % 1440) + 1440) % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      };
+      const [, eqt0] = sunPos(jd + 0.5 - lon / 360.0);
+      const noon = 12.0 + tz - lon / 15.0 - eqt0;
+      const [dN, eN] = sunPos(jd + noon / 24.0 - tz / 24.0);
+      const dhuhr = 12.0 + tz - lon / 15.0 - eN;
+      const tF = noon - hourAngle(-19.5, dN);
+      const [dF, eF] = sunPos(jd + tF / 24.0 - tz / 24.0);
+      const fajr = (12.0 + tz - lon / 15.0 - eF) - hourAngle(-19.5, dF);
+      const tM = noon + hourAngle(-0.833, dN);
+      const [dM, eM] = sunPos(jd + tM / 24.0 - tz / 24.0);
+      const maghrib = (12.0 + tz - lon / 15.0 - eM) + hourAngle(-0.833, dM);
+      const asrAlt = deg(Math.atan(1.0 / (1.0 + Math.tan(rad(Math.abs(lat - dN))))));
+      const tA = noon + hourAngle(asrAlt, dN);
+      const [dA, eA] = sunPos(jd + tA / 24.0 - tz / 24.0);
+      const asrAlt2 = deg(Math.atan(1.0 / (1.0 + Math.tan(rad(Math.abs(lat - dA))))));
+      const asr = (12.0 + tz - lon / 15.0 - eA) + hourAngle(asrAlt2, dA);
+      const tI = noon + hourAngle(-17.5, dN);
+      const [dI, eI] = sunPos(jd + tI / 24.0 - tz / 24.0);
+      const isha = (12.0 + tz - lon / 15.0 - eI) + hourAngle(-17.5, dI);
+      return { fajr: toHHMM(fajr), dhuhr: toHHMM(dhuhr), asr: toHHMM(asr), maghrib: toHHMM(maghrib), isha: toHHMM(isha), tz };
+    }
+
+    const OCCASIONS_2027 = {
+      '2027-01-06': { label: 'ذكرى الإسراء والمعراج', kind: 'دينية — فلكي', autoGrid: 'regular' },
+      '2027-01-07': { label: 'عيد الميلاد المجيد', kind: 'دينية / إجازة رسمية', autoGrid: 'regular' },
+      '2027-01-24': { label: 'ليلة النصف من شعبان', kind: 'دينية — فلكي', autoGrid: 'regular' },
+      '2027-01-25': { label: 'عيد الشرطة وذكرى ثورة 25 يناير', kind: 'وطنية', autoGrid: 'regular' },
+      '2027-04-25': { label: 'عيد تحرير سيناء', kind: 'وطنية', autoGrid: 'regular' },
+      '2027-05-01': { label: 'عيد العمال', kind: 'وطنية', autoGrid: 'regular' },
+      '2027-05-02': { label: 'عيد القيامة المجيد', kind: 'دينية', autoGrid: 'regular' },
+      '2027-05-03': { label: 'عيد شم النسيم', kind: 'وطنية واجتماعية', autoGrid: 'regular' },
+      '2027-05-15': { label: 'وقفة عرفات 1448 هـ', kind: 'دينية', autoGrid: 'regular' },
+      '2027-06-06': { label: 'رأس السنة الهجرية 1449 هـ', kind: 'دينية — فلكي', autoGrid: 'regular' },
+      '2027-06-30': { label: 'ذكرى ثورة 30 يونيو', kind: 'وطنية', autoGrid: 'regular' },
+      '2027-07-23': { label: 'ذكرى ثورة 23 يوليو', kind: 'وطنية', autoGrid: 'regular' },
+      '2027-08-15': { label: 'المولد النبوي الشريف 1449 هـ', kind: 'دينية — فلكي', autoGrid: 'regular' },
+      '2027-10-06': { label: 'عيد القوات المسلحة — نصر أكتوبر', kind: 'وطنية', autoGrid: 'regular' }
+    };
+
+    function detectOccasion(dateStr) {
+      if (dateStr >= '2027-02-08' && dateStr <= '2027-03-08') {
+        const dayNum = Math.round((parseLocalDate(dateStr) - parseLocalDate('2027-02-08')) / 86400000) + 1;
+        return { label: `شهر رمضان المبارك 1448 هـ — ${dayNum} رمضان`, kind: 'دينية — فلكي', autoGrid: 'ramadan', dayNum };
+      }
+      if (dateStr >= '2027-03-09' && dateStr <= '2027-03-11') {
+        const dayNum = Math.round((parseLocalDate(dateStr) - parseLocalDate('2027-03-09')) / 86400000) + 1;
+        return { label: `عيد الفطر المبارك — اليوم ${dayNum} من 3`, kind: 'دينية / إجازة رسمية', autoGrid: 'eid_fitr', dayNum };
+      }
+      if (dateStr >= '2027-05-16' && dateStr <= '2027-05-19') {
+        const dayNum = Math.round((parseLocalDate(dateStr) - parseLocalDate('2027-05-16')) / 86400000) + 1;
+        return { label: `عيد الأضحى المبارك — اليوم ${dayNum} من 4`, kind: 'دينية / إجازة رسمية', autoGrid: 'eid_adha', dayNum };
+      }
+      if (OCCASIONS_2027[dateStr]) {
+        return { ...OCCASIONS_2027[dateStr], dayNum: 1 };
+      }
+      return { label: 'يوم بث عادي', kind: 'عادية', autoGrid: 'regular', dayNum: 1 };
+    }
+
+    /* =====================================================================
+       3. TIME LOCK RULES & 7-DAY / SPECIAL GRIDS
+       ===================================================================== */
+    function isAutoLockedItem(name, weekday) {
+      const n = String(name || '');
+      if (n.includes('الضم على قطاع الأخبار') || n.includes('نشرة الرابعة')) return true;
+      if (n.includes('آذان') || n.includes('سنعود') || n.includes('عدنا') || n.includes('فاصل ديني')) return true;
+      if (n.includes('شعائر صلاة الجمعة') || n.includes('شعائر صلاة عيد')) return true;
+      if (n.includes('أخبار القاهرة')) return true;
+      if (n.includes('القاهرة هذا المساء')) return true;
+      if (n.includes('صباح القاهرة') && weekday !== 5) return true; // Sat–Thu only
+      return false;
+    }
+
+    function applyDefaultLocks(items, weekday) {
+      return items.map(it => ({
+        ...it,
+        locked: typeof it.locked === 'boolean' ? it.locked : isAutoLockedItem(it.name, weekday)
+      }));
+    }
+
+    function mk(name, type, start, duration, source, episode = '', crew = '', details = '', tcOut = '', tcIn = '') {
+      return { name, type, start, duration, source, episode, tcOut, tcIn, crew, details };
+    }
+
+    const EDU_BY_DAY = {
+      6: ['فقه شافعي', 'حديث', 'برمجة', 'رياضيات'],
+      0: ['أصول دين', 'فقه مالكي', 'لغة إنجليزية (ث)', 'لغة إنجليزية (ع)'],
+      1: ['تجويد', 'صرف', 'رياضيات (ث)', 'لغة عربية (ع)'],
+      2: ['فقه حنفي', 'نحو', 'رياضيات (ث)', 'دراسات'],
+      3: ['لغة عربية (أزهري)', 'أدب ونصوص', 'علم نفس', 'علوم لغات'],
+      4: ['فقه مالكي', 'توحيد', 'كيمياء', 'رياضيات لغات'],
+      5: ['تجويد', 'بلاغة', 'فيزياء', 'علوم']
+    };
+
+    function commonOpening(weekday) {
+      const subs = EDU_BY_DAY[weekday] || EDU_BY_DAY[6];
+      return [
+        mk('لوجو القناة', 'فاصل/تنويه', '07:30:00', '00:00:30', 'Server', '', 'التنفيذ', 'بداية الإرسال'),
+        mk('القرآن الكريم', 'أذان/ديني', '07:30:30', '00:03:30', '2725/94', 'ج1', 'تلاوة الشيخ / ...', 'افتتاح الإرسال'),
+        mk('لوجو القناة', 'فاصل/تنويه', '07:34:00', '00:00:30', 'Server', '', 'التنفيذ', ''),
+        mk('الآن البرامج التعليمية', 'فاصل/تنويه', '07:34:30', '00:00:30', 'Server', '', 'التنفيذ', ''),
+        mk(`مادة / ${subs[0]}`, 'تعليمي', '07:35:00', '00:30:00', 'Server', 'ج1', 'إدارة البرامج التعليمية', ''),
+        mk(`مادة / ${subs[1]}`, 'تعليمي', '08:05:00', '00:30:00', 'Server', 'ج1', 'إدارة البرامج التعليمية', ''),
+        mk(`مادة / ${subs[2]}`, 'تعليمي', '08:35:00', '00:30:00', 'Server', 'ج1', 'إدارة البرامج التعليمية', ''),
+        mk(`مادة / ${subs[3]}`, 'تعليمي', '09:05:00', '00:30:00', 'Server', 'ج1', 'إدارة البرامج التعليمية', '')
+      ];
+    }
+
+    function commonClosing(startHMS) {
+      const s = broadcastStartSec(startHMS);
+      return [
+        mk('لوجو القناة', 'فاصل/تنويه', secToClockHMS(s), '00:00:30', 'Server', '', 'التنفيذ', ''),
+        mk('القرآن الكريم', 'أذان/ديني', secToClockHMS(s + 30), '00:03:30', '2725/94', 'ج2', 'تلاوة الشيخ / ...', 'ختام الإرسال'),
+        mk('لوجو القناة', 'فاصل/تنويه', secToClockHMS(s + 240), '00:00:30', 'Server', '', 'التنفيذ', ''),
+        mk('السلام الجمهوري', 'فاصل/تنويه', secToClockHMS(s + 270), '00:01:00', 'Server', 'الثالثة', 'التنفيذ', 'نهاية البث اليومي')
+      ];
+    }
+
+    function buildRegularGrid(weekday) {
+      const open = commonOpening(weekday);
+      if (weekday === 5) {
+        return [
+          ...open,
+          mk('برنامج / أمم أمثالكم', 'مسجل', '09:40:00', '00:17:00', 'Server', '', 'القناة الثالثة', ''),
+          mk('برنامج / صباح القاهرة', 'مباشر', '10:00:00', '01:05:00', 'S7', '', 'فريق صباح القاهرة', 'نسخة الجمعة (مرن)'),
+          mk('لوجو القناة + أدعية دينية', 'أذان/ديني', '11:05:00', '00:17:30', 'Server', '', 'التنفيذ', ''),
+          mk('الآن نقل شعائر صلاة الجمعة', 'فاصل/تنويه', '11:22:30', '00:00:30', 'Server', '', 'التنفيذ', ''),
+          mk('شعائر صلاة الجمعة', 'مباشر', '11:23:00', '01:00:00', 'MC', '', 'نقل خارجي', 'أذان الظهر مدمج'),
+          mk('لوجو القناة + أدعية دينية', 'أذان/ديني', '12:23:00', '00:10:00', 'Server', '', 'التنفيذ', ''),
+          mk('برنامج / طريق الحياة', 'مسجل', '12:33:00', '00:30:00', '1052/94', '', 'البرامج الدينية', ''),
+          mk('برنامج / بيوت مطمئنة', 'مسجل', '13:03:00', '00:15:00', 'Server', '', 'البرامج الدينية', ''),
+          mk('الفيلم العربي (الظهر)', 'مسجل', '13:18:00', '01:45:00', 'شريط مكتبة', '', 'إدارة الأفلام', 'فيلم الجمعة الأول'),
+          mk('برنامج / نص الدنيا', 'مباشر', '15:03:00', '00:56:30', 'S32', '', 'فريق نص الدنيا', 'مباشر'),
+          mk('الضم على قطاع الأخبار', 'فاصل/تنويه', '15:59:30', '00:00:30', 'Server', '', 'التنفيذ', 'ضم ثابت'),
+          mk('نشرة الرابعة من قطاع الأخبار', 'مباشر', '16:00:00', '00:30:00', 'MC', '', 'قطاع الأخبار', 'ميعاد مثبّت'),
+          mk('برنامج / فيها حاجة حلوة (إعادة)', 'مسجل', '16:30:00', '00:35:00', '902/94', '', 'القناة الثالثة', 'إعادة الثلاثاء'),
+          mk('برنامج / حصاد مصر', 'مباشر', '17:05:00', '01:55:00', 'S7', '', 'فريق حصاد مصر', 'مباشر'),
+          mk('برنامج / سينمائيات', 'مسجل', '19:00:00', '00:30:00', 'شريط مكتبة', '', 'البرامج الفنية', ''),
+          mk('برنامج / القاهرة هذا المساء', 'مباشر', '19:30:00', '01:30:00', 'S7', '', 'فريق المساء', 'مباشر — مثبّت'),
+          mk('برنامج / مسرح الزمن الجميل', 'مسجل', '21:00:00', '00:40:00', 'Server', '', 'البرامج الفنية', ''),
+          mk('برنامج / أفلام وأغاني (إعادة)', 'مسجل', '21:40:00', '01:20:00', 'Server', '', 'المنوعات', ''),
+          mk('برنامج / أخبار القاهرة', 'مباشر', '23:00:00', '00:55:00', 'S7', '', 'فريق أخبار القاهرة', 'مباشر — مثبّت'),
+          mk('المسلسل العربي (بالحجم العائلي)', 'مسجل', '00:00:00', '00:35:00', 'Server', 'ح1', 'بطولة/ يحيى الفخراني', ''),
+          mk('أغنية أم كلثوم', 'مسجل', '00:35:00', '00:45:00', 'شريط مكتبة', '', 'الموسيقى والغناء', ''),
+          mk('الفيلم العربي (السهرة)', 'مسجل', '01:20:00', '01:45:00', 'شريط مكتبة', '', 'إدارة الأفلام', 'فيلم السهرة'),
+          ...commonClosing('03:05:00')
+        ];
+      }
+
+      const map = {
+        6: { rel: 'برنامج / أهل الجنة', relSrc: '9491/124', mid1: 'فيلم تسجيلي', mid2: 'برنامج / لايف استايل', eve1: 'برنامج / بيت العيلة', eve2: 'برنامج / كايروتيوب', late: 'السهرة الدرامية' },
+        0: { rel: 'برنامج / على خطى الحبيب', relSrc: '5666/124', mid1: 'برنامج / كايروتيوب (إعادة)', mid2: 'برنامج / هي والحياة', eve1: 'برنامج / انتبهوا يا سادة', eve2: 'برنامج / بانوراما رياضة', late: 'الفيلم العربي' },
+        1: { rel: 'برنامج / واحة القلوب', relSrc: '10016/94', mid1: 'برنامج / عيادة ق3 (إعادة)', mid2: 'برنامج / عشها صح', eve1: 'برنامج / شباب المستقبل', eve2: 'برنامج / رياضة × رياضة', late: 'الفيلم العربي' },
+        2: { rel: 'برنامج / في حب الرسول', relSrc: '13/64', mid1: 'برنامج / رياضة × رياضة (إعادة)', mid2: 'برنامج / بيت العز', eve1: 'برنامج / تحية للوطن', eve2: 'برنامج / علماء من بلدي', late: 'الفيلم العربي / السهرة الدرامية' },
+        3: { rel: 'برنامج / روضة الرحمن', relSrc: '782/64', mid1: 'برنامج / عيادة ق3 (إعادة)', mid2: 'برنامج / بيتي جنتي', eve1: 'فيلم تسجيلي + مقالي', eve2: 'برنامج / رياضة × رياضة', late: 'الفيلم العربي' },
+        4: { rel: 'برنامج / جدد حياتك', relSrc: '6756/124', mid1: 'برنامج / رياضة × رياضة (إعادة)', mid2: 'برنامج / عش الحب', eve1: 'برنامج / يلا يا شباب', eve2: 'برنامج / طرب', late: 'المسرحية الكوميدية (سهرة الخميس)' }
+      };
+      const cfg = map[weekday] || map[6];
+
+      return [
+        ...open,
+        mk('أغنية بلادي بلادي - أنغام', 'فاصل/تنويه', '09:35:00', '00:05:00', 'Server', '', 'التنفيذ', ''),
+        mk('برنامج / صباح القاهرة', 'مباشر', '09:40:00', '01:50:00', 'S7', '', 'فريق صباح القاهرة', 'مباشر — مثبّت'),
+        mk(cfg.rel, 'أذان/ديني', '11:30:00', '00:35:00', cfg.relSrc, '', 'البرامج الدينية', ''),
+        mk(cfg.mid1, 'مسجل', '12:05:00', '00:55:00', 'Server', '', 'القناة الثالثة', ''),
+        mk(cfg.mid2, 'مباشر', '13:00:00', '01:00:00', 'S32', '', 'برامج الأسرة', 'مباشر'),
+        mk('برنامج / شخصيات درامية / عيادة ق3', 'مسجل', '14:00:00', '01:00:00', 'Server', '', 'القناة الثالثة', ''),
+        mk('برنامج / الكاميرا بين الناس', 'مباشر', '15:00:00', '00:59:30', 'S7', '', 'فريق الكاميرا', 'مباشر'),
+        mk('الضم على قطاع الأخبار', 'فاصل/تنويه', '15:59:30', '00:00:30', 'Server', '', 'التنفيذ', 'ضم ثابت'),
+        mk('نشرة الرابعة من قطاع الأخبار', 'مباشر', '16:00:00', '00:30:00', 'MC', '', 'قطاع الأخبار', 'ميعاد مثبّت'),
+        mk('كارتون الأطفال (الإسلام والمسلمون)', 'مسجل', '16:30:00', '00:15:00', '1847/124', 'ح1', 'برامج الأطفال', ''),
+        mk(cfg.eve1, 'مسجل', '16:45:00', '01:15:00', 'Server', '', 'القناة الثالثة', ''),
+        mk('برنامج / العالم غنوة / فنون', 'مسجل', '18:00:00', '01:30:00', 'Server', '', 'البرامج الثقافية', ''),
+        mk('برنامج / القاهرة هذا المساء', 'مباشر', '19:30:00', '01:30:00', 'S7', '', 'فريق المساء', 'مباشر — مثبّت'),
+        mk(cfg.eve2, 'مباشر', '21:00:00', '01:15:00', 'S7', '', 'القناة الثالثة', ''),
+        mk('برنامج / أوبرا القاهرة / حفل غنائي', 'مسجل', '22:15:00', '00:45:00', 'Server', '', 'المنوعات', ''),
+        mk('برنامج / أخبار القاهرة', 'مباشر', '23:00:00', '00:55:00', 'S7', '', 'فريق أخبار القاهرة', 'مباشر — مثبّت'),
+        mk('المسلسل العربي (بالحجم العائلي)', 'مسجل', '00:00:00', '00:35:00', 'Server', 'ح1', 'بطولة/ يحيى الفخراني', ''),
+        mk(cfg.late, 'مسجل', '00:35:00', '02:30:00', 'شريط مكتبة', '', 'إدارة الأفلام والدراما', 'سهرة الليل'),
+        ...commonClosing('03:05:00')
+      ];
+    }
+
+    function buildRamadanGrid(weekday, prayers) {
+      const mSec = broadcastStartSec(prayers.maghrib + ':00');
+      const iSec = broadcastStartSec(prayers.isha + ':00');
+      const rows = [
+        mk('لوجو القناة + القرآن الكريم (افتتاح)', 'أذان/ديني', '07:30:00', '00:05:00', '2725/94', 'ج1', 'تلاوة رمضانية', 'خريطة رمضان'),
+        mk('فترة البرامج التعليمية / الدينية الصباحية', 'تعليمي', '07:35:00', '02:05:00', 'Server', '', 'التعليمي والديني', 'خريطة رمضان'),
+        mk('برنامج / صباح القاهرة (رمضان)', 'مباشر', '09:40:00', weekday === 5 ? '01:25:00' : '01:50:00', 'S7', '', 'فريق صباح القاهرة', 'مباشر')
+      ];
+      if (weekday === 5) {
+        rows.push(
+          mk('الآن نقل شعائر صلاة الجمعة', 'فاصل/تنويه', '11:22:30', '00:00:30', 'Server', '', 'التنفيذ', ''),
+          mk('شعائر صلاة الجمعة', 'مباشر', '11:23:00', '01:00:00', 'MC', '', 'نقل خارجي', 'أذان الظهر مدمج')
+        );
+      }
+      rows.push(
+        mk('برنامج ديني / فقه الصيام', 'أذان/ديني', '12:30:00', '01:00:00', 'Server', '', 'البرامج الدينية', ''),
+        mk('برنامج أسري / مطبخ رمضان', 'مباشر', '13:30:00', '02:29:30', 'S32', '', 'برامج الأسرة', 'مباشر'),
+        mk('الضم على قطاع الأخبار', 'فاصل/تنويه', '15:59:30', '00:00:30', 'Server', '', 'التنفيذ', 'ضم ثابت'),
+        mk('نشرة الرابعة من قطاع الأخبار', 'مباشر', '16:00:00', '00:30:00', 'MC', '', 'قطاع الأخبار', 'ميعاد مثبّت'),
+        mk('قرآن المغرب + ابتهالات ومدفع الإفطار', 'أذان/ديني', secToClockHMS(mSec - 1800), '00:30:00', 'Server', '', 'التنفيذ', 'قبل أذان المغرب بـ 30 د'),
+        mk('مسلسل / برنامج الإفطار الرمضاني', 'مسجل', secToClockHMS(mSec + 240), '00:45:00', 'Server', 'ح1', 'الدراما', 'بعد أذان المغرب مباشرة'),
+        mk('نقل صلاة التراويح / فقرة دينية', 'مباشر', secToClockHMS(iSec + 240), '00:50:00', 'MC', '', 'نقل خارجي', 'خريطة رمضان'),
+        mk('برنامج / القاهرة هذا المساء (رمضان)', 'مباشر', '20:30:00', '02:30:00', 'S7', '', 'فريق المساء', 'السهرة الرمضانية — مثبّت'),
+        mk('برنامج / أخبار القاهرة', 'مباشر', '23:00:00', '00:55:00', 'S7', '', 'فريق أخبار القاهرة', 'مباشر — مثبّت'),
+        mk('مسلسل رمضاني + سهرة الليل', 'مسجل', '00:00:00', '01:30:00', 'Server', 'ح1', 'الدراما', ''),
+        mk('فترة السحور والمسحراتي وابتهالات الفجر', 'مباشر', '01:30:00', '01:45:00', 'S7', '', 'فريق السحور', `الفجر: ${prayers.fajr}`),
+        ...commonClosing('03:15:00')
+      );
+      return rows;
+    }
+
+    function buildEidGrid(eidType, dayNum) {
+      const titleEid = eidType === 'eid_fitr' ? `عيد الفطر (اليوم ${dayNum})` : `عيد الأضحى (اليوم ${dayNum})`;
+      const rows = [
+        mk(`لوجو القناة + تكبيرات ${titleEid}`, 'أذان/ديني', '07:30:00', '00:30:00', 'Server', '', 'التنفيذ', `افتتاح ${titleEid}`)
+      ];
+      if (dayNum === 1) {
+        rows.push(mk(`شعائر صلاة ${eidType === 'eid_fitr' ? 'عيد الفطر' : 'عيد الأضحى'}`, 'مباشر', '08:00:00', '01:30:00', 'MC', '', 'نقل خارجي', 'ميعاد مثبّت'));
+      } else {
+        rows.push(mk(`أغاني واحتفالات ${titleEid}`, 'مسجل', '08:00:00', '01:30:00', 'Server', '', 'المنوعات', ''));
+      }
+      rows.push(
+        mk(`برنامج / صباح القاهرة (${titleEid})`, 'مباشر', '09:30:00', '02:30:00', 'S7', '', 'فريق صباح القاهرة', 'تغطية العيد'),
+        mk('مسرحية كوميدية (فترة الظهر)', 'مسجل', '12:00:00', '03:00:00', 'شريط مكتبة', '', 'إدارة المسرحيات', ''),
+        mk('أغاني العيد + كواليس الاحتفالات', 'مسجل', '15:00:00', '00:59:30', 'Server', '', 'المنوعات', ''),
+        mk('الضم على قطاع الأخبار', 'فاصل/تنويه', '15:59:30', '00:00:30', 'Server', '', 'التنفيذ', 'ضم ثابت'),
+        mk('نشرة الرابعة من قطاع الأخبار', 'مباشر', '16:00:00', '00:30:00', 'MC', '', 'قطاع الأخبار', 'ميعاد مثبّت'),
+        mk('الفيلم العربي (سهرة العصر)', 'مسجل', '16:30:00', '02:00:00', 'شريط مكتبة', '', 'إدارة الأفلام', ''),
+        mk('حفل غنائي منوعات العيد', 'مسجل', '18:30:00', '01:00:00', 'Server', '', 'المنوعات', ''),
+        mk(`برنامج / القاهرة هذا المساء (${titleEid})`, 'مباشر', '19:30:00', '01:30:00', 'S7', '', 'فريق المساء', 'مباشر — مثبّت'),
+        mk('سهرة العيد الغنائية / المسرحية', 'مسجل', '21:00:00', '02:00:00', 'Server', '', 'المنوعات', ''),
+        mk('برنامج / أخبار القاهرة', 'مباشر', '23:00:00', '00:55:00', 'S7', '', 'فريق أخبار القاهرة', 'مباشر — مثبّت'),
+        mk('فيلم السهرة (العيد)', 'مسجل', '00:00:00', '02:30:00', 'شريط مكتبة', '', 'إدارة الأفلام', ''),
+        ...commonClosing('02:30:00')
+      );
+      return rows;
+    }
+
+    const DEFAULT_BACKUPS = [
+      'لوحة وفنان', 'القاهرة الفاطمية', 'يلا نلف مصر', 'أغاني وطنية متنوعة',
+      'فيلم تسجيلي (آثار مصر)', 'مختارات أم كلثوم', 'مختارات عبد الحليم حافظ', 'أغاني فيروز الصباحية',
+      'مواقف وطرائف', 'تراث الإذاعة والتليفزيون', 'أدعية دينية مختارة', 'ابتهالات النقشبندي',
+      'موسيقى تصويرية مصرية', 'فواصل القناة الثالثة', 'فيلم تسجيلي (المشروعات القومية)', 'مختارات مسرحية كوميدية'
+    ].map((title, i) => ({
+      num: i + 1,
+      title,
+      src: `BK-${String(i + 1).padStart(2, '0')}`,
+      dur: ['00:05:00', '00:06:00', '00:10:00', '00:15:00'][i % 4]
+    }));
+
+    /* =====================================================================
+       4. APP STATE
+       ===================================================================== */
+    const state = {
+      dateStr: '2027-01-01',
+      gridMode: 'auto',
+      effectiveGrid: 'regular',
+      adhanMode: 'deduct_live',
+      printMode: 'compact',
+      occasion: null,
+      filter: 'الكل',
+      items: [],
+      backups: DEFAULT_BACKUPS.map(b => ({ ...b })),
+      prayers: { fajr: '05:19', dhuhr: '11:58', asr: '14:47', maghrib: '17:06', isha: '18:29', tz: 2 },
+      editingIdx: -1,
+      deletingIdx: -1,
+      parsedPasteItems: []
+    };
+
+    const DAY_KEY_PREFIX = 'cairo2027_v7_day_';
+    const BACKUPS_KEY = 'cairo2027_v7_backups';
+    const ADHAN_MODE_KEY = 'cairo2027_v7_adhan_mode';
+    const PRINT_MODE_KEY = 'cairo3_print_mode';
+    const CHECKLIST_KEY = 'cairo2027_v7_qa';
+
+    function saveDay() {
+      storage.set(DAY_KEY_PREFIX + state.dateStr, JSON.stringify(state.items));
+    }
+
+    function saveBackups() {
+      storage.set(BACKUPS_KEY, JSON.stringify(state.backups));
+    }
+
+    /* =====================================================================
+       5. IDEMPOTENT ADHAN SPLITTER + 5-MIN DEDUCTION
+       ===================================================================== */
+    function applyAdhanSplit(showFeedback = false) {
+      onPrayerEdit(false);
+      const weekday = parseLocalDate(state.dateStr).getDay();
+      const isFriday = weekday === 5;
+      const splitMode = state.adhanMode || 'deduct_live';
+
+      const restored = [];
+      const seenGroups = new Set();
+      state.items.forEach(it => {
+        if (it.autoAdhan) return;
+        if (it.splitGroupId) {
+          if (seenGroups.has(it.splitGroupId)) return;
+          seenGroups.add(it.splitGroupId);
+          restored.push({ ...it.origItem, locked: typeof it.origItem.locked === 'boolean' ? it.origItem.locked : Boolean(it.locked) });
+        } else {
+          restored.push({ ...it });
+        }
+      });
+
+      let working = restored.sort((a, b) => broadcastStartSec(a.start) - broadcastStartSec(b.start));
+      let groupCounter = 1;
+
+      const prayers = [
+        { name: 'الظهر', time: state.prayers.dhuhr },
+        { name: 'العصر', time: state.prayers.asr },
+        { name: 'المغرب', time: state.prayers.maghrib },
+        { name: 'العشاء', time: state.prayers.isha }
+      ].sort((a, b) => broadcastStartSec(a.time + ':00') - broadcastStartSec(b.time + ':00'));
+
+      prayers.forEach(p => {
+        if (!p.time) return;
+        const pSec = broadcastStartSec(p.time + ':00');
+
+        if (isFriday && p.name === 'الظهر') {
+          working.push({
+            name: 'آذان الظهر + دعاء (مدمج بالصلاة)',
+            type: 'أذان/ديني',
+            start: normalizeHMS(p.time, '12:00:00'),
+            duration: '00:00:00',
+            source: 'MC',
+            episode: '',
+            tcOut: '',
+            tcIn: '',
+            crew: '',
+            details: 'مذاع داخل شعائر صلاة الجمعة',
+            locked: true,
+            autoAdhan: true
+          });
+          return;
+        }
+
+        const insideIdx = working.findIndex(it => {
+          if (it.autoAdhan) return false;
+          const s = broadcastStartSec(it.start);
+          const d = durationToSec(it.duration);
+          return pSec > s && pSec < (s + d);
+        });
+
+        if (insideIdx >= 0) {
+          const target = working[insideIdx];
+          const s = broadcastStartSec(target.start);
+          const d = durationToSec(target.duration);
+          const snodStart = pSec - 30;
+          const part1Dur = snodStart - s;
+          const isLive = /^(S7|S32|MC)$/i.test((target.source || '').trim()) || target.type === 'مباشر';
+          const shouldDeduct = (splitMode === 'deduct_all') || (splitMode === 'deduct_live' && isLive);
+          const part2Dur = shouldDeduct ? (d - part1Dur - 300) : (d - part1Dur);
+          const origRef = target.origItem ? { ...target.origItem } : { ...target };
+          const gid = target.splitGroupId || `split_${groupCounter++}`;
+          const baseTitle = origRef.name.replace(/\s*\(جزء\s*\d+.*?\)\s*$/, '').trim();
+          const partNumBase = target.partNum || 1;
+          const cumOffset = (target.tapeOffset || 0) + part1Dur;
+
+          if (part1Dur >= 30 && part2Dur >= 30) {
+            const part1 = {
+              ...target,
+              name: `${baseTitle} (جزء ${partNumBase})`,
+              start: secToClockHMS(s),
+              duration: secToDurationHMS(part1Dur),
+              tcOut: isLive ? 'مباشر' : secToDurationHMS(cumOffset),
+              details: `يتوقف للأذان عند ${formatShortTime(secToClockHMS(snodStart))}`,
+              splitGroupId: gid,
+              origItem: origRef,
+              partNum: partNumBase,
+              tapeOffset: target.tapeOffset || 0
+            };
+            const snod = {
+              name: 'سنعود', type: 'فاصل/تنويه', start: secToClockHMS(snodStart), duration: '00:00:30',
+              source: 'Server', episode: '', tcOut: '', tcIn: '', crew: 'التنفيذ', details: `قبل آذان ${p.name}`, locked: true, autoAdhan: true
+            };
+            const adhan = {
+              name: `آذان ${p.name} + دعاء`, type: 'أذان/ديني', start: secToClockHMS(pSec), duration: '00:04:00',
+              source: 'Server', episode: 'آذانات', tcOut: '', tcIn: '', crew: 'شريط 171/32', details: `يقطع: ${baseTitle}`, locked: true, autoAdhan: true
+            };
+            const odna = {
+              name: 'عدنا', type: 'فاصل/تنويه', start: secToClockHMS(pSec + 240), duration: '00:00:30',
+              source: 'Server', episode: '', tcOut: '', tcIn: '', crew: 'التنفيذ', details: `عودة لـ ${baseTitle}`, locked: true, autoAdhan: true
+            };
+            const part2 = {
+              ...target,
+              name: `${baseTitle} (جزء ${partNumBase + 1} - استكمال)`,
+              start: secToClockHMS(pSec + 270),
+              duration: secToDurationHMS(part2Dur),
+              tcIn: isLive ? 'مباشر' : secToDurationHMS(cumOffset),
+              details: shouldDeduct ? 'مخصوم 5د للأذان — ينتهي في موعده' : `استكمال (إجمالي ${secToDurationHMS(durationToSec(origRef.duration))})`,
+              splitGroupId: gid,
+              origItem: origRef,
+              partNum: partNumBase + 1,
+              tapeOffset: cumOffset
+            };
+            working.splice(insideIdx, 1, part1, snod, adhan, odna, part2);
+          } else {
+            working.push(
+              { name: 'فاصل ديني', type: 'فاصل/تنويه', start: secToClockHMS(pSec - 30), duration: '00:00:30', source: 'Server', episode: '', tcOut: '', tcIn: '', crew: 'التنفيذ', details: 'قبل الأذان', locked: true, autoAdhan: true },
+              { name: `آذان ${p.name} + دعاء`, type: 'أذان/ديني', start: secToClockHMS(pSec), duration: '00:04:00', source: 'Server', episode: 'آذانات', tcOut: '', tcIn: '', crew: 'شريط 171/32', details: 'قرب بداية البرنامج', locked: true, autoAdhan: true }
+            );
+          }
+        } else {
+          working.push(
+            { name: 'فاصل ديني', type: 'فاصل/تنويه', start: secToClockHMS(pSec - 30), duration: '00:00:30', source: 'Server', episode: '', tcOut: '', tcIn: '', crew: 'التنفيذ', details: 'قبل الأذان', locked: true, autoAdhan: true },
+            { name: `آذان ${p.name} + دعاء`, type: 'أذان/ديني', start: secToClockHMS(pSec), duration: '00:04:00', source: 'Server', episode: 'آذانات', tcOut: '', tcIn: '', crew: 'شريط 171/32', details: 'بين برنامجين', locked: true, autoAdhan: true }
+          );
+        }
+      });
+
+      state.items = working.sort((a, b) => broadcastStartSec(a.start) - broadcastStartSec(b.start));
+      saveDay();
+      renderSchedule();
+      if (showFeedback) showToast('تم تطبيق مواقيت الصلاة وتقسيم البرامج تلقائياً');
+    }
+
+    /* =====================================================================
+       6. GAP & OVERLAP ENGINE (RESPECTING TIME LOCK)
+       ===================================================================== */
+    function computeTimingIssues() {
+      const issues = [];
+      for (let i = 0; i < state.items.length - 1; i++) {
+        const cur = state.items[i];
+        const nxt = state.items[i + 1];
+        if (durationToSec(cur.duration) === 0 || durationToSec(nxt.duration) === 0) continue;
+        const prevEndSec = broadcastStartSec(cur.start) + durationToSec(cur.duration);
+        const nextStartSec = broadcastStartSec(nxt.start);
+        const diff = nextStartSec - prevEndSec;
+        if (diff >= 30) issues.push({ kind: 'gap', afterIdx: i, nextIdx: i + 1, prevEndSec, nextStartSec, diffSec: diff });
+        else if (diff <= -30) issues.push({ kind: 'overlap', afterIdx: i, nextIdx: i + 1, prevEndSec, nextStartSec, diffSec: Math.abs(diff) });
+      }
+      return issues;
+    }
+
+    function autoFillGap(afterIdx, prevEndSec, diffSec) {
+      let label = 'تنويه البرامج';
+      if (diffSec === 30) label = 'لوجو القناة';
+      else if (diffSec >= 360) label = 'تنويه البرامج + فقرة أغاني متنوعة';
+      else if (diffSec >= 180) label = 'تنويه البرامج + لوحة وفنان';
+
+      state.items.splice(afterIdx + 1, 0, {
+        name: label, type: 'فاصل/تنويه', start: secToClockHMS(prevEndSec), duration: secToDurationHMS(diffSec),
+        source: 'Server', episode: '', tcOut: '', tcIn: '', crew: 'التنفيذ', details: 'موازن زمني تلقائي', locked: false
+      });
+      saveDay();
+      renderSchedule();
+      showToast(`تم سد الفجوة (${secToDurationHMS(diffSec)}) تلقائياً`);
+    }
+
+    function trimPreviousToResolveOverlap(prevIdx, nextStartSec) {
+      const prev = state.items[prevIdx];
+      if (!prev) return;
+      const newDurSec = nextStartSec - broadcastStartSec(prev.start);
+      if (newDurSec < 30) {
+        showToast('لا يمكن تقليص الفقرة السابقة لأقل من 30 ثانية');
+        return;
+      }
+      prev.duration = secToDurationHMS(newDurSec);
+      saveDay();
+      renderSchedule();
+      showToast(`تم تقليص مدة "${prev.name}" إلى ${prev.duration}`);
+    }
+
+    function shiftNextToResolveOverlap(nextIdx, prevEndSec) {
+      const nxt = state.items[nextIdx];
+      if (!nxt) return;
+      if (nxt.locked) {
+        showToast('لا يمكن ترحيل فقرة مثبّتة 🔒');
+        return;
+      }
+      nxt.start = secToClockHMS(prevEndSec);
+      saveDay();
+      renderSchedule();
+      showToast(`تم ترحيل "${nxt.name}" إلى ${nxt.start}`);
+    }
+
+    function toggleItemLock(idx) {
+      if (!state.items[idx]) return;
+      state.items[idx].locked = !state.items[idx].locked;
+      saveDay();
+      renderSchedule();
+      showToast(state.items[idx].locked ? `🔒 تم تثبيت ميعاد "${state.items[idx].name}"` : `🔓 تم فك قفل "${state.items[idx].name}"`);
+    }
+
+    function scrollToFirstIssue() {
+      const issues = computeTimingIssues();
+      if (!issues.length) {
+        showToast('الجدول مقفول 100% بدون أي فجوات أو تداخلات ✓');
+        return;
+      }
+      const el = document.querySelector(`.timing-alert-bar[data-issue-idx="${issues[0].afterIdx}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* =====================================================================
+       7. DATE PICKER, LOADING & RENDERING
+       ===================================================================== */
+    function daysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function populateDayOptions(year, month, selectedDay) {
+      const maxDays = daysInMonth(year, month);
+      const clamped = Math.min(Math.max(1, selectedDay), maxDays);
+      let opts = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const val = String(d).padStart(2, '0');
+        opts += `<option value="${val}" ${d === clamped ? 'selected' : ''}>${val}</option>`;
+      }
+      document.getElementById('daySelect').innerHTML = opts;
+      return clamped;
+    }
+
+    function syncDateControls(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      document.getElementById('yearSelect').value = String(y);
+      document.getElementById('monthSelect').value = String(m).padStart(2, '0');
+      populateDayOptions(y, m, d);
+    }
+
+    function onDateDropdownChange() {
+      const y = Number(document.getElementById('yearSelect').value);
+      const m = Number(document.getElementById('monthSelect').value);
+      const rawDay = Number(document.getElementById('daySelect').value) || 1;
+      const clampedDay = populateDayOptions(y, m, rawDay);
+      loadDay(`${y}-${String(m).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`, false);
+    }
+
+    function stepDate(delta) {
+      const dt = parseLocalDate(state.dateStr);
+      dt.setDate(dt.getDate() + delta);
+      const y = Math.min(2030, Math.max(2026, dt.getFullYear()));
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      loadDay(`${y}-${m}-${d}`, false);
+    }
+
+    function loadDay(dateStr, forceRebuild = false) {
+      state.dateStr = dateStr;
+      syncDateControls(dateStr);
+      const weekday = parseLocalDate(dateStr).getDay();
+      document.getElementById('dayDisplay').value = AR_WEEKDAYS[weekday];
+
+      state.prayers = calcCairoPrayers(dateStr);
+      document.getElementById('pDhuhr').value = state.prayers.dhuhr;
+      document.getElementById('pAsr').value = state.prayers.asr;
+      document.getElementById('pMaghrib').value = state.prayers.maghrib;
+      document.getElementById('pIsha').value = state.prayers.isha;
+
+      state.occasion = detectOccasion(dateStr);
+      state.effectiveGrid = state.gridMode === 'auto' ? state.occasion.autoGrid : state.gridMode;
+      updateBanners(weekday);
+
+      const saved = !forceRebuild ? storage.get(DAY_KEY_PREFIX + dateStr) : null;
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) {
+            state.items = applyDefaultLocks(parsed, weekday);
+            renderSchedule();
+            renderWhatsAppTemplates();
+            return;
+          }
+        } catch {}
+      }
+
+      let raw;
+      if (state.effectiveGrid === 'ramadan') raw = buildRamadanGrid(weekday, state.prayers);
+      else if (state.effectiveGrid === 'eid_fitr') raw = buildEidGrid('eid_fitr', state.occasion.autoGrid === 'eid_fitr' ? state.occasion.dayNum : 1);
+      else if (state.effectiveGrid === 'eid_adha') raw = buildEidGrid('eid_adha', state.occasion.autoGrid === 'eid_adha' ? state.occasion.dayNum : 1);
+      else raw = buildRegularGrid(weekday);
+
+      state.items = applyDefaultLocks(raw, weekday);
+      applyAdhanSplit(false);
+      renderWhatsAppTemplates();
+    }
+
+    function updateBanners(weekday) {
+      const dstTxt = state.prayers.tz === 3 ? 'توقيت صيفي UTC+3' : 'توقيت شتوي UTC+2';
+      document.getElementById('prayerTitle').textContent = `🕌 مواقيت القاهرة (${dstTxt} • الفجر ${state.prayers.fajr})`;
+      const gridNames = { regular: 'الخريطة العادية', ramadan: 'خريطة رمضان', eid_fitr: 'خريطة عيد الفطر', eid_adha: 'خريطة عيد الأضحى' };
+      document.getElementById('occasionBanner').innerHTML = `
+        <span>📌 ${escHtml(state.occasion.label)} (${escHtml(state.occasion.kind)})</span>
+        <span class="occ-chip">${gridNames[state.effectiveGrid] || 'الخريطة العادية'}</span>
+        <span class="occ-chip">${AR_WEEKDAYS[weekday]} ${state.dateStr}</span>
+      `;
+    }
+
+    function onGridModeChange() {
+      state.gridMode = document.getElementById('gridModeSelect').value;
+      loadDay(state.dateStr, true);
+      showToast('تم تبديل نوع الخريطة');
+    }
+
+    function onPrayerEdit(reapply = false) {
+      state.prayers.dhuhr = document.getElementById('pDhuhr').value.trim();
+      state.prayers.asr = document.getElementById('pAsr').value.trim();
+      state.prayers.maghrib = document.getElementById('pMaghrib').value.trim();
+      state.prayers.isha = document.getElementById('pIsha').value.trim();
+      if (reapply) applyAdhanSplit(true);
+    }
+
+    function onAdhanModeChange() {
+      state.adhanMode = document.getElementById('adhanModeSelect').value;
+      storage.set(ADHAN_MODE_KEY, state.adhanMode);
+      applyAdhanSplit(true);
+    }
+
+    function jumpToDate(d) {
+      state.gridMode = 'auto';
+      document.getElementById('gridModeSelect').value = 'auto';
+      loadDay(d, false);
+      showToast(`تم الانتقال إلى ${d}`);
+    }
+
+    function resetCurrentDay() {
+      storage.remove(DAY_KEY_PREFIX + state.dateStr);
+      loadDay(state.dateStr, true);
+      showToast('تمت استعادة القالب الافتراضي لليوم');
+    }
+
+    function badgeClassFor(type) {
+      if (type === 'مباشر') return 'badge-live';
+      if (type === 'مسجل') return 'badge-rec';
+      if (type === 'تعليمي') return 'badge-edu';
+      if (type === 'أذان/ديني') return 'badge-adhan';
+      return 'badge-promo';
+    }
+
+    function renderSchedule() {
+      const issues = computeTimingIssues();
+      const issueMap = {};
+      issues.forEach(iss => { issueMap[iss.afterIdx] = iss; });
+
+      const gapBtn = document.getElementById('gapCheckBtn');
+      if (!issues.length) {
+        gapBtn.className = 'btn btn-ok';
+        gapBtn.textContent = '✓ مقفول';
+      } else {
+        gapBtn.className = issues.some(x => x.kind === 'overlap') ? 'btn btn-err' : 'btn btn-warn';
+        gapBtn.textContent = `🔍 فحص الفجوات (${issues.length})`;
+      }
+
+      // Duplicate episode check (ignore split parts)
+      const epCounts = {};
+      const seenSplits = new Set();
+      state.items.forEach(it => {
+        if (it.episode && !it.name.includes('القرآن') && !it.name.includes('السلام') && it.type !== 'أذان/ديني') {
+          if (it.splitGroupId) {
+            if (seenSplits.has(it.splitGroupId)) return;
+            seenSplits.add(it.splitGroupId);
+          }
+          const base = it.origItem ? it.origItem.name : it.name;
+          const k = `${base} — ${it.episode}`;
+          epCounts[k] = (epCounts[k] || 0) + 1;
+        }
+      });
+      const dups = Object.entries(epCounts).filter(([, c]) => c > 1).map(([k]) => k);
+      const dupBox = document.getElementById('dupAlertBox');
+      if (dups.length) {
+        dupBox.classList.remove('hidden');
+        dupBox.textContent = `⚠️ تنبيه تكرار حلقة: ${dups.join(' | ')}`;
+      } else {
+        dupBox.classList.add('hidden');
+      }
+
+      let html = '';
+      let eduShown = false;
+
+      state.items.forEach((item, idx) => {
+        const issueAfter = issueMap[idx];
+        const showCard =
+          state.filter === 'الكل' ||
+          (state.filter === 'مثبّت' && item.locked) ||
+          (state.filter === 'فجوات فقط' && (issueAfter || issueMap[idx - 1])) ||
+          (item.type === state.filter);
+
+        if (showCard) {
+          if (item.type === 'تعليمي' && !eduShown && (state.filter === 'الكل' || state.filter === 'تعليمي')) {
+            eduShown = true;
+            html += `<div class="section-divider">📚 البرامج التعليمية (4 مواد)</div>`;
+          }
+          html += renderCardHtml(item, idx);
+        }
+        if (issueAfter && (state.filter === 'الكل' || state.filter === 'فجوات فقط')) {
+          html += renderAlertBarHtml(issueAfter);
+        }
+      });
+
+      document.getElementById('scheduleList').innerHTML =
+        html || `<div class="panel" style="text-align:center;color:var(--text-muted);font-weight:700;">لا توجد فقرات مطابقة لهذا الفلتر</div>`;
+
+      // Always keep print sheet synchronized with active day/date/schedule
+      buildPrintSheet();
+    }
+
+    function renderCardHtml(item, idx) {
+      const startHMS = normalizeHMS(item.start, '07:30:00');
+      const durHMS = normalizeHMS(item.duration, '00:30:00');
+      const endHMS = secToClockHMS(broadcastStartSec(startHMS) + durationToSec(durHMS));
+
+      let extraCls = '';
+      if (item.type === 'أذان/ديني') extraCls = 'card-adhan';
+      else if (item.type === 'تعليمي') extraCls = 'card-edu';
+      else if (item.type === 'مباشر') extraCls = 'card-live';
+      else if (item.type === 'فاصل/تنويه') extraCls = 'card-promo';
+      if (item.locked) extraCls += ' card-locked';
+
+      return `
+        <article class="program-card ${extraCls}">
+          <div class="card-top">
+            <h2 class="program-title">
+              ${escHtml(item.name)}
+              ${item.splitGroupId ? `<span class="split-tag">مقسّم للأذان</span>` : ''}
+            </h2>
+            <div class="card-badges">
+              ${item.locked ? `<span class="type-badge badge-lock">🔒 مثبّت</span>` : ''}
+              <span class="type-badge ${badgeClassFor(item.type)}">${escHtml(item.type)}</span>
+              <span class="time-pill">${formatShortTime(startHMS)} - ${formatShortTime(endHMS)} (${formatDurationLabel(durHMS)})</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div><span class="meta-label">المصدر:</span> <span class="meta-val">${escHtml(item.source || '—')}</span></div>
+            ${item.episode ? `<div><span class="meta-label">الحلقة:</span> <span class="meta-val">${escHtml(item.episode)}</span></div>` : ''}
+            ${item.tcOut ? `<div><span class="meta-label">TC Out:</span> <span class="meta-val">${escHtml(item.tcOut)}</span></div>` : ''}
+            ${item.tcIn ? `<div><span class="meta-label">TC In:</span> <span class="meta-val">${escHtml(item.tcIn)}</span></div>` : ''}
+            ${item.crew ? `<div><span class="meta-label">فريق العمل:</span> <span class="meta-val">${escHtml(item.crew)}</span></div>` : ''}
+          </div>
+          <div class="card-bottom">
+            <div class="card-details">${item.details ? `<strong>التفاصيل:</strong> ${escHtml(item.details)}` : ''}</div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn lock-btn ${item.locked ? 'is-locked' : ''}" onclick="toggleItemLock(${idx})">${item.locked ? '🔒 مثبّت' : '🔓 مرن'}</button>
+              <button type="button" class="mini-btn" onclick="openEditModal(${idx})">✎ تعديل</button>
+              <button type="button" class="mini-btn del-btn" onclick="openDeleteModal(${idx})">✕ حذف</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAlertBarHtml(issue) {
+      const fromStr = secToClockHMS(issue.prevEndSec);
+      const toStr = secToClockHMS(issue.nextStartSec);
+      const diffStr = secToDurationHMS(issue.diffSec);
+
+      if (issue.kind === 'gap') {
+        return `
+          <div class="timing-alert-bar gap" data-issue-idx="${issue.afterIdx}">
+            <div class="alert-info">
+              <span>⚠️ فجوة زمنية: ${diffStr}</span>
+              <span class="alert-sub">من ${fromStr} إلى ${toStr}</span>
+            </div>
+            <button type="button" class="fix-gap-btn auto-fill" onclick="autoFillGap(${issue.afterIdx}, ${issue.prevEndSec}, ${issue.diffSec})">+ سد الفجوة تلقائياً</button>
+          </div>
+        `;
+      }
+
+      const nextLocked = Boolean(state.items[issue.nextIdx] && state.items[issue.nextIdx].locked);
+      if (nextLocked) {
+        return `
+          <div class="timing-alert-bar overlap" data-issue-idx="${issue.afterIdx}">
+            <div class="alert-info">
+              <span>🔴 تداخل زمني (${diffStr}) مع فقرة مثبّتة 🔒</span>
+              <span class="alert-sub">السابق ينتهي ${fromStr} والمثبّتة تبدأ ${toStr}</span>
+            </div>
+            <button type="button" class="fix-gap-btn shift-next" onclick="trimPreviousToResolveOverlap(${issue.afterIdx}, ${issue.nextStartSec})">✂️ تقليص مدة الفقرة السابقة</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="timing-alert-bar overlap" data-issue-idx="${issue.afterIdx}">
+          <div class="alert-info">
+            <span>🔴 تداخل زمني: ${diffStr}</span>
+            <span class="alert-sub">السابق ينتهي ${fromStr} والتالي يبدأ ${toStr}</span>
+          </div>
+          <div class="fix-btns-group">
+            <button type="button" class="fix-gap-btn shift-next" onclick="trimPreviousToResolveOverlap(${issue.afterIdx}, ${issue.nextStartSec})">✂️ تقليص السابقة</button>
+            <button type="button" class="fix-gap-btn auto-fill" onclick="shiftNextToResolveOverlap(${issue.nextIdx}, ${issue.prevEndSec})">↪️ ترحيل التالية</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === f));
+      renderSchedule();
+    }
+
+    function switchTab(tabName) {
+      ['schedule', 'whatsapp', 'rules'].forEach(k => {
+        document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== tabName);
+        document.getElementById(`tabBtn-${k}`).classList.toggle('active', k === tabName);
+      });
+    }
+
+    /* =====================================================================
+       8. OFFICIAL COMPACT LANDSCAPE PRINT SHEET & LIVE PREVIEW
+       ===================================================================== */
+    function setPrintMode(mode) {
+      const valid = mode === 'comfort' ? 'comfort' : 'compact';
+      state.printMode = valid;
+      storage.set(PRINT_MODE_KEY, valid);
+
+      // Update body class for @media print
+      document.body.classList.remove('print-compact', 'print-comfort', 'print-ultra');
+      document.body.classList.add(`print-${valid}`);
+
+      // Sync toolbar & modal toggle buttons
+      ['btnPrintCompact', 'btnModalPrintCompact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', valid === 'compact');
+      });
+      ['btnPrintComfort', 'btnModalPrintComfort'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', valid === 'comfort');
+      });
+
+      // Update live preview mirror frame class & estimated page badge
+      const mirror = document.getElementById('printPreviewMirror');
+      if (mirror) {
+        mirror.classList.remove('print-compact', 'print-comfort');
+        mirror.classList.add(`print-${valid}`);
+      }
+      const badge = document.getElementById('pageEstBadge');
+      if (badge) {
+        badge.textContent = valid === 'compact'
+          ? 'متوقع: ~1 إلى 2 صفحة'
+          : 'متوقع: ~3 إلى 4 صفحات';
+      }
+
+      buildPrintSheet();
+    }
+
+    function openPrintPreviewModal() {
+      buildPrintSheet();
+      document.getElementById('printPreviewModal').classList.add('open');
+    }
+
+    function executePrint() {
+      buildPrintSheet();
+      window.print();
+    }
+
+    function buildPrintSheet() {
+      const container = document.getElementById('printSheet');
+      const mirror = document.getElementById('printPreviewMirror');
+      if (!container) return;
+
+      const [y, m, d] = state.dateStr.split('-').map(Number);
+      const weekday = AR_WEEKDAYS[parseLocalDate(state.dateStr).getDay()];
+      const dStr = String(d).padStart(2, '0');
+      const mStr = String(m).padStart(2, '0');
+      const arMonthName = AR_MONTHS[m - 1];
+      const dstLabel = state.prayers.tz === 3 ? 'صيفي' : 'شتوي';
+      const gridNames = { regular: 'خريطة عادية', ramadan: 'خريطة رمضان', eid_fitr: 'خريطة عيد الفطر', eid_adha: 'خريطة عيد الأضحى' };
+      const occLabel = state.occasion && state.occasion.label !== 'يوم بث عادي'
+        ? `${state.occasion.label}`
+        : (gridNames[state.effectiveGrid] || 'خريطة عادية');
+
+      let totalDurSec = 0;
+      state.items.forEach(it => { totalDurSec += durationToSec(it.duration); });
+      const totalHrs = (totalDurSec / 3600).toFixed(2);
+
+      const rowsHtml = state.items.map(it => {
+        let rowCls = '';
+        if (it.type === 'مباشر') rowCls = 'ps-row-live';
+        else if (it.type === 'أذان/ديني') rowCls = 'ps-row-adhan';
+        else if (it.type === 'تعليمي') rowCls = 'ps-row-edu';
+        else if (it.type === 'فاصل/تنويه') rowCls = 'ps-row-promo';
+
+        const tags = [
+          it.type === 'مباشر' ? '[مباشر]' : '',
+          it.locked ? '[🔒]' : ''
+        ].filter(Boolean).join('');
+
+        return `
+          <tr class="${rowCls}">
+            <td class="ps-center-cell ps-mono">${normalizeHMS(it.start)}</td>
+            <td class="ps-right-cell"><strong>${escHtml(it.name)}</strong>${tags ? ` <span class="ps-tag">${tags}</span>` : ''}</td>
+            <td class="ps-center-cell ps-mono">${normalizeHMS(it.duration)}</td>
+            <td class="ps-center-cell">${escHtml(it.source || '—')}</td>
+            <td class="ps-center-cell">${escHtml(it.episode || '')}</td>
+            <td class="ps-center-cell ps-mono">${escHtml(it.tcOut || '')}</td>
+            <td class="ps-center-cell ps-mono">${escHtml(it.tcIn || '')}</td>
+            <td class="ps-right-cell">${escHtml(it.crew || '')}</td>
+            <td class="ps-right-cell">${escHtml(it.details || '')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const backupCells = state.backups.map(b => `
+        <div class="ps-backup-cell">
+          <strong>${b.num})</strong> ${escHtml(b.title)}
+          <span style="color:#444;">(${escHtml(b.src)} | ${escHtml(b.dur)})</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <table class="ps-header">
+          <tr>
+            <td class="ps-right">
+              الهيئة الوطنية للإعلام<br/>
+              قطاع القنوات الإقليمية — قناة القاهرة (الثالثة)
+            </td>
+            <td class="ps-center">
+              <div class="ps-main-title">برنامج التنفيذ ليوم: ${weekday}</div>
+              <div class="ps-date-line">التاريخ: ${dStr} / ${mStr} / ${y} &nbsp;(${d} ${arMonthName} ${y})</div>
+              <span class="ps-occ-tag">${escHtml(occLabel)}</span>
+            </td>
+            <td class="ps-left">
+              الفجر: ${state.prayers.fajr} | الظهر: ${state.prayers.dhuhr} | العصر: ${state.prayers.asr}<br/>
+              المغرب: ${state.prayers.maghrib} | العشاء: ${state.prayers.isha} (${dstLabel})<br/>
+              الفقرات: ${state.items.length} | الإجمالي: ${totalHrs} ساعة
+            </td>
+          </tr>
+        </table>
+
+        <table class="ps-table">
+          <colgroup>
+            <col style="width:5.5%" />
+            <col style="width:23%" />
+            <col style="width:5.5%" />
+            <col style="width:7.5%" />
+            <col style="width:5.5%" />
+            <col style="width:5.5%" />
+            <col style="width:5.5%" />
+            <col style="width:20%" />
+            <col style="width:22%" />
+          </colgroup>
+          <thead>
+            <tr class="ps-repeat-bar">
+              <th colspan="9">قناة القاهرة (الثالثة) — برنامج التنفيذ ليوم ${weekday} ${dStr}/${mStr}/${y} (${d} ${arMonthName} ${y}) — ${escHtml(occLabel)}</th>
+            </tr>
+            <tr>
+              <th>التوقيت</th>
+              <th>المادة المذاعة</th>
+              <th>المدة</th>
+              <th>Source</th>
+              <th>الحلقة</th>
+              <th>TC Out</th>
+              <th>TC In</th>
+              <th>فريق العمل</th>
+              <th>التفاصيل / الملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <div class="ps-backup-wrap">
+          <div class="ps-backup-title">الشرائط الاحتياطية (16 شريط)</div>
+          <div class="ps-backup-grid">
+            ${backupCells}
+          </div>
+        </div>
+
+        <div class="ps-footer">
+          تعليمي: ___________ &nbsp;|&nbsp; ف1: ___________ &nbsp;|&nbsp; ف2: ___________ &nbsp;|&nbsp; ف3: ___________ &nbsp;|&nbsp; ف4: ___________ &nbsp;|&nbsp; المسؤول: ___________ &nbsp;|&nbsp; المراجع: ___________
+        </div>
+      `;
+
+      // Mirror identical markup into the live preview modal
+      if (mirror) {
+        mirror.innerHTML = container.innerHTML;
+      }
+    }
+
+    function prepareAndPrint() {
+      openPrintPreviewModal();
+    }
+
+    window.addEventListener('beforeprint', buildPrintSheet);
+
+    /* =====================================================================
+       9. ADD / EDIT / DELETE MODALS & BACKUPS
+       ===================================================================== */
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAddModal() {
+      state.editingIdx = -1;
+      document.getElementById('editModalTitle').textContent = 'إضافة فقرة جديدة';
+      document.getElementById('fName').value = '';
+      document.getElementById('fType').value = 'مسجل';
+      document.getElementById('fSource').value = 'Server';
+      document.getElementById('fStart').value = '18:00:00';
+      document.getElementById('fDuration').value = '00:30:00';
+      document.getElementById('fEpisode').value = '';
+      document.getElementById('fTcOut').value = '';
+      document.getElementById('fTcIn').value = '';
+      document.getElementById('fCrew').value = '';
+      document.getElementById('fDetails').value = '';
+      document.getElementById('fCascade').checked = false;
+      document.getElementById('fLocked').checked = false;
+      document.getElementById('cascadeRow').style.display = 'none';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function openEditModal(idx) {
+      const it = state.items[idx];
+      if (!it) return;
+      state.editingIdx = idx;
+      document.getElementById('editModalTitle').textContent = 'تعديل بيانات الفقرة';
+      document.getElementById('fName').value = it.name || '';
+      document.getElementById('fType').value = it.type || 'مسجل';
+      document.getElementById('fSource').value = it.source || '';
+      document.getElementById('fStart').value = normalizeHMS(it.start, '07:30:00');
+      document.getElementById('fDuration').value = normalizeHMS(it.duration, '00:30:00');
+      document.getElementById('fEpisode').value = it.episode || '';
+      document.getElementById('fTcOut').value = it.tcOut || '';
+      document.getElementById('fTcIn').value = it.tcIn || '';
+      document.getElementById('fCrew').value = it.crew || '';
+      document.getElementById('fDetails').value = it.details || '';
+      document.getElementById('fCascade').checked = false;
+      document.getElementById('fLocked').checked = Boolean(it.locked);
+      document.getElementById('cascadeRow').style.display = 'flex';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function saveEditModal() {
+      const name = document.getElementById('fName').value.trim();
+      if (!name) { showToast('برجاء إدخال اسم البرنامج أو المادة'); return; }
+      const obj = {
+        name,
+        type: document.getElementById('fType').value,
+        start: normalizeHMS(document.getElementById('fStart').value, '07:30:00'),
+        duration: normalizeHMS(document.getElementById('fDuration').value, '00:30:00'),
+        source: document.getElementById('fSource').value.trim(),
+        episode: document.getElementById('fEpisode').value.trim(),
+        tcOut: document.getElementById('fTcOut').value.trim(),
+        tcIn: document.getElementById('fTcIn').value.trim(),
+        crew: document.getElementById('fCrew').value.trim(),
+        details: document.getElementById('fDetails').value.trim(),
+        locked: document.getElementById('fLocked').checked
+      };
+
+      if (state.editingIdx === -1) {
+        state.items.push(obj);
+        state.items.sort((a, b) => broadcastStartSec(a.start) - broadcastStartSec(b.start));
+        showToast('تمت إضافة الفقرة');
+      } else {
+        state.items[state.editingIdx] = obj;
+        if (document.getElementById('fCascade').checked) {
+          let cursor = broadcastStartSec(obj.start) + durationToSec(obj.duration);
+          for (let i = state.editingIdx + 1; i < state.items.length; i++) {
+            if (durationToSec(state.items[i].duration) === 0) continue;
+            if (state.items[i].locked) break;
+            state.items[i].start = secToClockHMS(cursor);
+            cursor += durationToSec(state.items[i].duration);
+          }
+        }
+        showToast('تم حفظ التعديلات');
+      }
+      saveDay();
+      renderSchedule();
+      closeModal('editModal');
+    }
+
+    function openDeleteModal(idx) {
+      state.deletingIdx = idx;
+      document.getElementById('deleteModalMsg').textContent = `هل تريد حذف الفقرة "${state.items[idx]?.name || ''}"؟`;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function confirmDeleteItem() {
+      if (state.deletingIdx >= 0) {
+        state.items.splice(state.deletingIdx, 1);
+        saveDay();
+        renderSchedule();
+        showToast('تم حذف الفقرة');
+      }
+      closeModal('deleteModal');
+    }
+
+    function renderBackups() {
+      document.getElementById('backupGrid').innerHTML = state.backups.map((b, i) => `
+        <div class="backup-card">
+          <strong style="color:var(--gold-dark);">${b.num}.</strong>
+          <input class="input-ctrl" style="padding:4px 6px;font-size:11.5px;" value="${escHtml(b.title)}" onchange="updateBackup(${i}, 'title', this.value)" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+            <input class="input-ctrl" style="padding:3px 6px;font-size:11px;" value="${escHtml(b.src)}" onchange="updateBackup(${i}, 'src', this.value)" />
+            <input class="input-ctrl" style="padding:3px 6px;font-size:11px;" dir="ltr" value="${escHtml(b.dur)}" onchange="updateBackup(${i}, 'dur', this.value)" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateBackup(idx, key, val) {
+      if (!state.backups[idx]) return;
+      state.backups[idx][key] = val.trim();
+      saveBackups();
+      buildPrintSheet();
+    }
+
+    function toggleBackups() {
+      const open = document.getElementById('backupsBody').classList.toggle('open');
+      document.getElementById('backupsChevron').textContent = open ? '▲ إخفاء' : '▼ عرض';
+    }
+
+    function jumpToBackups() {
+      const body = document.getElementById('backupsBody');
+      if (!body.classList.contains('open')) toggleBackups();
+      document.getElementById('backupsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       10. SMART PASTE (WHATSAPP / EDUCATIONAL SHEETS)
+       ===================================================================== */
+    function openSmartPasteModal() {
+      document.getElementById('smartPasteInput').value = '';
+      document.getElementById('smartPastePreview').innerHTML = '';
+      state.parsedPasteItems = [];
+      document.getElementById('pasteModal').classList.add('open');
+    }
+
+    function fillPasteExample() {
+      document.getElementById('smartPasteInput').value =
+`1) فقه شافعي (ع أزهري)
+الشريط: 124/17866 | الجزء: الأول | المدة: 29 د
+التقديم: محمد عمارة | الإخراج: عبير وجدي | الموضوع: فصل في أحكام البغاة
+
+2) بلاغة (ث أزهري)
+الشريط: 94/14250 | الجزء: الثالث | المدة: 28 د
+التقديم: سيد عبد اللطيف | الإخراج: عبد الحميد أبو ليلة | الموضوع: الكناية`;
+      previewSmartPaste();
+    }
+
+    function parseArabicDuration(str) {
+      if (!str) return '';
+      const hms = str.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (hms) return normalizeHMS(hms[0]);
+      let sec = 0;
+      const hr = str.match(/(\d+)\s*(?:ساعة|ساعات|س)/);
+      const mn = str.match(/(\d+)\s*(?:دقيقة|دقائق|د)/);
+      const sc = str.match(/(\d+)\s*(?:ثانية|ثواني|ث)/);
+      if (hr) sec += Number(hr[1]) * 3600;
+      if (mn) sec += Number(mn[1]) * 60;
+      if (sc) sec += Number(sc[1]);
+      return sec > 0 ? secToDurationHMS(sec) : '';
+    }
+
+    function previewSmartPaste() {
+      const raw = document.getElementById('smartPasteInput').value.trim();
+      const box = document.getElementById('smartPastePreview');
+      if (!raw) { box.innerHTML = ''; state.parsedPasteItems = []; return; }
+
+      const blocks = raw.split(/\n\s*\n+/).filter(Boolean);
+      const eduIndices = state.items.map((it, i) => it.type === 'تعليمي' ? i : -1).filter(i => i >= 0);
+      let eduCounter = 0;
+
+      state.parsedPasteItems = blocks.map(block => {
+        const grab = (keys) => {
+          for (const k of keys) {
+            const m = block.match(new RegExp(`(?:^|[|\\n-])\\s*${k}\\s*[:：]\\s*([^|\\n]+)`, 'i'));
+            if (m) return m[1].trim();
+          }
+          return '';
+        };
+        const firstLine = block.split('\n')[0].replace(/^\s*\d+\s*[\)\.\-]\s*/, '').trim();
+        const name = grab(['اسم البرنامج', 'المادة', 'البرنامج']) || firstLine;
+        const source = grab(['رقم الشريط', 'الشريط', 'المصدر', 'source']);
+        const episode = grab(['الجزء', 'الحلقة', 'رقم الحلقة']);
+        const duration = parseArabicDuration(grab(['المدة الفعلية', 'المدة']));
+        const presenter = grab(['التقديم', 'تقديم']);
+        const director = grab(['الإخراج', 'إخراج']);
+        const crew = grab(['فريق العمل']) || [presenter ? `تقديم/ ${presenter}` : '', director ? `إخراج/ ${director}` : ''].filter(Boolean).join(' — ');
+        const details = grab(['موضوع الحلقة', 'الموضوع', 'تفاصيل الحلقة', 'التفاصيل', 'الدرس']);
+
+        let targetIdx = state.items.findIndex(it => it.name.includes(name) || name.includes(it.name.replace('برنامج / ', '')));
+        if (targetIdx === -1 && eduIndices.length && eduCounter < eduIndices.length) targetIdx = eduIndices[eduCounter++];
+        return { name, source, episode, duration, crew, details, targetIdx };
+      });
+
+      box.innerHTML = state.parsedPasteItems.map((p, idx) => `
+        <div class="paste-preview-item">
+          <div><strong>${escHtml(p.name)}</strong> ${p.source ? `| ${escHtml(p.source)}` : ''} ${p.duration ? `| ${escHtml(p.duration)}` : ''}</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;font-weight:700;">تسكين في:</span>
+            <select class="input-ctrl" style="padding:4px 8px;font-size:11.5px;" onchange="state.parsedPasteItems[${idx}].targetIdx = Number(this.value)">
+              <option value="-1" ${p.targetIdx === -1 ? 'selected' : ''}>+ إضافة كبطاقة جديدة</option>
+              ${state.items.map((it, i) => `<option value="${i}" ${p.targetIdx === i ? 'selected' : ''}>${formatShortTime(it.start)} — ${escHtml(it.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applySmartPaste() {
+      if (!state.parsedPasteItems.length) { showToast('الصق النص أولاً'); return; }
+      state.parsedPasteItems.forEach(p => {
+        if (p.targetIdx >= 0 && state.items[p.targetIdx]) {
+          const t = state.items[p.targetIdx];
+          if (t.type === 'تعليمي' && p.name) t.name = p.name.startsWith('مادة /') ? p.name : `مادة / ${p.name}`;
+          if (p.source) t.source = p.source;
+          if (p.episode) t.episode = p.episode;
+          if (p.duration) t.duration = p.duration;
+          if (p.crew) t.crew = p.crew;
+          if (p.details) t.details = p.details;
+        } else {
+          state.items.push(mk(p.name, 'مسجل', '18:00:00', p.duration || '00:30:00', p.source || 'Server', p.episode, p.crew, p.details));
+        }
+      });
+      state.items.sort((a, b) => broadcastStartSec(a.start) - broadcastStartSec(b.start));
+      saveDay();
+      renderSchedule();
+      closeModal('pasteModal');
+      showToast(`تم تسكين ${state.parsedPasteItems.length} مادة بنجاح`);
+    }
+
+    /* =====================================================================
+       11. REAL .XLSX EXPORT & JSON SHARE
+       ===================================================================== */
+    function exportExcelXLSX() {
+      if (typeof XLSX === 'undefined') {
+        showToast('تعذر تحميل مكتبة Excel — تأكد من الاتصال بالإنترنت');
+        return;
+      }
+      const weekday = AR_WEEKDAYS[parseLocalDate(state.dateStr).getDay()];
+      const rows = [
+        ['الهيئة الوطنية للإعلام — قطاع القنوات الإقليمية — قناة القاهرة (الثالثة)'],
+        [`برنامج التنفيذ ليوم ${weekday} الموافق ${state.dateStr} | ${state.occasion.label}`],
+        [`مواقيت الصلاة: الفجر ${state.prayers.fajr} | الظهر ${state.prayers.dhuhr} | العصر ${state.prayers.asr} | المغرب ${state.prayers.maghrib} | العشاء ${state.prayers.isha}`],
+        [],
+        ['التوقيت', 'المادة المذاعة', 'المدة', 'Source', 'الحلقة / الجزء', 'TC Out', 'TC In', 'فريق العمل', 'التفاصيل والملاحظات']
+      ];
+
+      state.items.forEach(it => {
+        rows.push([
+          normalizeHMS(it.start), it.name, normalizeHMS(it.duration),
+          it.source || '', it.episode || '', it.tcOut || '', it.tcIn || '', it.crew || '', it.details || ''
+        ]);
+      });
+
+      rows.push([], ['الشرائط الاحتياطية (16 شريط)'], ['م', 'اسم المادة', 'المصدر', 'المدة']);
+      state.backups.forEach(b => rows.push([b.num, b.title, b.src, b.dur]));
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{ wch: 11 }, { wch: 36 }, { wch: 11 }, { wch: 14 }, { wch: 12 }, { wch: 11 }, { wch: 11 }, { wch: 28 }, { wch: 34 }];
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.utils.book_append_sheet(wb, ws, 'خريطة البث');
+      XLSX.writeFile(wb, `Cairo3_Schedule_${state.dateStr}.xlsx`);
+      showToast(`تم تحميل Cairo3_Schedule_${state.dateStr}.xlsx`);
+    }
+
+    function exportWorkJSON() {
+      const payload = { dateStr: state.dateStr, prayers: state.prayers, items: state.items, backups: state.backups };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Cairo3_Work_${state.dateStr}.json`;
+      a.click();
+      showToast('تم تصدير ملف الشغل');
+    }
+
+    function importWorkJSON(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.items)) {
+            if (data.dateStr) { state.dateStr = data.dateStr; syncDateControls(data.dateStr); }
+            if (Array.isArray(data.backups) && data.backups.length) { state.backups = data.backups; saveBackups(); renderBackups(); }
+            const weekday = parseLocalDate(state.dateStr).getDay();
+            state.items = applyDefaultLocks(data.items, weekday);
+            saveDay();
+            renderSchedule();
+            showToast('تم استيراد ملف الزميل بنجاح');
+          } else {
+            showToast('صيغة الملف غير صحيحة');
+          }
+        } catch {
+          showToast('تعذر قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    }
+
+    /* =====================================================================
+       12. WHATSAPP TEMPLATES & QA CHECKLIST
+       ===================================================================== */
+    function renderWhatsAppTemplates() {
+      const weekday = AR_WEEKDAYS[parseLocalDate(state.dateStr).getDay()];
+      const label = `${weekday} ${state.dateStr} (${state.occasion.label})`;
+      document.getElementById('waDateBadge').textContent = label;
+
+      const list = [
+        {
+          title: '1) رسالة موحدة لمعدّي البرامج (مباشر / مسجل)',
+          text: `مساء الخير، برجاء إرسال بيانات حلقة ${label} بالصيغة التالية:\n\nاسم البرنامج:\nالمصدر / رقم الشريط:\nالمدة الفعلية:\nالحلقة / الجزء:\nفريق العمل (إعداد / تقديم / إخراج):\nموضوع الحلقة / الضيوف:`
+        },
+        {
+          title: '2) مسؤول البرامج التعليمية (4 مواد يومياً)',
+          text: `مساء الخير، برجاء إرسال كشف الـ 4 مواد التعليمية ليوم ${label} (07:35 - 09:35):\n\n1) المادة | رقم الشريط | الجزء | المدة | التقديم والإخراج | الدرس\n2) المادة | رقم الشريط | الجزء | المدة | التقديم والإخراج | الدرس\n3) المادة | رقم الشريط | الجزء | المدة | التقديم والإخراج | الدرس\n4) المادة | رقم الشريط | الجزء | المدة | التقديم والإخراج | الدرس`
+        },
+        {
+          title: '3) مسؤول المسلسل والكارتون والأفلام',
+          text: `مساء الخير، برجاء إرسال بيانات الدراما والأفلام ليوم ${label}:\n\n- المسلسل العربي (00:00): الاسم | رقم الحلقة | المدة | المصدر\n- كارتون الأطفال (16:30): الاسم | رقم الحلقة | المدة | رقم الشريط\n- الفيلم / المسرحية: الاسم | المدة | رقم الشريط | الأبطال`
+        },
+        {
+          title: '4) القرآن الكريم والشيفتات',
+          text: `مساء الخير، برجاء تأكيد بيانات يوم ${label}:\n\n- قرآن الافتتاح (07:30): القارئ | السورة | الشريط\n- قرآن الختام: القارئ | السورة | الشريط\n- أسماء مخرجي التنفيذ والمراقبين للورديات الأربع.`
+        }
+      ];
+
+      document.getElementById('waTemplatesGrid').innerHTML = list.map((t, i) => `
+        <div class="wa-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:13px;">${t.title}</strong>
+            <button type="button" class="btn btn-gold btn-sm" onclick="copyText(${i})">📋 نسخ</button>
+          </div>
+          <pre class="wa-pre" id="waText-${i}">${escHtml(t.text)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function copyText(idx) {
+      const txt = document.getElementById(`waText-${idx}`).textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ الرسالة — جاهزة للصق في واتساب');
+      } catch {
+        showToast('تعذر النسخ التلقائي');
+      }
+      document.body.removeChild(ta);
+    }
+
+    const QA_ITEMS = [
+      'مراجعة اليوم والتاريخ والمناسبة الوطنية أو الدينية',
+      'التأكد من تثبيت نشرة الرابعة (16:00) والضم (15:59:30)',
+      'تحديث مواقيت الصلاة الأربعة وتطبيق قطع الأذان',
+      'التأكد من وجود الـ 4 مواد التعليمية منفصلة',
+      'فحص الفجوات والتداخلات حتى يظهر الزرار «✓ مقفول»',
+      'مراجعة عدم تكرار أرقام حلقات المسلسل والكارتون',
+      'توحيد خانة المصدر (Server / S7 / S32 / MC / رقم شريط)',
+      'مراجعة قرآن الختام والسلام الجمهوري والشرائط الاحتياطية'
+    ];
+
+    function renderChecklist() {
+      let saved = {};
+      try { saved = JSON.parse(storage.get(CHECKLIST_KEY) || '{}'); } catch {}
+      document.getElementById('checklistContainer').innerHTML = QA_ITEMS.map((txt, i) => `
+        <label class="check-item ${saved[i] ? 'done' : ''}">
+          <input type="checkbox" ${saved[i] ? 'checked' : ''} onchange="toggleQA(${i}, this.checked)" />
+          <span>${txt}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleQA(i, checked) {
+      let saved = {};
+      try { saved = JSON.parse(storage.get(CHECKLIST_KEY) || '{}'); } catch {}
+      saved[i] = checked;
+      storage.set(CHECKLIST_KEY, JSON.stringify(saved));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      storage.remove(CHECKLIST_KEY);
+      renderChecklist();
+      showToast('تم تصفير قائمة المراجعة');
+    }
+
+    /* =====================================================================
+       13. INIT
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedMode = storage.get(ADHAN_MODE_KEY);
+      if (savedMode) {
+        state.adhanMode = savedMode;
+        document.getElementById('adhanModeSelect').value = savedMode;
+      }
+
+      const savedPrint = storage.get(PRINT_MODE_KEY);
+      if (savedPrint === 'compact' || savedPrint === 'comfort') {
+        setPrintMode(savedPrint);
+      } else {
+        setPrintMode('compact');
+      }
+
+      const savedBackups = storage.get(BACKUPS_KEY);
+      if (savedBackups) {
+        try {
+          const parsed = JSON.parse(savedBackups);
+          if (Array.isArray(parsed) && parsed.length === 16) state.backups = parsed;
+        } catch {}
+      }
+
+      renderBackups();
+      renderChecklist();
+      loadDay('2027-01-01', false);
+    });
+  </script>
+
+  <!-- Service Worker Registration for Standalone PWA Install -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
