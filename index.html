@@ -566,8 +566,8 @@
     /* Main Tabs */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: var(--bg-alt);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -576,13 +576,132 @@
     }
 
     .tab-btn {
-      padding: 9px 6px;
+      padding: 9px 4px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-soft);
       transition: all 0.15s ease;
       text-align: center;
+      line-height: 1.25;
+    }
+
+    /* Crew / Directors Tab */
+    .crew-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .crew-row-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.72fr 0.72fr 1.4fr 1fr auto;
+      gap: 7px;
+      align-items: end;
+    }
+
+    .crew-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .crew-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .crew-field input {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .crew-field input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(154, 118, 50, 0.15);
+    }
+
+    .sign-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .sign-input-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sign-input-card.highlight {
+      background: linear-gradient(135deg, #fffdf8 0%, #f8f1e1 100%);
+      border-color: var(--gold-border);
+    }
+
+    .sign-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-dark);
+    }
+
+    .crew-opts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .crew-opts-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .crew-row-card {
+        grid-template-columns: 1fr 1fr;
+      }
+      .crew-row-card .crew-span-2 {
+        grid-column: 1 / -1;
+      }
+      .crew-row-card .crew-del-wrap {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .sign-cards-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .tab-btn.active {
@@ -1326,12 +1445,21 @@
     .official-sheet.mode-compact .ps-header { margin-bottom: 5px; padding-bottom: 4px; }
     .official-sheet.mode-compact .ps-title-main { font-size: 13px; }
     .official-sheet.mode-compact .ps-title-sub { font-size: 9.5px; }
-    .official-sheet.mode-compact .ps-meta-strip { font-size: 8.5px; padding: 2px 6px; margin-bottom: 4px; }
+    .official-sheet.mode-compact .ps-meta-strip { font-size: 8.2px; padding: 2px 6px; margin-bottom: 3px; }
+    .official-sheet.mode-compact .ps-form-table { margin-bottom: 4px; }
+    .official-sheet.mode-compact .ps-form-table th,
+    .official-sheet.mode-compact .ps-form-table td { padding: 2px 4px; font-size: 8px; }
+    .official-sheet.mode-compact .ps-verify-table { margin-bottom: 3px; }
+    .official-sheet.mode-compact .ps-verify-table th,
+    .official-sheet.mode-compact .ps-verify-table td { padding: 2px 3px; font-size: 7.8px; }
     .official-sheet.mode-compact .ps-table th,
-    .official-sheet.mode-compact .ps-table td { padding: 2px 3.5px; font-size: 8.3px; }
-    .official-sheet.mode-compact .ps-tapes-title { font-size: 9.2px; margin: 5px 0 2px; }
-    .official-sheet.mode-compact .ps-tapes-grid td { padding: 2px 4px; font-size: 7.8px; }
-    .official-sheet.mode-compact .ps-sign-row { margin-top: 7px; font-size: 9px; }
+    .official-sheet.mode-compact .ps-table td { padding: 2px 3.5px; font-size: 8.2px; }
+    .official-sheet.mode-compact .ps-tapes-title { font-size: 9px; margin: 4px 0 2px; }
+    .official-sheet.mode-compact .ps-tapes-grid td { padding: 2px 4px; font-size: 7.7px; }
+    .official-sheet.mode-compact .ps-sign-row { margin-top: 5px; font-size: 8.5px; gap: 8px; }
+    .official-sheet.mode-compact .ps-sign-box { padding: 3px 6px 4px; }
+    .official-sheet.mode-compact .ps-sign-name { margin-top: 2px; font-size: 8.2px; }
+    .official-sheet.mode-compact .ps-sign-line { margin-top: 11px; font-size: 7.5px; }
 
     /* Comfortable print mode (larger font) */
     .official-sheet.mode-comfortable {
@@ -1343,12 +1471,21 @@
     .official-sheet.mode-comfortable .ps-header { margin-bottom: 8px; padding-bottom: 6px; }
     .official-sheet.mode-comfortable .ps-title-main { font-size: 16px; }
     .official-sheet.mode-comfortable .ps-title-sub { font-size: 11.5px; }
-    .official-sheet.mode-comfortable .ps-meta-strip { font-size: 10.5px; padding: 4px 8px; margin-bottom: 7px; }
+    .official-sheet.mode-comfortable .ps-meta-strip { font-size: 10px; padding: 4px 8px; margin-bottom: 5px; }
+    .official-sheet.mode-comfortable .ps-form-table { margin-bottom: 7px; }
+    .official-sheet.mode-comfortable .ps-form-table th,
+    .official-sheet.mode-comfortable .ps-form-table td { padding: 4.5px 7px; font-size: 9.8px; }
+    .official-sheet.mode-comfortable .ps-verify-table { margin-bottom: 5px; }
+    .official-sheet.mode-comfortable .ps-verify-table th,
+    .official-sheet.mode-comfortable .ps-verify-table td { padding: 3.5px 5px; font-size: 9.3px; }
     .official-sheet.mode-comfortable .ps-table th,
-    .official-sheet.mode-comfortable .ps-table td { padding: 4.5px 5px; font-size: 10.3px; }
-    .official-sheet.mode-comfortable .ps-tapes-title { font-size: 11px; margin: 9px 0 4px; }
+    .official-sheet.mode-comfortable .ps-table td { padding: 4.5px 5px; font-size: 10.2px; }
+    .official-sheet.mode-comfortable .ps-tapes-title { font-size: 11px; margin: 8px 0 4px; }
     .official-sheet.mode-comfortable .ps-tapes-grid td { padding: 4px 6px; font-size: 9.5px; }
-    .official-sheet.mode-comfortable .ps-sign-row { margin-top: 14px; font-size: 11px; }
+    .official-sheet.mode-comfortable .ps-sign-row { margin-top: 10px; font-size: 10.5px; gap: 12px; }
+    .official-sheet.mode-comfortable .ps-sign-box { padding: 6px 8px 6px; }
+    .official-sheet.mode-comfortable .ps-sign-name { margin-top: 4px; font-size: 10px; }
+    .official-sheet.mode-comfortable .ps-sign-line { margin-top: 19px; font-size: 9px; }
 
     .ps-header {
       display: flex;
@@ -1456,21 +1593,125 @@
       vertical-align: top;
     }
 
+    .ps-verify-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      text-align: center;
+    }
+
+    .ps-verify-table th,
+    .ps-verify-table td {
+      border: 1px solid #887d68;
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ps-verify-table th {
+      background: #efe7d4;
+      color: #2f2618;
+      font-weight: 800;
+    }
+
+    .ps-verify-table td {
+      background: #fffdf8;
+      font-weight: 700;
+    }
+
+    .ps-status-ok { color: #166534; background: #f0fdf4 !important; }
+    .ps-status-warn { color: #9a3412; background: #fff7ed !important; }
+
+    .ps-form-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .ps-form-table th,
+    .ps-form-table td {
+      border: 1px solid #7f735d;
+      vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .ps-form-table th {
+      background: #f2ead8;
+      color: #1f1a10;
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ps-form-table td {
+      background: #fff;
+      color: #111;
+    }
+
+    .ps-form-cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ps-form-name {
+      font-weight: 700;
+      color: #1f1a10;
+    }
+
+    .ps-form-blank {
+      color: #8a8170;
+      letter-spacing: 0.5px;
+    }
+
+    .ps-form-sig-hint {
+      color: #5c5344;
+      font-size: 0.88em;
+      white-space: nowrap;
+      border-right: 1px dashed #bfb39c;
+      padding-right: 5px;
+    }
+
+    .ps-form-sign-row th {
+      background: #e9dec4;
+    }
+
     .ps-sign-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       text-align: center;
       font-weight: 800;
-      padding-top: 4px;
+      padding-top: 2px;
+    }
+
+    .ps-sign-box {
+      border: 1px solid #a0937b;
+      background: #fdfbf6;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ps-sign-role {
+      font-weight: 800;
+      color: #1f1a10;
+      border-bottom: 1px solid #e0d6c2;
+      padding-bottom: 2px;
+    }
+
+    .ps-sign-name {
+      color: #2f2618;
+      font-weight: 700;
+      min-height: 1.2em;
     }
 
     .ps-sign-line {
-      margin-top: 16px;
       border-top: 1px dotted #555;
       padding-top: 2px;
       font-weight: 600;
-      font-size: 0.9em;
       color: #444;
     }
 
@@ -1529,6 +1770,8 @@
         break-inside: avoid;
       }
 
+      #printSheet .ps-verify-table,
+      #printSheet .ps-form-table,
       #printSheet .ps-tapes-wrap,
       #printSheet .ps-sign-row {
         page-break-inside: avoid;
@@ -1549,6 +1792,7 @@
       .prayer-grid { gap: 5px; }
       .print-bar { flex-direction: column; align-items: stretch; }
       .print-density-group { justify-content: space-between; }
+      .tab-btn { font-size: 11px; padding: 8px 3px; }
     }
   </style>
 </head>
@@ -1686,9 +1930,10 @@
       <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none" />
     </section>
 
-    <!-- 3 Main Tabs -->
+    <!-- 4 Main Tabs -->
     <nav class="main-tabs" aria-label="أقسام النظام">
       <button type="button" class="tab-btn active" data-tab="schedule">📋 جدول البث</button>
+      <button type="button" class="tab-btn" data-tab="crew">👥 فريق التنفيذ</button>
       <button type="button" class="tab-btn" data-tab="tapes">📼 الشرائط (16)</button>
       <button type="button" class="tab-btn" data-tab="notes">💬 رسائل المعدّين</button>
     </nav>
@@ -1746,6 +1991,120 @@
           <button type="button" class="btn btn-soft btn-sm" id="sendNotesToPasteBtn">↪️ إرسال النص إلى اللصق الذكي</button>
         </div>
       </div>
+    </section>
+
+    <!-- TAB 4: Official Paper Form Crew (4 Periods + Educational + Night Supervisor + المسئول / المراجع) -->
+    <section class="tab-pane" id="tab-crew">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:14.5px;">👥 جدول أسماء مخرجي التنفيذ (نموذج القناة الرسمي)</strong>
+            <div style="font-size:11.5px;color:var(--text-muted);">مرتّب طبق الأصل من «برنامج التنفيذ اليومي 2027»: 4 فترات تنفيذ + البرامج التعليمية + مراقب السهرة + المسئول (يمين) والمراجع (يسار).</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold btn-sm" id="addDirectorBtn">+ إضافة فترة</button>
+            <button type="button" class="btn btn-soft btn-sm" id="resetOfficialShiftsBtn">📋 ضبط الفترات الرسمية</button>
+            <button type="button" class="btn btn-edu-soft btn-sm" id="saveDefaultCrewBtn">⭐ حفظ كافتراضي</button>
+            <button type="button" class="btn btn-soft btn-sm" id="applyDefaultCrewBtn">↺ تطبيق الافتراضي</button>
+            <button type="button" class="btn btn-soft btn-sm" id="copyCrewBtn">📋 نسخ الكل</button>
+          </div>
+        </div>
+        <div class="crew-list" id="directorsList"></div>
+      </div>
+
+      <div class="panel">
+        <strong style="font-size:14.5px;">✍️ مراقب السهرة وخانات إمضاء المسئول والمراجع وشريط الأذانات</strong>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">اترك الاسم فارغاً للكتابة بخط اليد بعد الطباعة، أو اكتبه هنا ليظهر مباشرةً داخل النموذج الرسمي في أعلى الورقة وخانات الإمضاء.</div>
+
+        <div class="sign-cards-grid">
+          <div class="sign-input-card highlight">
+            <div class="sign-card-head">
+              <span>🌙 مراقب السهرة (صف 3 — يسار)</span>
+            </div>
+            <div class="crew-field">
+              <label for="crewSupervisorName">اسم مراقب السهرة</label>
+              <input type="text" id="crewSupervisorName" list="crewNamesDatalist" placeholder="اكتب اسم مراقب السهرة..." />
+            </div>
+            <div class="crew-field">
+              <label for="crewSupervisorNote">توقيت / ملاحظة (اختياري)</label>
+              <input type="text" id="crewSupervisorNote" placeholder="مثال: استوديو / ملاحظة..." />
+            </div>
+          </div>
+
+          <div class="sign-input-card highlight">
+            <div class="sign-card-head">
+              <span>🕌 شريط الأذانات الثابت (رأس الورقة)</span>
+            </div>
+            <div class="crew-field">
+              <label for="crewAdhanTapeText">رقم شريط الأذانات + الاحتياطي</label>
+              <input type="text" id="crewAdhanTapeText" placeholder="171 / 32 (أذانات + لوجوهات) | احتياطي: 2314 / 94" />
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);">يظهر تلقائياً بجانب تاريخ البث والتوقيت في ترويسة الورقة الرسمية وملف Excel.</div>
+          </div>
+
+          <div class="sign-input-card highlight">
+            <div class="sign-card-head">
+              <span>🖊️ المسئول (صف 4 — يمين)</span>
+            </div>
+            <div class="crew-field">
+              <label for="crewResponsibleTitle">المسمى الظاهر</label>
+              <input type="text" id="crewResponsibleTitle" placeholder="المسئول" />
+            </div>
+            <div class="crew-field">
+              <label for="crewResponsibleName">اسم المسئول</label>
+              <input type="text" id="crewResponsibleName" list="crewNamesDatalist" placeholder="اكتب الاسم أو اتركه للتوقيع اليدوي..." />
+            </div>
+          </div>
+
+          <div class="sign-input-card highlight">
+            <div class="sign-card-head">
+              <span>✅ المراجع (صف 4 — يسار)</span>
+            </div>
+            <div class="crew-field">
+              <label for="crewReviewerTitle">المسمى الظاهر</label>
+              <input type="text" id="crewReviewerTitle" placeholder="المراجع" />
+            </div>
+            <div class="crew-field">
+              <label for="crewReviewerName">اسم المراجع</label>
+              <input type="text" id="crewReviewerName" list="crewNamesDatalist" placeholder="اكتب الاسم أو اتركه للتوقيع اليدوي..." />
+            </div>
+          </div>
+
+          <div class="sign-input-card">
+            <div class="sign-card-head">
+              <span>🏛️ اعتماد رئيس القناة (اختياري)</span>
+            </div>
+            <div class="crew-field">
+              <label for="crewChannelHeadTitle">المسمى الظاهر</label>
+              <input type="text" id="crewChannelHeadTitle" placeholder="اعتماد رئيس القناة" />
+            </div>
+            <div class="crew-field">
+              <label for="crewChannelHeadName">الاسم (اختياري)</label>
+              <input type="text" id="crewChannelHeadName" list="crewNamesDatalist" placeholder="اختياري..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="crew-opts-row">
+          <label>
+            <input type="checkbox" id="crewShowBottomSignRow" />
+            إظهار صف إمضاءات إضافي أسفل الورقة (المسئول / المراجع)
+          </label>
+          <label>
+            <input type="checkbox" id="crewShowSupervisorInSign" />
+            إضافة خانة مراقب السهرة في صف الإمضاءات السفلي
+          </label>
+          <label>
+            <input type="checkbox" id="crewShowChannelHead" />
+            إضافة خانة اعتماد رئيس القناة في صف الإمضاءات السفلي
+          </label>
+        </div>
+
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-gold btn-sm" id="crewOpenPreviewBtn">🖨️ معاينة النموذج الرسمي للطباعة</button>
+        </div>
+      </div>
+      <datalist id="crewNamesDatalist"></datalist>
     </section>
 
     <!-- Logo Settings Footer Card -->
@@ -1992,7 +2351,10 @@
               <button type="button" class="seg-btn" id="modalComfortBtn" data-density="comfortable">مريح للعين (خط أوضح)</button>
             </div>
           </div>
-          <span class="stat-pill" id="pageEstimateBadge">~1 إلى 2 صفحة A4 بالعرض</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" id="previewEditCrewBtn">👥 تعديل مخرجي التنفيذ والتوقيعات</button>
+            <span class="stat-pill" id="pageEstimateBadge">~1 إلى 2 صفحة A4 بالعرض</span>
+          </div>
         </div>
         <div class="preview-paper-scroll" id="previewPaperScroll"></div>
         <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">
@@ -2673,6 +3035,175 @@
       }));
     }
 
+    const DEFAULT_ADHAN_TAPE = '171 / 32 (أذانات + لوجوهات) | احتياطي: 2314 / 94';
+
+    function officialDirectorShifts() {
+      return [
+        { id: uid(), shift: 'مخرج تنفيذ فترة أولى', from: '8:00', to: '13:00', name: '', note: '' },
+        { id: uid(), shift: 'مخرج تنفيذ فترة ثانية', from: '13:00', to: '18:00', name: '', note: '' },
+        { id: uid(), shift: 'مخرج تنفيذ فترة ثالثة', from: '18:00', to: '22:30', name: '', note: '' },
+        { id: uid(), shift: 'مخرج تنفيذ فترة رابعة', from: '22:30', to: 'نهاية', name: '', note: '' },
+        { id: uid(), shift: 'مخرج البرامج التعليمية', from: '7:30', to: '9:30', name: '', note: '' }
+      ];
+    }
+
+    function isOldBlankThreeShift(dirs) {
+      if (!Array.isArray(dirs) || dirs.length !== 3) return false;
+      const oldNames = ['الوردية الصباحية', 'الوردية المسائية', 'وردية السهرة'];
+      return dirs.every((d, i) => d && d.shift === oldNames[i] && !String(d.name || '').trim());
+    }
+
+    function defaultCrewTemplate() {
+      return {
+        directors: officialDirectorShifts(),
+        nightSupervisor: '',
+        nightSupervisorNote: '',
+        adhanTapeText: DEFAULT_ADHAN_TAPE,
+        responsibleTitle: 'المسئول',
+        responsibleName: '',
+        reviewerTitle: 'المراجع',
+        reviewerName: '',
+        channelHeadTitle: 'اعتماد رئيس القناة',
+        channelHeadName: '',
+        showBottomSignRow: true,
+        showSupervisorInSign: false,
+        showChannelHead: false
+      };
+    }
+
+    function cloneCrew(srcCrew) {
+      const base = defaultCrewTemplate();
+      if (!srcCrew || typeof srcCrew !== 'object') return base;
+      const dirs = Array.isArray(srcCrew.directors) && srcCrew.directors.length && !isOldBlankThreeShift(srcCrew.directors)
+        ? srcCrew.directors.map((d) => ({
+            id: uid(),
+            shift: String(d.shift ?? ''),
+            from: String(d.from ?? ''),
+            to: String(d.to ?? ''),
+            name: String(d.name ?? ''),
+            note: String(d.note ?? '')
+          }))
+        : base.directors;
+      return {
+        directors: dirs,
+        nightSupervisor: String(srcCrew.nightSupervisor ?? ''),
+        nightSupervisorNote: String(srcCrew.nightSupervisorNote ?? ''),
+        adhanTapeText: String(srcCrew.adhanTapeText || DEFAULT_ADHAN_TAPE),
+        responsibleTitle: String(srcCrew.responsibleTitle || 'المسئول'),
+        responsibleName: String(srcCrew.responsibleName ?? ''),
+        reviewerTitle: String(srcCrew.reviewerTitle && srcCrew.reviewerTitle !== 'المراجع (روجع بمعرفة)' ? srcCrew.reviewerTitle : 'المراجع'),
+        reviewerName: String(srcCrew.reviewerName ?? ''),
+        channelHeadTitle: String(srcCrew.channelHeadTitle || 'اعتماد رئيس القناة'),
+        channelHeadName: String(srcCrew.channelHeadName ?? ''),
+        showBottomSignRow: srcCrew.showBottomSignRow !== undefined ? Boolean(srcCrew.showBottomSignRow) : true,
+        showSupervisorInSign: srcCrew.showSupervisorInSign !== undefined ? Boolean(srcCrew.showSupervisorInSign) : false,
+        showChannelHead: srcCrew.showChannelHead !== undefined ? Boolean(srcCrew.showChannelHead) : false
+      };
+    }
+
+    function ensureDayCrew(dd) {
+      if (!dd.crew || typeof dd.crew !== 'object') {
+        dd.crew = cloneCrew(state.defaultCrew);
+      } else {
+        if (!Array.isArray(dd.crew.directors) || !dd.crew.directors.length || isOldBlankThreeShift(dd.crew.directors)) {
+          dd.crew.directors = officialDirectorShifts();
+        }
+        if (dd.crew.adhanTapeText === undefined || !dd.crew.adhanTapeText) dd.crew.adhanTapeText = DEFAULT_ADHAN_TAPE;
+        if (dd.crew.responsibleTitle === undefined || !dd.crew.responsibleTitle) dd.crew.responsibleTitle = 'المسئول';
+        if (dd.crew.responsibleName === undefined) dd.crew.responsibleName = '';
+        if (dd.crew.reviewerTitle === undefined || !dd.crew.reviewerTitle || dd.crew.reviewerTitle === 'المراجع (روجع بمعرفة)') dd.crew.reviewerTitle = 'المراجع';
+        if (dd.crew.reviewerName === undefined) dd.crew.reviewerName = '';
+        if (dd.crew.nightSupervisor === undefined) dd.crew.nightSupervisor = '';
+        if (dd.crew.nightSupervisorNote === undefined) dd.crew.nightSupervisorNote = '';
+        if (dd.crew.channelHeadTitle === undefined) dd.crew.channelHeadTitle = 'اعتماد رئيس القناة';
+        if (dd.crew.channelHeadName === undefined) dd.crew.channelHeadName = '';
+        if (dd.crew.showBottomSignRow === undefined) dd.crew.showBottomSignRow = true;
+        if (dd.crew.showSupervisorInSign === undefined) dd.crew.showSupervisorInSign = false;
+        if (dd.crew.showChannelHead === undefined) dd.crew.showChannelHead = false;
+      }
+      return dd.crew;
+    }
+
+    function computeOfficialChecks(dd, dateKey) {
+      const sorted = [...(dd.items || [])].sort((a, b) => timeStrToSec(a.start) - timeStrToSec(b.start));
+      const has16 = sorted.some((it) => it.start === '16:00:00');
+      const has23 = sorted.some((it) => it.start === '23:00:00');
+      const isFriday = getDayOfWeek(dateKey) === 5;
+      const prayers = dd.prayers || {};
+      const required = [
+        { name: 'الظهر', time: prayers.dhuhr, skip: isFriday },
+        { name: 'العصر', time: prayers.asr, skip: false },
+        { name: 'المغرب', time: prayers.maghrib, skip: false },
+        { name: 'العشاء', time: prayers.isha, skip: false }
+      ].filter((p) => !p.skip);
+
+      let missing = 0;
+      let misplaced = 0;
+      for (const p of required) {
+        const pSec = clockStrToRawSec(p.time);
+        if (pSec === null) continue;
+        const adhanMatch = sorted.find((it) => it.type === 'adhan' && Math.abs(timeStrToSec(it.start) - pSec) <= 3600);
+        if (!adhanMatch) {
+          missing++;
+        } else if (Math.abs(timeStrToSec(adhanMatch.start) - pSec) > 120) {
+          misplaced++;
+        }
+      }
+
+      let adhanStatus = '✔ الأذانات مضبوطة';
+      let adhanOk = true;
+      if (misplaced > 0) {
+        adhanStatus = `⚠ يوجد أذان يحتاج نقل (${misplaced})`;
+        adhanOk = false;
+      } else if (missing > 0) {
+        adhanStatus = `⚠ أذانات غير مُدرجة (${missing})`;
+        adhanOk = false;
+      }
+
+      return {
+        check16Text: has16 ? '✔ مضبوط 16:00' : '⚠ راجع 16:00',
+        check16Ok: has16,
+        check23Text: has23 ? '✔ مضبوط 23:00' : '⚠ راجع 23:00',
+        check23Ok: has23,
+        adhanStatus,
+        adhanOk
+      };
+    }
+
+    function formatDirectorLabel(d) {
+      const sh = String(d.shift || 'فترة').trim();
+      const from = String(d.from || '').trim();
+      const to = String(d.to || '').trim();
+      if (from || to) return `${sh} (${from || '—'} - ${to || '—'}):`;
+      return `${sh}:`;
+    }
+
+    function copyTextReliable(text, successMsg = '📋 تم النسخ!') {
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? successMsg : 'تعذّر النسخ التلقائي — حدّد النص وانسخه يدوياً.');
+        } catch (err) {
+          showToast('تعذّر النسخ التلقائي — حدّد النص وانسخه يدوياً.');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg), fallback);
+      } else {
+        fallback();
+      }
+    }
+
     /* ==================== STATE & STORAGE ==================== */
     const state = {
       currentDate: '2027-01-01',
@@ -2683,6 +3214,7 @@
       customLogo: '',
       days: {}, // { 'YYYY-MM-DD': { items: [...], prayers: {...}, templateOverride: 'auto', notes: '', tapes: [...] } }
       globalTapes: defaultBackupTapes(),
+      defaultCrew: defaultCrewTemplate(),
       flashIds: new Set(),
       parsedPasteItems: [],
       detectedPasteDate: null
@@ -2706,6 +3238,9 @@
           if (Array.isArray(parsed.globalTapes) && parsed.globalTapes.length === 16) {
             state.globalTapes = parsed.globalTapes;
           }
+          if (parsed.defaultCrew && typeof parsed.defaultCrew === 'object') {
+            state.defaultCrew = cloneCrew(parsed.defaultCrew);
+          }
         }
       } catch (e) {
         console.warn('Storage load error:', e);
@@ -2720,7 +3255,8 @@
           adhanMode: state.adhanMode,
           customLogo: state.customLogo,
           days: state.days,
-          globalTapes: state.globalTapes
+          globalTapes: state.globalTapes,
+          defaultCrew: state.defaultCrew
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         $('saveStatus').textContent = '● محفوظ محلياً';
@@ -2739,9 +3275,11 @@
           prayers: { dhuhr: prayers.dhuhr, asr: prayers.asr, maghrib: prayers.maghrib, isha: prayers.isha },
           items: buildTemplateSchedule(occ.autoMap, dateKey),
           notes: '',
-          tapes: state.globalTapes.map((t) => ({ ...t }))
+          tapes: state.globalTapes.map((t) => ({ ...t })),
+          crew: cloneCrew(state.defaultCrew)
         };
       }
+      ensureDayCrew(state.days[dateKey]);
       return state.days[dateKey];
     }
 
@@ -3652,6 +4190,58 @@
       }).join('');
 
       const logoSrc = escHtml(getPrintLogoSrc());
+      const crew = ensureDayCrew(dd);
+      const dirs = crew.directors.length ? crew.directors : officialDirectorShifts();
+      const checks = computeOfficialChecks(dd, state.currentDate);
+      const d0 = dirs[0] || { shift: 'مخرج تنفيذ فترة أولى', from: '8:00', to: '13:00', name: '', note: '' };
+      const d1 = dirs[1] || { shift: 'مخرج تنفيذ فترة ثانية', from: '13:00', to: '18:00', name: '', note: '' };
+      const d2 = dirs[2] || { shift: 'مخرج تنفيذ فترة ثالثة', from: '18:00', to: '22:30', name: '', note: '' };
+      const d3 = dirs[3] || { shift: 'مخرج تنفيذ فترة رابعة', from: '22:30', to: 'نهاية', name: '', note: '' };
+      const d4 = dirs[4] || { shift: 'مخرج البرامج التعليمية', from: '7:30', to: '9:30', name: '', note: '' };
+      const extraDirs = dirs.slice(5);
+
+      const renderFormVal = (name, note, sigWord = 'التوقيع') => {
+        const displayName = name
+          ? `<span class="ps-form-name">${escHtml(name)}</span>${note ? ` <span style="color:#555;font-size:0.88em;">(${escHtml(note)})</span>` : ''}`
+          : `<span class="ps-form-blank">...................................</span>`;
+        return `<div class="ps-form-cell-inner"><div>${displayName}</div><div class="ps-form-sig-hint">${sigWord}: .............</div></div>`;
+      };
+
+      let extraDirRowsHtml = '';
+      for (let i = 0; i < extraDirs.length; i += 2) {
+        const left = extraDirs[i];
+        const right = extraDirs[i + 1];
+        extraDirRowsHtml += `
+          <tr>
+            <th>${escHtml(formatDirectorLabel(left))}</th>
+            <td>${renderFormVal(left.name, left.note)}</td>
+            ${right
+              ? `<th>${escHtml(formatDirectorLabel(right))}</th><td>${renderFormVal(right.name, right.note)}</td>`
+              : `<th>—</th><td></td>`}
+          </tr>
+        `;
+      }
+
+      const signBoxes = [];
+      signBoxes.push({ role: crew.responsibleTitle || 'المسئول', name: crew.responsibleName });
+      signBoxes.push({ role: crew.reviewerTitle || 'المراجع', name: crew.reviewerName });
+      if (crew.showSupervisorInSign) {
+        signBoxes.push({ role: 'مراقب السهرة', name: crew.nightSupervisor });
+      }
+      if (crew.showChannelHead) {
+        signBoxes.push({ role: crew.channelHeadTitle || 'اعتماد رئيس القناة', name: crew.channelHeadName });
+      }
+      const bottomSignHtml = crew.showBottomSignRow ? `
+        <div class="ps-sign-row" style="grid-template-columns: repeat(${signBoxes.length}, 1fr);">
+          ${signBoxes.map((sb) => `
+            <div class="ps-sign-box">
+              <div class="ps-sign-role">${escHtml(sb.role)}</div>
+              <div class="ps-sign-name">${sb.name ? escHtml(sb.name) : 'الاسم: ......................'}</div>
+              <div class="ps-sign-line">الإمضاء / التوقيع</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
 
       return `
         <div class="official-sheet mode-${density}">
@@ -3659,20 +4249,96 @@
             <div class="ps-head-right">
               <img class="ps-logo" src="${logoSrc}" alt="لوجو القاهرة" onerror="this.src='${DEFAULT_LOGO_SVG}'" />
               <div>
-                <div class="ps-title-main">قطاع التليفزيون — قناة القاهرة (الثالثة)</div>
-                <div class="ps-title-sub">برنامج التنفيذ ليوم ${escHtml(dowName)} • ${escHtml(mapLabel)} (${escHtml(occ.label.replace(/^[^\s]+\s/, ''))})</div>
+                <div class="ps-title-main">الهيئة الوطنية للإعلام — قطاع القنوات الإقليمية — قناة القاهرة (الثالثة) — برنامج التنفيذ اليومي ${y}</div>
+                <div class="ps-title-sub">يوم ${escHtml(dowName)} • ${escHtml(mapLabel)} (${escHtml(occ.label.replace(/^[^\s]+\s/, ''))}) • إجمالي البث: ${durToStr(totalSec)}</div>
               </div>
             </div>
             <div class="ps-date-box">
-              <strong>التاريخ: ${pad2(d)} / ${pad2(m)} / ${y}</strong>
-              <span>إجمالي البث: ${durToStr(totalSec)}</span>
+              <strong>تاريخ البث: ${y}/${pad2(m)}/${pad2(d)}</strong>
+              <span>${calcP.dst ? 'توقيت صيفي (UTC+3)' : 'توقيت شتوي (UTC+2)'}</span>
             </div>
           </div>
 
           <div class="ps-meta-strip">
-            <span>مواقيت القاهرة (${calcP.dst ? 'صيفي UTC+3' : 'شتوي UTC+2'}): الفجر ${calcP.fajr} | الظهر ${pr.dhuhr} | العصر ${pr.asr} | المغرب ${pr.maghrib} | العشاء ${pr.isha}</span>
+            <span><strong>شريط الأذانات الثابت:</strong> ${escHtml(crew.adhanTapeText || DEFAULT_ADHAN_TAPE)}</span>
             <span>مباشر: ${durToArabicLabel(liveSec)} | تعليمي: ${durToArabicLabel(eduSec)} | مسجل: ${durToArabicLabel(recSec)} | نشرات وضم: ${durToArabicLabel(newsSec)}</span>
           </div>
+
+          <table class="ps-verify-table">
+            <colgroup>
+              <col style="width:17%" />
+              <col style="width:7.5%" />
+              <col style="width:7.5%" />
+              <col style="width:7.5%" />
+              <col style="width:7.5%" />
+              <col style="width:7.5%" />
+              <col style="width:13%" />
+              <col style="width:13%" />
+              <col style="width:19.5%" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>مواقيت الصلاة للقاهرة</th>
+                <th>الظهر</th>
+                <th>العصر</th>
+                <th>المغرب</th>
+                <th>العشاء</th>
+                <th>الفجر</th>
+                <th>فحص التقفيل (16:00)</th>
+                <th>فحص التقفيل (23:00)</th>
+                <th>تنبيهات الأذانات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>القاهرة (${calcP.dst ? 'UTC+3' : 'UTC+2'})</td>
+                <td class="ps-cell-ltr">${escHtml(pr.dhuhr)}</td>
+                <td class="ps-cell-ltr">${escHtml(pr.asr)}</td>
+                <td class="ps-cell-ltr">${escHtml(pr.maghrib)}</td>
+                <td class="ps-cell-ltr">${escHtml(pr.isha)}</td>
+                <td class="ps-cell-ltr">${escHtml(calcP.fajr)}</td>
+                <td class="${checks.check16Ok ? 'ps-status-ok' : 'ps-status-warn'}">${escHtml(checks.check16Text)}</td>
+                <td class="${checks.check23Ok ? 'ps-status-ok' : 'ps-status-warn'}">${escHtml(checks.check23Text)}</td>
+                <td class="${checks.adhanOk ? 'ps-status-ok' : 'ps-status-warn'}">${escHtml(checks.adhanStatus)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="ps-form-table">
+            <colgroup>
+              <col style="width:21%" />
+              <col style="width:29%" />
+              <col style="width:21%" />
+              <col style="width:29%" />
+            </colgroup>
+            <tbody>
+              <tr>
+                <th>${escHtml(formatDirectorLabel(d0))}</th>
+                <td>${renderFormVal(d0.name, d0.note)}</td>
+                <th>${escHtml(formatDirectorLabel(d1))}</th>
+                <td>${renderFormVal(d1.name, d1.note)}</td>
+              </tr>
+              <tr>
+                <th>${escHtml(formatDirectorLabel(d2))}</th>
+                <td>${renderFormVal(d2.name, d2.note)}</td>
+                <th>${escHtml(formatDirectorLabel(d3))}</th>
+                <td>${renderFormVal(d3.name, d3.note)}</td>
+              </tr>
+              <tr>
+                <th>${escHtml(formatDirectorLabel(d4))}</th>
+                <td>${renderFormVal(d4.name, d4.note)}</td>
+                <th>مراقب السهرة:</th>
+                <td>${renderFormVal(crew.nightSupervisor, crew.nightSupervisorNote)}</td>
+              </tr>
+              ${extraDirRowsHtml}
+              <tr class="ps-form-sign-row">
+                <th>${escHtml(crew.responsibleTitle || 'المسئول')}:</th>
+                <td>${renderFormVal(crew.responsibleName, '', 'الإمضاء')}</td>
+                <th>${escHtml(crew.reviewerTitle || 'المراجع')}:</th>
+                <td>${renderFormVal(crew.reviewerName, '', 'الإمضاء')}</td>
+              </tr>
+            </tbody>
+          </table>
 
           <table class="ps-table">
             <colgroup>
@@ -3707,12 +4373,7 @@
             <table class="ps-tapes-grid">${tapeRowsHtml}</table>
           </div>
 
-          <div class="ps-sign-row">
-            <div>روجِع بمعرفة<div class="ps-sign-line">التوقيع</div></div>
-            <div>مخرج التنفيذ<div class="ps-sign-line">التوقيع</div></div>
-            <div>مدير التنفيذ<div class="ps-sign-line">التوقيع</div></div>
-            <div>اعتماد رئيس القناة<div class="ps-sign-line">التوقيع</div></div>
-          </div>
+          ${bottomSignHtml}
         </div>
       `;
     }
@@ -3725,10 +4386,12 @@
       const dd = getDayData(state.currentDate);
       const count = dd.items.length;
       let est = '';
+      const dirCount = (ensureDayCrew(dd).directors || []).length;
+      const weighted = count + Math.ceil((dirCount + 5) / 2);
       if (isCompact) {
-        est = count <= 28 ? '~1 صفحة A4 بالعرض' : '~2 صفحة A4 بالعرض';
+        est = weighted <= 30 ? '~1 إلى 2 صفحة A4 بالعرض' : '~2 صفحة A4 بالعرض';
       } else {
-        est = count <= 18 ? '~2 صفحة A4 بالعرض' : count <= 30 ? '~3 صفحات A4 بالعرض' : '~4 صفحات A4 بالعرض';
+        est = weighted <= 18 ? '~2 صفحة A4 بالعرض' : weighted <= 32 ? '~3 صفحات A4 بالعرض' : '~4 صفحات A4 بالعرض';
       }
       if ($('pageEstimateBadge')) $('pageEstimateBadge').textContent = est;
 
@@ -3797,14 +4460,33 @@
       const wb = window.XLSX.utils.book_new();
       wb.Workbook = { Views: [{ RTL: true }] };
 
+      const crewEx = ensureDayCrew(dd);
+      const dirsEx = crewEx.directors.length ? crewEx.directors : officialDirectorShifts();
+      const checksEx = computeOfficialChecks(dd, state.currentDate);
+      const calcPEx = calcCairoPrayers(state.currentDate);
+      const { y: ey, m: em, d: ed } = parseDateKey(state.currentDate);
+      const ed0 = dirsEx[0] || {};
+      const ed1 = dirsEx[1] || {};
+      const ed2 = dirsEx[2] || {};
+      const ed3 = dirsEx[3] || {};
+      const ed4 = dirsEx[4] || {};
+
       const headerBlock = [
-        [`قطاع التليفزيون — قناة القاهرة (الثالثة)`],
-        [`برنامج التنفيذ ليوم ${dowName} الموافق ${formatDisplayDate(state.currentDate)} — ${occ.label}`],
-        [`مواقيت القاهرة: الظهر ${dd.prayers.dhuhr} | العصر ${dd.prayers.asr} | المغرب ${dd.prayers.maghrib} | العشاء ${dd.prayers.isha}`],
+        [`الهيئة الوطنية للإعلام — قطاع القنوات الإقليمية — قناة القاهرة (الثالثة) — برنامج التنفيذ اليومي ${ey}`],
+        [],
+        ['تاريخ البث:', `${ey}/${pad2(em)}/${pad2(ed)}`, 'اليوم:', dowName, 'التوقيت:', calcPEx.dst ? 'صيفي (UTC+3)' : 'شتوي (UTC+2)', 'شريط الأذانات الثابت:', crewEx.adhanTapeText || DEFAULT_ADHAN_TAPE],
+        [],
+        ['مواقيت الصلاة للقاهرة', 'الظهر', 'العصر', 'المغرب', 'العشاء', 'الفجر', 'فحص التقفيل (16:00)', 'فحص التقفيل (23:00)', 'تنبيهات الأذانات'],
+        [occ.label, dd.prayers.dhuhr, dd.prayers.asr, dd.prayers.maghrib, dd.prayers.isha, calcPEx.fajr, checksEx.check16Text, checksEx.check23Text, checksEx.adhanStatus],
+        [],
+        [formatDirectorLabel(ed0), ed0.name || '', '', '', '', formatDirectorLabel(ed1), ed1.name || ''],
+        [formatDirectorLabel(ed2), ed2.name || '', '', '', '', formatDirectorLabel(ed3), ed3.name || ''],
+        [formatDirectorLabel(ed4), ed4.name || '', '', '', '', 'مراقب السهرة:', crewEx.nightSupervisor || ''],
+        [`${crewEx.responsibleTitle || 'المسئول'}:`, crewEx.responsibleName || '', '', '', '', `${crewEx.reviewerTitle || 'المراجع'}:`, crewEx.reviewerName || ''],
         []
       ];
       const ws = window.XLSX.utils.aoa_to_sheet(headerBlock);
-      window.XLSX.utils.sheet_add_json(ws, rows, { origin: 'A5' });
+      window.XLSX.utils.sheet_add_json(ws, rows, { origin: 'A13' });
       ws['!cols'] = [
         { wch: 5 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 28 }, { wch: 14 },
         { wch: 19 }, { wch: 18 }, { wch: 28 }, { wch: 16 }, { wch: 12 }, { wch: 10 }, { wch: 24 }
@@ -3830,6 +4512,30 @@
       ]);
       wsStats['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 10 }];
       window.XLSX.utils.book_append_sheet(wb, wsStats, 'ملخص الساعات');
+
+      const crew = crewEx;
+      const crewAoA = [
+        [`فريق التنفيذ والتوقيعات — يوم ${dowName} ${formatDisplayDate(state.currentDate)}`],
+        [`شريط الأذانات الثابت: ${crew.adhanTapeText || DEFAULT_ADHAN_TAPE}`],
+        [],
+        ['جدول أسماء مخرجي التنفيذ'],
+        ['م', 'الوردية / الفترة', 'من', 'إلى', 'اسم مخرج التنفيذ', 'ملاحظات', 'التوقيع'],
+        ...crew.directors.map((d, idx) => [idx + 1, d.shift, d.from, d.to, d.name, d.note, '']),
+        [],
+        ['مراقب السهرة وخانات الإمضاء والتوقيعات'],
+        ['الصفة', 'الاسم', 'ملاحظات', 'الإمضاء / التوقيع'],
+        ['مراقب السهرة', crew.nightSupervisor, crew.nightSupervisorNote, ''],
+        [crew.responsibleTitle || 'المسئول', crew.responsibleName, '', ''],
+        [crew.reviewerTitle || 'المراجع', crew.reviewerName, '', '']
+      ];
+      if (crew.showChannelHead) {
+        crewAoA.push([crew.channelHeadTitle || 'اعتماد رئيس القناة', crew.channelHeadName, '', '']);
+      }
+      const wsCrew = window.XLSX.utils.aoa_to_sheet(crewAoA);
+      wsCrew['!cols'] = [
+        { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 18 }, { wch: 24 }, { wch: 22 }, { wch: 18 }
+      ];
+      window.XLSX.utils.book_append_sheet(wb, wsCrew, 'فريق التنفيذ والتوقيعات');
 
       window.XLSX.writeFile(wb, `خريطة_القاهرة_${state.currentDate}.xlsx`);
       showToast('📊 تم تحميل ملف Excel (.xlsx) بنجاح!');
@@ -3858,7 +4564,8 @@
         adhanMode: state.adhanMode,
         customLogo: state.customLogo,
         days: state.days,
-        globalTapes: state.globalTapes
+        globalTapes: state.globalTapes,
+        defaultCrew: state.defaultCrew
       };
       downloadBlob(
         new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
@@ -3883,6 +4590,9 @@
           }
           if (Array.isArray(data.globalTapes) && data.globalTapes.length === 16) {
             state.globalTapes = data.globalTapes;
+          }
+          if (data.defaultCrew && typeof data.defaultCrew === 'object') {
+            state.defaultCrew = cloneCrew(data.defaultCrew);
           }
           if (data.customLogo) state.customLogo = data.customLogo;
           if (data.currentDate) state.currentDate = data.currentDate;
@@ -4217,6 +4927,9 @@
       // Notes tab
       $('dayNotesInput').value = dd.notes || '';
 
+      // Crew / Directors & Signatures tab
+      renderCrewTab();
+
       // Tapes tab
       renderTapesGrid();
 
@@ -4250,6 +4963,107 @@
           updatePrintDensityUI();
         });
       });
+    }
+
+    function updateCrewNamesDatalist() {
+      const names = new Set();
+      const add = (v) => { const s = String(v || '').trim(); if (s) names.add(s); };
+      if (state.defaultCrew) {
+        (state.defaultCrew.directors || []).forEach((d) => add(d.name));
+        add(state.defaultCrew.nightSupervisor);
+        add(state.defaultCrew.responsibleName);
+        add(state.defaultCrew.reviewerName);
+        add(state.defaultCrew.channelHeadName);
+      }
+      Object.values(state.days || {}).forEach((day) => {
+        if (!day || !day.crew) return;
+        (day.crew.directors || []).forEach((d) => add(d.name));
+        add(day.crew.nightSupervisor);
+        add(day.crew.responsibleName);
+        add(day.crew.reviewerName);
+        add(day.crew.channelHeadName);
+      });
+      const dl = $('crewNamesDatalist');
+      if (dl) {
+        dl.innerHTML = [...names].sort().map((n) => `<option value="${escHtml(n)}"></option>`).join('');
+      }
+    }
+
+    function renderCrewTab() {
+      const dd = getDayData(state.currentDate);
+      const crew = ensureDayCrew(dd);
+      const listEl = $('directorsList');
+      if (!listEl) return;
+
+      if (!crew.directors.length) {
+        listEl.innerHTML = `<div class="empty-state">لا توجد ورديات حالياً — اضغط «+ إضافة مخرج / وردية».</div>`;
+      } else {
+        listEl.innerHTML = crew.directors.map((d, idx) => `
+          <div class="crew-row-card" data-dir-idx="${idx}">
+            <div class="crew-field">
+              <label>الوردية / الفترة</label>
+              <input type="text" value="${escHtml(d.shift)}" placeholder="مثال: الصباحية" data-dir-key="shift" data-dir-idx="${idx}" />
+            </div>
+            <div class="crew-field">
+              <label>من</label>
+              <input type="text" dir="ltr" inputmode="numeric" value="${escHtml(d.from)}" placeholder="07:30" data-dir-key="from" data-dir-idx="${idx}" />
+            </div>
+            <div class="crew-field">
+              <label>إلى</label>
+              <input type="text" dir="ltr" inputmode="numeric" value="${escHtml(d.to)}" placeholder="13:30" data-dir-key="to" data-dir-idx="${idx}" />
+            </div>
+            <div class="crew-field crew-span-2">
+              <label>اسم مخرج التنفيذ</label>
+              <input type="text" list="crewNamesDatalist" value="${escHtml(d.name)}" placeholder="اكتب اسم المخرج..." data-dir-key="name" data-dir-idx="${idx}" />
+            </div>
+            <div class="crew-field crew-span-2">
+              <label>ملاحظة (اختياري)</label>
+              <input type="text" value="${escHtml(d.note)}" placeholder="استوديو / ملاحظة" data-dir-key="note" data-dir-idx="${idx}" />
+            </div>
+            <div class="crew-del-wrap">
+              <button type="button" class="mini-btn del-btn" data-del-dir="${idx}" title="حذف الوردية">🗑️ حذف</button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('input[data-dir-key]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const i = parseInt(inp.dataset.dirIdx, 10);
+            const k = inp.dataset.dirKey;
+            if (crew.directors[i]) {
+              crew.directors[i][k] = inp.value;
+              saveState();
+              updatePrintDensityUI();
+              if (k === 'name') updateCrewNamesDatalist();
+            }
+          });
+        });
+
+        listEl.querySelectorAll('button[data-del-dir]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const i = parseInt(btn.dataset.delDir, 10);
+            crew.directors.splice(i, 1);
+            saveState();
+            renderCrewTab();
+            updatePrintDensityUI();
+            showToast('تم حذف صف الوردية.');
+          });
+        });
+      }
+
+      $('crewSupervisorName').value = crew.nightSupervisor;
+      $('crewSupervisorNote').value = crew.nightSupervisorNote;
+      $('crewAdhanTapeText').value = crew.adhanTapeText || DEFAULT_ADHAN_TAPE;
+      $('crewResponsibleTitle').value = crew.responsibleTitle;
+      $('crewResponsibleName').value = crew.responsibleName;
+      $('crewReviewerTitle').value = crew.reviewerTitle;
+      $('crewReviewerName').value = crew.reviewerName;
+      $('crewChannelHeadTitle').value = crew.channelHeadTitle;
+      $('crewChannelHeadName').value = crew.channelHeadName;
+      $('crewShowBottomSignRow').checked = Boolean(crew.showBottomSignRow);
+      $('crewShowSupervisorInSign').checked = Boolean(crew.showSupervisorInSign);
+      $('crewShowChannelHead').checked = Boolean(crew.showChannelHead);
+      updateCrewNamesDatalist();
     }
 
     /* ==================== EVENT BINDING ==================== */
@@ -4420,10 +5234,7 @@
         } else if (act === 'copy') {
           const endStr = secToTimeStr(timeStrToSec(it.start) + it.duration);
           const txt = `${it.start} - ${endStr} (${durToArabicLabel(it.duration)}) | ${it.title}${it.part ? ' - ' + it.part : ''}${it.source ? ' | المصدر: ' + it.source : ''}${it.presenter ? ' | تقديم: ' + it.presenter : ''}${it.topic ? ' | ' + it.topic : ''}${it.director ? ' | إخراج: ' + it.director : ''}`;
-          navigator.clipboard?.writeText(txt).then(
-            () => showToast('📋 تم نسخ بيانات الفقرة!'),
-            () => showToast('اضغط تعديل لنسخ التفاصيل يدوياً.')
-          );
+          copyTextReliable(txt, '📋 تم نسخ بيانات الفقرة!');
         }
       });
 
@@ -4467,7 +5278,7 @@
       $('copyTapesBtn').addEventListener('click', () => {
         const dd = getDayData(state.currentDate);
         const txt = dd.tapes.filter((t) => t.code || t.title).map((t) => `${t.slot}. ${t.code} | ${t.title} ${t.dur ? '(' + t.dur + ')' : ''}`).join('\n');
-        navigator.clipboard?.writeText(txt || 'لا توجد شرائط مكتوبة بعد.').then(() => showToast('📋 تم نسخ كشف الشرائط!'));
+        copyTextReliable(txt || 'لا توجد شرائط مكتوبة بعد.', '📋 تم نسخ كشف الشرائط!');
       });
       $('fillSampleTapesBtn').addEventListener('click', () => {
         const dd = getDayData(state.currentDate);
@@ -4500,15 +5311,118 @@
           ...sorted.map((it) => `${it.locked ? '🔒 ' : ''}${it.start.slice(0, 5)} | ${it.title}${it.part ? ' (' + it.part + ')' : ''} [${durToArabicLabel(it.duration)}]`)
         ];
         if (dd.notes) lines.push('———', `📝 ملاحظات: ${dd.notes}`);
-        navigator.clipboard?.writeText(lines.join('\n')).then(
-          () => showToast('📋 تم نسخ ملخص اليوم للواتساب!'),
-          () => showToast('تعذّر النسخ التلقائي.')
-        );
+        copyTextReliable(lines.join('\n'), '📋 تم نسخ ملخص اليوم للواتساب!');
       });
       $('sendNotesToPasteBtn').addEventListener('click', () => {
         $('smartPasteInput').value = $('dayNotesInput').value || '';
         openModal('smartPasteModal');
         updatePastePreview();
+      });
+
+      // Crew / Directors & Signatures bindings
+      $('addDirectorBtn').addEventListener('click', () => {
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        crew.directors.push({ id: uid(), shift: `مخرج تنفيذ فترة (${crew.directors.length + 1})`, from: '', to: '', name: '', note: '' });
+        saveState();
+        renderCrewTab();
+        updatePrintDensityUI();
+        showToast('✓ تمت إضافة صف مخرج تنفيذ جديد.');
+      });
+
+      $('resetOfficialShiftsBtn').addEventListener('click', () => {
+        if (!confirm('هل تريد ضبط الفترات على التقسيمة الرسمية للقناة (4 فترات تنفيذ + البرامج التعليمية)؟\nسيتم الاحتفاظ بأسماء مراقب السهرة والمسئول والمراجع.')) return;
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        crew.directors = officialDirectorShifts();
+        saveState();
+        renderCrewTab();
+        updatePrintDensityUI();
+        showToast('📋 تم ضبط الفترات الرسمية للقناة بنجاح.');
+      });
+
+      $('saveDefaultCrewBtn').addEventListener('click', () => {
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        state.defaultCrew = cloneCrew(crew);
+        saveState();
+        showToast('⭐ تم حفظ أسماء وتشكيل فريق التنفيذ كافتراضي للأيام الجديدة.');
+      });
+
+      $('applyDefaultCrewBtn').addEventListener('click', () => {
+        if (!confirm('هل تريد استبدال بيانات فريق التنفيذ والتوقيعات لهذا اليوم بالتشكيل الافتراضي المحفوظ؟')) return;
+        const dd = getDayData(state.currentDate);
+        dd.crew = cloneCrew(state.defaultCrew);
+        saveState();
+        renderCrewTab();
+        updatePrintDensityUI();
+        showToast('↺ تم تطبيق التشكيل الافتراضي على هذا اليوم.');
+      });
+
+      $('copyCrewBtn').addEventListener('click', () => {
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        const dow = DAYS_AR[getDayOfWeek(state.currentDate)];
+        const lines = [
+          `👥 *فريق التنفيذ — ${dow} ${formatDisplayDate(state.currentDate)}*`,
+          ...crew.directors.map((d) => `• ${d.shift || 'وردية'} (${d.from || '—'} ← ${d.to || '—'}): ${d.name || 'غير محدد'}${d.note ? ' — ' + d.note : ''}`),
+          `🌙 مراقب السهرة: ${crew.nightSupervisor || 'غير محدد'}${crew.nightSupervisorNote ? ' — ' + crew.nightSupervisorNote : ''}`,
+          `🖊️ ${crew.responsibleTitle || 'المسئول'}: ${crew.responsibleName || 'غير محدد'}`,
+          `✅ ${crew.reviewerTitle || 'المراجع'}: ${crew.reviewerName || 'غير محدد'}`,
+          `🕌 شريط الأذانات الثابت: ${crew.adhanTapeText || DEFAULT_ADHAN_TAPE}`
+        ];
+        if (crew.showChannelHead) {
+          lines.push(`🏛️ ${crew.channelHeadTitle || 'اعتماد رئيس القناة'}: ${crew.channelHeadName || 'غير محدد'}`);
+        }
+        copyTextReliable(lines.join('\n'), '📋 تم نسخ جدول مخرجي التنفيذ والتوقيعات!');
+      });
+
+      const crewFieldMap = [
+        ['crewSupervisorName', 'nightSupervisor'],
+        ['crewSupervisorNote', 'nightSupervisorNote'],
+        ['crewAdhanTapeText', 'adhanTapeText'],
+        ['crewResponsibleTitle', 'responsibleTitle'],
+        ['crewResponsibleName', 'responsibleName'],
+        ['crewReviewerTitle', 'reviewerTitle'],
+        ['crewReviewerName', 'reviewerName'],
+        ['crewChannelHeadTitle', 'channelHeadTitle'],
+        ['crewChannelHeadName', 'channelHeadName']
+      ];
+      crewFieldMap.forEach(([elId, prop]) => {
+        $(elId).addEventListener('input', (e) => {
+          const crew = ensureDayCrew(getDayData(state.currentDate));
+          crew[prop] = e.target.value;
+          saveState();
+          updatePrintDensityUI();
+          if (prop.toLowerCase().includes('name') || prop === 'nightSupervisor') {
+            updateCrewNamesDatalist();
+          }
+        });
+      });
+
+      $('crewShowBottomSignRow').addEventListener('change', (e) => {
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        crew.showBottomSignRow = e.target.checked;
+        saveState();
+        updatePrintDensityUI();
+      });
+      $('crewShowSupervisorInSign').addEventListener('change', (e) => {
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        crew.showSupervisorInSign = e.target.checked;
+        saveState();
+        updatePrintDensityUI();
+      });
+      $('crewShowChannelHead').addEventListener('change', (e) => {
+        const crew = ensureDayCrew(getDayData(state.currentDate));
+        crew.showChannelHead = e.target.checked;
+        saveState();
+        updatePrintDensityUI();
+      });
+
+      $('crewOpenPreviewBtn').addEventListener('click', () => {
+        updatePrintDensityUI();
+        openModal('printPreviewModal');
+      });
+
+      $('previewEditCrewBtn').addEventListener('click', () => {
+        closeModal('printPreviewModal');
+        switchTab('crew');
       });
 
       // Logo uploader (resized via Canvas so localStorage stays compact)
