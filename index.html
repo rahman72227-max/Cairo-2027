@@ -1871,7 +1871,7 @@
         </div>
         <div class="brand-text">
           <h1>نظام بث قناة القاهرة (الثالثة) 2027</h1>
-          <p id="headerSubtitle">خريطة التنفيذ اليومية • القفل الزمني وحساب الأذان</p>
+          <p id="headerSubtitle">خريطة التنفيذ اليومية • القفل الزمني وحساب الأذان (v5)</p>
         </div>
       </div>
       <div class="header-stats">
@@ -2491,7 +2491,7 @@
     };
 
     /* Reference durations extracted from ديسمبر2026.xlsx (25 sheets, Dec 1–25, 2026) */
-    const DEC2026_REF_DURATIONS = [{"k": "القران الكريم", "name": "القرآن الكريم", "dur": 180, "alt": [210, 240, 270], "n": 50}, {"k": "اخبار القاهره", "name": "أخبار القاهرة", "dur": 3300, "alt": [], "n": 25}, {"k": "الان البرامج التعليميه", "name": "الآن البرامج التعليمية", "dur": 30, "alt": [], "n": 25}, {"k": "السلام الجمهوري", "name": "السلام الجمهوري", "dur": 60, "alt": [], "n": 25}, {"k": "الضم علي قطاع الاخبار", "name": "الضم على قطاع الأخبار", "dur": 30, "alt": [], "n": 25}, {"k": "القاهره هذا المساء", "name": "القاهرة هذا المساء", "dur": 5400, "alt": [], "n": 25}, {"k": "صباح القاهره", "name": "صباح القاهرة", "dur": 6600, "alt": [3900], "n": 25}, {"k": "نشره الرابعه من قطاع الاخبار", "name": "نشرة الرابعة من قطاع الاخبار", "dur": 1800, "alt": [], "n": 25}, {"k": "الكاميرا بين الناس", "name": "الكاميرا بين الناس", "dur": 3120, "alt": [3300], "n": 21}, {"k": "رياضه × رياضه", "name": "رياضة × رياضة", "dur": 2700, "alt": [2400], "n": 19}, {"k": "عياده ق3", "name": "عيادة ق3", "dur": 2700, "alt": [], "n": 14}, {"k": "افلام واغاني", "name": "أفلام وأغاني", "dur": 1800, "alt": [], "n": 8}, {"k": "فيها حاجه حلوه", "name": "فيها حاجة حلوة", "dur": 2100, "alt": [1800], "n": 8}, {"k": "مقالي", "name": "مقالي", "dur": 1800, "alt": [], "n": 8}, {"k": "بيوت مطمئنه", "name": "بيوت مطمئنة", "dur": 600, "alt": [720], "n": 7}, {"k": "حصاد مصر", "name": "حصاد مصر", "dur": 6300, "alt": [6600], "n": 7}, {"k": "سينمائيات", "name": "سينمائيات", "dur": 1800, "alt": [], "n": 7}, {"k": "فيلم تسجيلي عن التامين الصحي الشامل", "name": "فيلم تسجيلي عن التأمين الصحي الشامل", "dur": 720, "alt": [], "n": 7}, {"k": "الشوارع حواديت", "name": "الشوارع حواديت", "dur": 1800, "alt": [], "n": 6}, {"k": "شخصيات دراميه", "name": "شخصيات درامية", "dur": 2700, "alt": [1800, 2100, 2580], "n": 6}, {"k": "كايروتيوب", "name": "كايروتيوب", "dur": 2700, "alt": [], "n": 6}, {"k": "اصل الحكايه", "name": "أصل الحكاية", "dur": 1500, "alt": [1800], "n": 5}, {"k": "فوتوجرافيا", "name": "فوتوجرافيا", "dur": 1800, "alt": [], "n": 5}, {"k": "مسرح الزمن الجميل", "name": "مسرح الزمن الجميل", "dur": 1800, "alt": [], "n": 5}, {"k": "الان نقل شعائر صلاه الجمعه", "name": "الآن نقل شعائر صلاة الجمعة", "dur": 30, "alt": [], "n": 4}, {"k": "الثالثه زمان", "name": "الثالثة زمان", "dur": 1800, "alt": [], "n": 4}, {"k": "اله الزمن", "name": "آلة الزمن", "dur": 1800, "alt": [], "n": 4}, {"k": "امم امثالكم", "name": "أمم أمثالكم", "dur": 1020, "alt": [], "n": 4}, {"k": "ايه وحكايه", "name": "أية وحكاية", "dur": 1800, "alt": [], "n": 4}, {"k": "بحر النجوم", "name": "بحر النجوم", "dur": 1800, "alt": [], "n": 4}, {"k": "بيت العز", "name": "بيت العز", "dur": 3120, "alt": [], "n": 4}, {"k": "بيتي جنتي", "name": "بيتي جنتي", "dur": 3300, "alt": [], "n": 4}, {"k": "تحيه للوطن", "name": "تحية للوطن", "dur": 3600, "alt": [], "n": 4}, {"k": "جدد حياتك", "name": "جدد حياتك", "dur": 1800, "alt": [], "n": 4}, {"k": "روضه الرحمن", "name": "روضة الرحمن", "dur": 1800, "alt": [], "n": 4}, {"k": "شعائر صلاه الجمعه", "name": "شعائر صلاة الجمعة", "dur": 3600, "alt": [], "n": 4}, {"k": "طرب", "name": "طرب", "dur": 2700, "alt": [], "n": 4}, {"k": "طريق الحياه", "name": "طريق الحياة", "dur": 1800, "alt": [], "n": 4}, {"k": "عش الحب", "name": "عش الحب", "dur": 3300, "alt": [], "n": 4}, {"k": "فنون", "name": "فنون", "dur": 1800, "alt": [], "n": 4}, {"k": "في حب الرسول", "name": "في حب الرسول", "dur": 1800, "alt": [], "n": 4}, {"k": "مصر المستقبل", "name": "مصر المستقبل", "dur": 1320, "alt": [1800], "n": 4}, {"k": "نص الدنيا", "name": "نص الدنيا", "dur": 3300, "alt": [3000], "n": 4}, {"k": "يلا يا شباب", "name": "يلا يا شباب", "dur": 3600, "alt": [], "n": 4}, {"k": "العالم غنوه", "name": "العالم غنوة", "dur": 1800, "alt": [], "n": 3}, {"k": "انتبهو يا ساده", "name": "انتبهوا يا سادة", "dur": 2100, "alt": [], "n": 3}, {"k": "اهل الجنه", "name": "أهل الجنة", "dur": 1800, "alt": [], "n": 3}, {"k": "اوبرا القاهره", "name": "أوبرا القاهرة", "dur": 1800, "alt": [], "n": 3}, {"k": "بانوراما رياضه", "name": "بانوراما رياضة", "dur": 2700, "alt": [], "n": 3}, {"k": "بيت العيله", "name": "بيت العيلة", "dur": 1800, "alt": [1860], "n": 3}, {"k": "رؤيه وطن", "name": "رؤية وطن", "dur": 1800, "alt": [], "n": 3}, {"k": "شباب المبدعين", "name": "شباب المبدعين", "dur": 1800, "alt": [], "n": 3}, {"k": "شباب المستقبل", "name": "شباب المستقبل", "dur": 1800, "alt": [], "n": 3}, {"k": "صندوق الدنيا", "name": "صندوق الدنيا", "dur": 2700, "alt": [], "n": 3}, {"k": "عشها صح", "name": "عشها صح", "dur": 3300, "alt": [], "n": 3}, {"k": "علماء من بلدي", "name": "علماء من بلدي", "dur": 2700, "alt": [], "n": 3}, {"k": "علي خطي الحبيب", "name": "على خطى الحبيب", "dur": 1800, "alt": [], "n": 3}, {"k": "فيديوكليب", "name": "فيديوكليب", "dur": 2100, "alt": [], "n": 3}, {"k": "قصر الثقافه", "name": "قصر الثقافة", "dur": 1800, "alt": [], "n": 3}, {"k": "لايف استايل", "name": "لايف استايل", "dur": 3300, "alt": [], "n": 3}, {"k": "ليله فن", "name": "ليلة فن", "dur": 1800, "alt": [2100], "n": 3}, {"k": "مواقف انيس منصور", "name": "مواقف أنيس منصور", "dur": 1800, "alt": [], "n": 3}, {"k": "هي والحياه", "name": "هي والحياة", "dur": 3120, "alt": [], "n": 3}, {"k": "واحه القلوب", "name": "واحة القلوب", "dur": 1800, "alt": [], "n": 3}, {"k": "تراثنا", "name": "تراثنا", "dur": 1800, "alt": [], "n": 2}, {"k": "سفير بلا سفاره", "name": "سفير بلا سفارة", "dur": 2400, "alt": [], "n": 2}, {"k": "قلوب بيضاء", "name": "قلوب بيضاء", "dur": 1800, "alt": [], "n": 2}, {"k": "نجوم لبكره", "name": "نجوم لبكرة", "dur": 2100, "alt": [], "n": 2}, {"k": "هي والمستحيل", "name": "هي والمستحيل", "dur": 1800, "alt": [], "n": 2}, {"k": "المسلسل العربي", "name": "المسلسل العربي اليومي", "dur": 2100, "alt": [2400], "n": 25}];
+    const DEC2026_REF_DURATIONS = [{"k": "القران الكريم", "name": "القرآن الكريم", "dur": 180, "alt": [210, 240, 270], "n": 50}, {"k": "اخبار القاهره", "name": "أخبار القاهرة", "dur": 3300, "alt": [], "n": 25}, {"k": "الان البرامج التعليميه", "name": "الآن البرامج التعليمية", "dur": 30, "alt": [], "n": 25}, {"k": "السلام الجمهوري", "name": "السلام الجمهوري", "dur": 60, "alt": [], "n": 25}, {"k": "الضم علي قطاع الاخبار", "name": "الضم على قطاع الأخبار", "dur": 30, "alt": [], "n": 25}, {"k": "القاهره هذا المساء", "name": "القاهرة هذا المساء", "dur": 5400, "alt": [], "n": 25}, {"k": "صباح القاهره", "name": "صباح القاهرة", "dur": 6600, "alt": [3900], "n": 25}, {"k": "نشره الرابعه من قطاع الاخبار", "name": "نشرة الرابعة من قطاع الاخبار", "dur": 1800, "alt": [], "n": 25}, {"k": "الكاميرا بين الناس", "name": "الكاميرا بين الناس", "dur": 3120, "alt": [3300], "n": 21}, {"k": "رياضه × رياضه", "name": "رياضة × رياضة", "dur": 2700, "alt": [2400], "n": 19}, {"k": "عياده ق3", "name": "عيادة ق3", "dur": 2700, "alt": [], "n": 14}, {"k": "افلام واغاني", "name": "أفلام وأغاني", "dur": 1800, "alt": [], "n": 8}, {"k": "فيها حاجه حلوه", "name": "فيها حاجة حلوة", "dur": 2100, "alt": [1800], "n": 8}, {"k": "مقالي", "name": "مقالي", "dur": 1800, "alt": [], "n": 8}, {"k": "بيوت مطمئنه", "name": "بيوت مطمئنة", "dur": 600, "alt": [720], "n": 7}, {"k": "حصاد مصر", "name": "حصاد مصر", "dur": 6300, "alt": [6600], "n": 7}, {"k": "سينمائيات", "name": "سينمائيات", "dur": 1800, "alt": [], "n": 7}, {"k": "فيلم تسجيلي عن التامين الصحي الشامل", "name": "فيلم تسجيلي عن التأمين الصحي الشامل", "dur": 720, "alt": [], "n": 7}, {"k": "الشوارع حواديت", "name": "الشوارع حواديت", "dur": 1800, "alt": [], "n": 6}, {"k": "شخصيات دراميه", "name": "شخصيات درامية", "dur": 2700, "alt": [1800, 2100, 2580], "n": 6}, {"k": "كايروتيوب", "name": "كايروتيوب", "dur": 2700, "alt": [], "n": 6}, {"k": "اصل الحكايه", "name": "أصل الحكاية", "dur": 1500, "alt": [1800], "n": 5}, {"k": "فوتوجرافيا", "name": "فوتوجرافيا", "dur": 1800, "alt": [], "n": 5}, {"k": "مسرح الزمن الجميل", "name": "مسرح الزمن الجميل", "dur": 1800, "alt": [], "n": 5}, {"k": "الان نقل شعائر صلاه الجمعه", "name": "الآن نقل شعائر صلاة الجمعة", "dur": 30, "alt": [], "n": 4}, {"k": "الثالثه زمان", "name": "الثالثة زمان", "dur": 1800, "alt": [], "n": 4}, {"k": "اله الزمن", "name": "آلة الزمن", "dur": 1800, "alt": [], "n": 4}, {"k": "امم امثالكم", "name": "أمم أمثالكم", "dur": 1020, "alt": [], "n": 4}, {"k": "ايه وحكايه", "name": "أية وحكاية", "dur": 1800, "alt": [], "n": 4}, {"k": "بحر النجوم", "name": "بحر النجوم", "dur": 1800, "alt": [], "n": 4}, {"k": "بيت العز", "name": "بيت العز", "dur": 3120, "alt": [], "n": 4}, {"k": "بيتي جنتي", "name": "بيتي جنتي", "dur": 3300, "alt": [], "n": 4}, {"k": "تحيه للوطن", "name": "تحية للوطن", "dur": 3600, "alt": [], "n": 4}, {"k": "جدد حياتك", "name": "جدد حياتك", "dur": 1800, "alt": [], "n": 4}, {"k": "روضه الرحمن", "name": "روضة الرحمن", "dur": 1800, "alt": [], "n": 4}, {"k": "شعائر صلاه الجمعه", "name": "شعائر صلاة الجمعة", "dur": 3600, "alt": [], "n": 4}, {"k": "طرب", "name": "طرب", "dur": 2700, "alt": [], "n": 4}, {"k": "طريق الحياه", "name": "طريق الحياة", "dur": 1800, "alt": [], "n": 4}, {"k": "عش الحب", "name": "عش الحب", "dur": 3300, "alt": [], "n": 4}, {"k": "فنون", "name": "فنون", "dur": 1800, "alt": [], "n": 4}, {"k": "في حب الرسول", "name": "في حب الرسول", "dur": 1800, "alt": [], "n": 4}, {"k": "مصر المستقبل", "name": "مصر المستقبل", "dur": 1320, "alt": [1800], "n": 4}, {"k": "نص الدنيا", "name": "نص الدنيا", "dur": 3300, "alt": [3000], "n": 4}, {"k": "يلا يا شباب", "name": "يلا يا شباب", "dur": 3600, "alt": [], "n": 4}, {"k": "العالم غنوه", "name": "العالم غنوة", "dur": 1800, "alt": [], "n": 3}, {"k": "انتبهو يا ساده", "name": "انتبهوا يا سادة", "dur": 2100, "alt": [], "n": 3}, {"k": "اهل الجنه", "name": "أهل الجنة", "dur": 1800, "alt": [], "n": 3}, {"k": "اوبرا القاهره", "name": "أوبرا القاهرة", "dur": 1800, "alt": [], "n": 3}, {"k": "بانوراما رياضه", "name": "بانوراما رياضة", "dur": 2700, "alt": [], "n": 3}, {"k": "بيت العيله", "name": "بيت العيلة", "dur": 1800, "alt": [1860], "n": 3}, {"k": "رؤيه وطن", "name": "رؤية وطن", "dur": 1800, "alt": [], "n": 3}, {"k": "شباب المبدعين", "name": "شباب المبدعين", "dur": 1800, "alt": [], "n": 3}, {"k": "شباب المستقبل", "name": "شباب المستقبل", "dur": 1800, "alt": [], "n": 3}, {"k": "صندوق الدنيا", "name": "صندوق الدنيا", "dur": 2700, "alt": [], "n": 3}, {"k": "عشها صح", "name": "عشها صح", "dur": 3300, "alt": [], "n": 3}, {"k": "علماء من بلدي", "name": "علماء من بلدي", "dur": 2700, "alt": [], "n": 3}, {"k": "علي خطي الحبيب", "name": "على خطى الحبيب", "dur": 1800, "alt": [], "n": 3}, {"k": "فيديوكليب", "name": "فيديوكليب", "dur": 2100, "alt": [], "n": 3}, {"k": "قصر الثقافه", "name": "قصر الثقافة", "dur": 1800, "alt": [], "n": 3}, {"k": "لايف استايل", "name": "لايف استايل", "dur": 3300, "alt": [], "n": 3}, {"k": "ليله فن", "name": "ليلة فن", "dur": 1800, "alt": [2100], "n": 3}, {"k": "مواقف انيس منصور", "name": "مواقف أنيس منصور", "dur": 1800, "alt": [2100], "n": 6}, {"k": "هي والحياه", "name": "هي والحياة", "dur": 3120, "alt": [], "n": 3}, {"k": "واحه القلوب", "name": "واحة القلوب", "dur": 1800, "alt": [], "n": 3}, {"k": "تراثنا", "name": "تراثنا", "dur": 1800, "alt": [], "n": 2}, {"k": "سفير بلا سفاره", "name": "سفير بلا سفارة", "dur": 2400, "alt": [], "n": 2}, {"k": "قلوب بيضاء", "name": "قلوب بيضاء", "dur": 1800, "alt": [], "n": 2}, {"k": "نجوم لبكره", "name": "نجوم لبكرة", "dur": 2100, "alt": [], "n": 2}, {"k": "هي والمستحيل", "name": "هي والمستحيل", "dur": 1800, "alt": [], "n": 2}, {"k": "المسلسل العربي", "name": "المسلسل العربي اليومي", "dur": 2100, "alt": [2400], "n": 25}];
 
     function normProgKey(str) {
       return String(str || '')
@@ -3687,6 +3687,19 @@
           if (parsed.defaultCrew && typeof parsed.defaultCrew === 'object') {
             state.defaultCrew = cloneCrew(parsed.defaultCrew);
           }
+          // One-time v5 auto-heal: merge orphaned v3 adhan-split halves across all saved days
+          if (parsed.dataFixVersion !== 5 && state.days && typeof state.days === 'object') {
+            for (const dk of Object.keys(state.days)) {
+              const dayObj = state.days[dk];
+              if (dayObj && Array.isArray(dayObj.items) && dayObj.items.length) {
+                const healed = healOrphanedAdhanSplits(dayObj.items);
+                if (healed.changed) {
+                  dayObj.items = healed.items;
+                  delete dayObj._preAdhanSnapshot;
+                }
+              }
+            }
+          }
         }
       } catch (e) {
         console.warn('Storage load error:', e);
@@ -3700,6 +3713,7 @@
           printDensity: state.printDensity,
           adhanMode: state.adhanMode,
           adhanPolicyVersion: 2,
+          dataFixVersion: 5,
           customLogo: state.customLogo,
           days: state.days,
           globalTapes: state.globalTapes,
@@ -3803,34 +3817,206 @@
     }
 
     /* ==================== SMART ADHAN SPLITTER ==================== */
+    function baseSplitTitle(t) {
+      return String(t || '').replace(/\s*\(ج\d+\)$/, '').trim();
+    }
+
+    function healOrphanedAdhanSplits(items) {
+      // Detect and repair legacy v3 splits that had NO _splitBaseId (e.g., [Program 27m] + [autoAdhan 4m or 4m gap] + [Program 3m])
+      // Works both WITH the old autoAdhan row still present and AFTER it was stripped leaving a 4-min/5-min gap!
+      const arr = items.map((x) => ({ ...x }));
+      sortItems(arr);
+      let changed = false;
+
+      // Pass A: If [A] [isAutoAdhan row(s) totaling 240..300s] [A], drop those autoAdhan row(s) and merge A+A!
+      let i = 0;
+      while (i < arr.length) {
+        if (arr[i].isAutoAdhan) { i++; continue; }
+        let k = i + 1;
+        let autoSum = 0;
+        let autoCount = 0;
+        while (k < arr.length && arr[k].isAutoAdhan) {
+          autoSum += arr[k].duration;
+          autoCount++;
+          k++;
+        }
+        if (autoCount > 0 && k < arr.length && !arr[k].isAutoAdhan) {
+          const left = arr[i];
+          const right = arr[k];
+          const sameSplit = (left._splitBaseId && left._splitBaseId === right._splitBaseId);
+          const samePromoOrphan = (
+            left.type === 'promo' && right.type === 'promo' &&
+            baseSplitTitle(left.title) &&
+            baseSplitTitle(left.title) === baseSplitTitle(right.title) &&
+            autoSum >= 180 && autoSum <= 300
+          );
+          if (samePromoOrphan) {
+            left.duration = (timeStrToSec(right.start) + right.duration) - timeStrToSec(left.start);
+            arr.splice(i + 1, k - i);
+            changed = true;
+            continue;
+          }
+          const sameOrphan = (
+            left.type !== 'promo' && left.type !== 'adhan' && left.type !== 'news' &&
+            left.type === right.type &&
+            baseSplitTitle(left.title) &&
+            baseSplitTitle(left.title) === baseSplitTitle(right.title) &&
+            autoSum >= 180 && autoSum <= 360
+          );
+          if (sameSplit || sameOrphan) {
+            const leftStart = timeStrToSec(left.start);
+            const mergedDur = left._originalDur || (left.duration + right.duration + (right._deducted || 0));
+            const mergedTitle = left._originalTitle || baseSplitTitle(left.title);
+            const wasLocked = left._wasLocked !== undefined ? left._wasLocked : Boolean(left.locked);
+            left.start = secToTimeStr(leftStart);
+            left.duration = mergedDur;
+            left.title = mergedTitle;
+            left.locked = wasLocked;
+            delete left._splitBaseId;
+            delete left._originalDur;
+            delete left._originalTitle;
+            delete left._deducted;
+            delete left._wasLocked;
+            // Remove the autoAdhan rows + right half
+            arr.splice(i + 1, k - i);
+            // Restore downstream slack: expand absorbed promo back in place, or pull back shifted unlocked items
+            const shiftBack = timeStrToSec(right.start) + right.duration - (leftStart + mergedDur);
+            if (shiftBack > 0 && shiftBack <= 600) {
+              let cursor = leftStart + mergedDur;
+              let remaining = shiftBack;
+              for (let j = i + 1; j < arr.length && remaining > 0; j++) {
+                const nxt = arr[j];
+                const oldS = timeStrToSec(nxt.start);
+                if (oldS < cursor) break;
+                const gapHere = oldS - cursor;
+                if (gapHere > remaining + 120) break;
+                if (nxt.type === 'promo' && !nxt.locked) {
+                  // Promo previously absorbed minutes — restore them so downstream anchors stay exact with ZERO gap!
+                  const expand = Math.min(gapHere, remaining);
+                  nxt.start = secToTimeStr(oldS - expand);
+                  nxt.duration += expand;
+                  remaining -= expand;
+                  break;
+                }
+                if (nxt.locked) break;
+                const pull = Math.min(gapHere, remaining);
+                nxt.start = secToTimeStr(oldS - pull);
+                cursor = timeStrToSec(nxt.start) + nxt.duration;
+              }
+            }
+            changed = true;
+            continue;
+          }
+        }
+        i++;
+      }
+
+      // Pass B: If old autoAdhan rows were already stripped leaving a 4-min/5-min gap between identical-title halves:
+      let p = 0;
+      while (p < arr.length - 1) {
+        const left = arr[p];
+        const right = arr[p + 1];
+        const leftEnd = timeStrToSec(left.start) + left.duration;
+        const rightStart = timeStrToSec(right.start);
+        const gap = rightStart - leftEnd;
+        const sameSplit = (left._splitBaseId && left._splitBaseId === right._splitBaseId);
+        const samePromoOrphan = (
+          !left.isAutoAdhan && !right.isAutoAdhan &&
+          left.type === 'promo' && right.type === 'promo' &&
+          baseSplitTitle(left.title) &&
+          baseSplitTitle(left.title) === baseSplitTitle(right.title) &&
+          gap >= 180 && gap <= 300
+        );
+        if (samePromoOrphan) {
+          left.duration = (rightStart + right.duration) - timeStrToSec(left.start);
+          arr.splice(p + 1, 1);
+          changed = true;
+          continue;
+        }
+        const sameOrphan = (
+          !left.isAutoAdhan && !right.isAutoAdhan &&
+          left.type !== 'promo' && left.type !== 'adhan' && left.type !== 'news' &&
+          left.type === right.type &&
+          baseSplitTitle(left.title) &&
+          baseSplitTitle(left.title) === baseSplitTitle(right.title) &&
+          gap >= 180 && gap <= 360
+        );
+        if (sameSplit || sameOrphan) {
+          const leftStart = timeStrToSec(left.start);
+          const mergedDur = left._originalDur || (left.duration + right.duration + (right._deducted || 0));
+          const mergedTitle = left._originalTitle || baseSplitTitle(left.title);
+          const wasLocked = left._wasLocked !== undefined ? left._wasLocked : Boolean(left.locked);
+          left.start = secToTimeStr(leftStart);
+          left.duration = mergedDur;
+          left.title = mergedTitle;
+          left.locked = wasLocked;
+          delete left._splitBaseId;
+          delete left._originalDur;
+          delete left._originalTitle;
+          delete left._deducted;
+          delete left._wasLocked;
+          arr.splice(p + 1, 1);
+          // Restore downstream slack: expand absorbed promo back in place, or pull back shifted unlocked items
+          const shiftBack = (rightStart + right.duration) - (leftStart + mergedDur);
+          if (shiftBack > 0 && shiftBack <= 600) {
+            let cursor = leftStart + mergedDur;
+            let remaining = shiftBack;
+            for (let j = p + 1; j < arr.length && remaining > 0; j++) {
+              const nxt = arr[j];
+              const oldS = timeStrToSec(nxt.start);
+              if (oldS < cursor) break;
+              const gapHere = oldS - cursor;
+              if (gapHere > remaining + 120) break;
+              if (nxt.type === 'promo' && !nxt.locked) {
+                const expand = Math.min(gapHere, remaining);
+                nxt.start = secToTimeStr(oldS - expand);
+                nxt.duration += expand;
+                remaining -= expand;
+                break;
+              }
+              if (nxt.locked) break;
+              const pull = Math.min(gapHere, remaining);
+              nxt.start = secToTimeStr(oldS - pull);
+              cursor = timeStrToSec(nxt.start) + nxt.duration;
+            }
+          }
+          changed = true;
+          continue;
+        }
+        p++;
+      }
+
+      sortItems(arr);
+      return { items: arr, changed };
+    }
+
     function stripAndMergeAutoAdhan(items) {
+      // First heal any paired splits (both _splitBaseId AND legacy v3 orphaned halves) while autoAdhan rows are visible!
+      const healed = healOrphanedAdhanSplits(items);
       const filtered = [];
-      for (const it of items) {
+      for (const it of healed.items) {
         if (it.isAutoAdhan) continue;
         filtered.push({ ...it });
       }
       sortItems(filtered);
-      // Multi-pass merge for 2-way or 3-way splits (e.g., movie spanning two prayers)
+      // Multi-pass merge in case any 3-way split remained
       const merged = [];
       for (const it of filtered) {
         if (it._splitBaseId && merged.length) {
           const prev = merged[merged.length - 1];
           if (prev._splitBaseId === it._splitBaseId) {
             prev.duration = prev.duration + it.duration + (it._deducted || 0);
-            prev.title = prev._originalTitle || prev.title.replace(/\s*\(ج\d+\)$/, '');
+            prev.title = prev._originalTitle || baseSplitTitle(prev.title);
             if (prev._wasLocked !== undefined) prev.locked = prev._wasLocked;
-            if (prev._originalDur !== undefined) {
-              prev._originalDur = prev.duration;
-            }
+            if (prev._originalDur !== undefined) prev._originalDur = prev.duration;
             continue;
           }
         }
         merged.push(it);
       }
-      // Clean temporary split markers on restored items
       for (const it of merged) {
         if (it._splitBaseId) {
-          it.title = it._originalTitle || it.title.replace(/\s*\(ج\d+\)$/, '');
+          it.title = it._originalTitle || baseSplitTitle(it.title);
           if (it._wasLocked !== undefined) it.locked = it._wasLocked;
           delete it._splitBaseId;
           delete it._originalDur;
@@ -3850,7 +4036,8 @@
     function removeAutoAdhan() {
       const dd = getDayData(state.currentDate);
       const hadAuto = dd.items.some((it) => it.isAutoAdhan || it._splitBaseId);
-      if (!hadAuto) {
+      const tryHeal = healOrphanedAdhanSplits(dd.items);
+      if (!hadAuto && !tryHeal.changed) {
         showToast('لا توجد صفوف أذان تلقائية حالياً لفكّها.');
         return;
       }
@@ -3858,7 +4045,7 @@
         try {
           const restored = JSON.parse(dd._preAdhanSnapshot);
           if (Array.isArray(restored) && restored.length) {
-            dd.items = restored;
+            dd.items = healOrphanedAdhanSplits(restored).items;
             delete dd._preAdhanSnapshot;
             sortItems(dd.items);
             saveState();
@@ -3888,7 +4075,7 @@
       const hasAuto = dd.items.some((it) => it.isAutoAdhan || it._splitBaseId);
       if (hasAuto && dd._preAdhanSnapshot) {
         try {
-          working = JSON.parse(dd._preAdhanSnapshot);
+          working = stripAndMergeAutoAdhan(JSON.parse(dd._preAdhanSnapshot));
         } catch (e) {
           working = stripAndMergeAutoAdhan(dd.items);
         }
@@ -3908,6 +4095,7 @@
       let insertedCount = 0;
       let withBookendsCount = 0;
       let inPromoCount = 0;
+      const skippedNames = [];
 
       for (const p of adhanList) {
         const pSec = clockStrToRawSec(p.time);
@@ -3921,7 +4109,7 @@
           const e = s + it.duration;
           return pSec >= s - 600 && pSec <= e + 600;
         });
-        if (alreadyCovered) continue;
+        if (alreadyCovered) { skippedNames.push(`${p.name} (موجود مسبقاً)`); continue; }
 
         const idx = working.findIndex((it) => {
           if (it.type === 'news' || it.type === 'adhan') return false;
@@ -3929,7 +4117,7 @@
           const e = s + it.duration;
           return pSec >= s && pSec < e;
         });
-        if (idx === -1) continue;
+        if (idx === -1) { skippedNames.push(`${p.name} (فجوة أو نشرة)`); continue; }
 
         const target = working[idx];
         const tStart = timeStrToSec(target.start);
@@ -4160,12 +4348,14 @@
       renderAll();
 
       if (insertedCount === 0) {
-        showToast('لا توجد مواقيت أذان جديدة لإدراجها أو تم ضبطها مسبقاً.');
+        const extra = skippedNames.length ? ` • تم تخطي: ${skippedNames.join('، ')}` : '';
+        showToast(`لا توجد مواقيت أذان جديدة لإدراجها${extra}`, 4800);
       } else {
         const parts = [];
         if (withBookendsCount) parts.push(`${withBookendsCount} داخل برامج (بسنعود وعدنا)`);
         if (inPromoCount) parts.push(`${inPromoCount} داخل فاصل/حافة (بفاصل ديني بدون سنعود وعدنا)`);
-        showToast(`🕌 تم إدراج ${insertedCount} أذان في ميعاده: ${parts.join(' • ')}`, 4200);
+        if (skippedNames.length) parts.push(`تخطي: ${skippedNames.join('، ')}`);
+        showToast(`🕌 تم إدراج ${insertedCount} أذان في ميعاده: ${parts.join(' • ')}`, 5200);
       }
     }
 
