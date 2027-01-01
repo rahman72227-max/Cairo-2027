@@ -484,6 +484,47 @@
       gap: 4px;
     }
 
+    .prayer-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ref-dur-hint {
+      display: none;
+      margin-top: 4px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ref-dur-hint.show {
+      display: flex;
+    }
+
+    .audit-divider {
+      margin: 14px 0 8px;
+      padding-top: 10px;
+      border-top: 1.5px dashed var(--border-strong);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .adhan-mode-row label {
       font-size: 12px;
       font-weight: 700;
@@ -1810,7 +1851,7 @@
         </div>
       </div>
       <div class="header-stats">
-        <span class="stat-pill" id="headerTotalPill">إجمالي: 17:30 س</span>
+        <span class="stat-pill" id="headerTotalPill">إجمالي: ~20:00 س</span>
         <span class="save-status" id="saveStatus">● محفوظ محلياً</span>
       </div>
     </header>
@@ -1870,7 +1911,10 @@
     <section class="panel prayer-panel" aria-label="مواقيت الصلاة والأذان">
       <div class="prayer-header">
         <div class="prayer-title" id="prayerHeaderTitle">🕌 مواقيت القاهرة (توقيت شتوي UTC+2 • الفجر 05:18)</div>
-        <button type="button" class="btn btn-soft btn-sm" id="applyAdhanBtn">🕌 تطبيق قطع الأذان</button>
+        <div class="prayer-actions-group">
+          <button type="button" class="btn btn-gold btn-sm" id="applyAdhanBtn">🕌 إدراج الأذان في ميعاده</button>
+          <button type="button" class="btn btn-soft btn-sm" id="removeAdhanBtn" title="إعادة دمج البرامج وإلغاء صفوف الأذان التلقائية">↩️ فك قطع الأذان</button>
+        </div>
       </div>
 
       <div class="prayer-grid">
@@ -1895,9 +1939,9 @@
       <div class="adhan-mode-row">
         <label for="adhanModeSelect">طريقة حساب وقت الأذان داخل البرامج:</label>
         <select id="adhanModeSelect" class="input-ctrl">
-          <option value="deduct_live">خصم 5 د من البرامج المباشرة فقط</option>
-          <option value="deduct_all">خصم 5 د من أي برنامج مقطوع بالأذان</option>
-          <option value="add_gap">إضافة الأذان كفاصل (+5 د) بدون خصم</option>
+          <option value="natural_split">الوضع الطبيعي: الأذان في ميعاده بالثانية (سنعود + آذان + عدنا) بدون خصم</option>
+          <option value="deduct_live">خيار بديل: خصم 5 د من البرامج المباشرة فقط</option>
+          <option value="deduct_all">خيار بديل: خصم 5 د من أي برنامج مقطوع بالأذان</option>
         </select>
       </div>
     </section>
@@ -1906,7 +1950,7 @@
     <section class="panel" aria-label="أدوات الإدارة والطباعة">
       <div class="actions-grid">
         <button type="button" class="btn btn-gold" id="smartPasteBtn">📋 لصق ذكي (واتساب / كشوف)</button>
-        <button type="button" class="btn btn-danger-soft" id="checkGapsBtn">🔍 فحص الفجوات (<span id="gapsCountSpan">0</span>)</button>
+        <button type="button" class="btn btn-danger-soft" id="checkGapsBtn">🔍 فحص الفجوات والمدد (<span id="gapsCountSpan">0</span>)</button>
         <button type="button" class="btn btn-soft" id="addItemBtn">+ إضافة فقرة</button>
         <button type="button" class="btn btn-edu-soft" id="exportExcelBtn">📊 تحميل Excel (.xlsx)</button>
       </div>
@@ -2244,7 +2288,7 @@
           <input type="hidden" id="editItemId" />
           <div class="form-field full">
             <label for="fTitle">اسم البرنامج / المادة *</label>
-            <input type="text" id="fTitle" class="input-ctrl" required placeholder="مثال: صباح القاهرة" />
+            <input type="text" id="fTitle" class="input-ctrl" list="programRefDatalist" required placeholder="مثال: صباح القاهرة" /><datalist id="programRefDatalist"></datalist>
           </div>
           <div class="form-field">
             <label for="fStart">وقت البدء (HH:MM:SS)</label>
@@ -2253,6 +2297,10 @@
           <div class="form-field">
             <label for="fDuration">المدة (مثل 00:30:00 أو 27 د أو 30 ث)</label>
             <input type="text" id="fDuration" class="input-ctrl" placeholder="00:30:00" />
+            <div class="ref-dur-hint" id="durationRefHint">
+              <span id="durationRefText"></span>
+              <button type="button" class="btn btn-edu-soft btn-sm" id="applyRefDurBtn" style="min-height:24px;padding:2px 8px;font-size:11px;">استخدام</button>
+            </div>
           </div>
           <div class="form-field">
             <label for="fType">النوع</label>
@@ -2324,7 +2372,7 @@
   <div class="modal-overlay" id="gapsModal" role="dialog" aria-modal="true" aria-labelledby="gapsModalTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 id="gapsModalTitle">🔍 فحص التداخلات الزمنية والفجوات</h2>
+        <h2 id="gapsModalTitle">🔍 فحص الفجوات والتداخلات ومراجعة المدد (مرجع ديسمبر)</h2>
         <button type="button" class="modal-close" data-close-modal="gapsModal" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body" id="gapsModalBody"></div>
@@ -2413,6 +2461,69 @@
       eid_fitr: 'خريطة عيد الفطر',
       eid_adha: 'خريطة عيد الأضحى'
     };
+
+    /* Reference durations extracted from ديسمبر2026.xlsx (25 sheets, Dec 1–25, 2026) */
+    const DEC2026_REF_DURATIONS = [{"k": "القران الكريم", "name": "القرآن الكريم", "dur": 180, "alt": [210, 240, 270], "n": 50}, {"k": "اخبار القاهره", "name": "أخبار القاهرة", "dur": 3300, "alt": [], "n": 25}, {"k": "الان البرامج التعليميه", "name": "الآن البرامج التعليمية", "dur": 30, "alt": [], "n": 25}, {"k": "السلام الجمهوري", "name": "السلام الجمهوري", "dur": 60, "alt": [], "n": 25}, {"k": "الضم علي قطاع الاخبار", "name": "الضم على قطاع الأخبار", "dur": 30, "alt": [], "n": 25}, {"k": "القاهره هذا المساء", "name": "القاهرة هذا المساء", "dur": 5400, "alt": [], "n": 25}, {"k": "صباح القاهره", "name": "صباح القاهرة", "dur": 6600, "alt": [3900], "n": 25}, {"k": "نشره الرابعه من قطاع الاخبار", "name": "نشرة الرابعة من قطاع الاخبار", "dur": 1800, "alt": [], "n": 25}, {"k": "الكاميرا بين الناس", "name": "الكاميرا بين الناس", "dur": 3120, "alt": [3300], "n": 21}, {"k": "رياضه × رياضه", "name": "رياضة × رياضة", "dur": 2700, "alt": [2400], "n": 19}, {"k": "عياده ق3", "name": "عيادة ق3", "dur": 2700, "alt": [], "n": 14}, {"k": "افلام واغاني", "name": "أفلام وأغاني", "dur": 1800, "alt": [], "n": 8}, {"k": "فيها حاجه حلوه", "name": "فيها حاجة حلوة", "dur": 2100, "alt": [1800], "n": 8}, {"k": "مقالي", "name": "مقالي", "dur": 1800, "alt": [], "n": 8}, {"k": "بيوت مطمئنه", "name": "بيوت مطمئنة", "dur": 600, "alt": [720], "n": 7}, {"k": "حصاد مصر", "name": "حصاد مصر", "dur": 6300, "alt": [6600], "n": 7}, {"k": "سينمائيات", "name": "سينمائيات", "dur": 1800, "alt": [], "n": 7}, {"k": "فيلم تسجيلي عن التامين الصحي الشامل", "name": "فيلم تسجيلي عن التأمين الصحي الشامل", "dur": 720, "alt": [], "n": 7}, {"k": "الشوارع حواديت", "name": "الشوارع حواديت", "dur": 1800, "alt": [], "n": 6}, {"k": "شخصيات دراميه", "name": "شخصيات درامية", "dur": 2700, "alt": [1800, 2100, 2580], "n": 6}, {"k": "كايروتيوب", "name": "كايروتيوب", "dur": 2700, "alt": [], "n": 6}, {"k": "اصل الحكايه", "name": "أصل الحكاية", "dur": 1500, "alt": [1800], "n": 5}, {"k": "فوتوجرافيا", "name": "فوتوجرافيا", "dur": 1800, "alt": [], "n": 5}, {"k": "مسرح الزمن الجميل", "name": "مسرح الزمن الجميل", "dur": 1800, "alt": [], "n": 5}, {"k": "الان نقل شعائر صلاه الجمعه", "name": "الآن نقل شعائر صلاة الجمعة", "dur": 30, "alt": [], "n": 4}, {"k": "الثالثه زمان", "name": "الثالثة زمان", "dur": 1800, "alt": [], "n": 4}, {"k": "اله الزمن", "name": "آلة الزمن", "dur": 1800, "alt": [], "n": 4}, {"k": "امم امثالكم", "name": "أمم أمثالكم", "dur": 1020, "alt": [], "n": 4}, {"k": "ايه وحكايه", "name": "أية وحكاية", "dur": 1800, "alt": [], "n": 4}, {"k": "بحر النجوم", "name": "بحر النجوم", "dur": 1800, "alt": [], "n": 4}, {"k": "بيت العز", "name": "بيت العز", "dur": 3120, "alt": [], "n": 4}, {"k": "بيتي جنتي", "name": "بيتي جنتي", "dur": 3300, "alt": [], "n": 4}, {"k": "تحيه للوطن", "name": "تحية للوطن", "dur": 3600, "alt": [], "n": 4}, {"k": "جدد حياتك", "name": "جدد حياتك", "dur": 1800, "alt": [], "n": 4}, {"k": "روضه الرحمن", "name": "روضة الرحمن", "dur": 1800, "alt": [], "n": 4}, {"k": "شعائر صلاه الجمعه", "name": "شعائر صلاة الجمعة", "dur": 3600, "alt": [], "n": 4}, {"k": "طرب", "name": "طرب", "dur": 2700, "alt": [], "n": 4}, {"k": "طريق الحياه", "name": "طريق الحياة", "dur": 1800, "alt": [], "n": 4}, {"k": "عش الحب", "name": "عش الحب", "dur": 3300, "alt": [], "n": 4}, {"k": "فنون", "name": "فنون", "dur": 1800, "alt": [], "n": 4}, {"k": "في حب الرسول", "name": "في حب الرسول", "dur": 1800, "alt": [], "n": 4}, {"k": "مصر المستقبل", "name": "مصر المستقبل", "dur": 1320, "alt": [1800], "n": 4}, {"k": "نص الدنيا", "name": "نص الدنيا", "dur": 3300, "alt": [3000], "n": 4}, {"k": "يلا يا شباب", "name": "يلا يا شباب", "dur": 3600, "alt": [], "n": 4}, {"k": "العالم غنوه", "name": "العالم غنوة", "dur": 1800, "alt": [], "n": 3}, {"k": "انتبهو يا ساده", "name": "انتبهوا يا سادة", "dur": 2100, "alt": [], "n": 3}, {"k": "اهل الجنه", "name": "أهل الجنة", "dur": 1800, "alt": [], "n": 3}, {"k": "اوبرا القاهره", "name": "أوبرا القاهرة", "dur": 1800, "alt": [], "n": 3}, {"k": "بانوراما رياضه", "name": "بانوراما رياضة", "dur": 2700, "alt": [], "n": 3}, {"k": "بيت العيله", "name": "بيت العيلة", "dur": 1800, "alt": [1860], "n": 3}, {"k": "رؤيه وطن", "name": "رؤية وطن", "dur": 1800, "alt": [], "n": 3}, {"k": "شباب المبدعين", "name": "شباب المبدعين", "dur": 1800, "alt": [], "n": 3}, {"k": "شباب المستقبل", "name": "شباب المستقبل", "dur": 1800, "alt": [], "n": 3}, {"k": "صندوق الدنيا", "name": "صندوق الدنيا", "dur": 2700, "alt": [], "n": 3}, {"k": "عشها صح", "name": "عشها صح", "dur": 3300, "alt": [], "n": 3}, {"k": "علماء من بلدي", "name": "علماء من بلدي", "dur": 2700, "alt": [], "n": 3}, {"k": "علي خطي الحبيب", "name": "على خطى الحبيب", "dur": 1800, "alt": [], "n": 3}, {"k": "فيديوكليب", "name": "فيديوكليب", "dur": 2100, "alt": [], "n": 3}, {"k": "قصر الثقافه", "name": "قصر الثقافة", "dur": 1800, "alt": [], "n": 3}, {"k": "لايف استايل", "name": "لايف استايل", "dur": 3300, "alt": [], "n": 3}, {"k": "ليله فن", "name": "ليلة فن", "dur": 1800, "alt": [2100], "n": 3}, {"k": "مواقف انيس منصور", "name": "مواقف أنيس منصور", "dur": 1800, "alt": [], "n": 3}, {"k": "هي والحياه", "name": "هي والحياة", "dur": 3120, "alt": [], "n": 3}, {"k": "واحه القلوب", "name": "واحة القلوب", "dur": 1800, "alt": [], "n": 3}, {"k": "تراثنا", "name": "تراثنا", "dur": 1800, "alt": [], "n": 2}, {"k": "سفير بلا سفاره", "name": "سفير بلا سفارة", "dur": 2400, "alt": [], "n": 2}, {"k": "قلوب بيضاء", "name": "قلوب بيضاء", "dur": 1800, "alt": [], "n": 2}, {"k": "نجوم لبكره", "name": "نجوم لبكرة", "dur": 2100, "alt": [], "n": 2}, {"k": "هي والمستحيل", "name": "هي والمستحيل", "dur": 1800, "alt": [], "n": 2}, {"k": "المسلسل العربي", "name": "المسلسل العربي اليومي", "dur": 2100, "alt": [2400], "n": 25}];
+
+    function normProgKey(str) {
+      return String(str || '')
+        .replace(/[\u0640\u200f\u200e]/g, '')
+        .replace(/\n/g, ' ')
+        .replace(/^\s*برنامج\s*\/?\s*/, '')
+        .replace(/\s*\(ج[12]\)\s*$/, '')
+        .replace(/\s*\(نسخة رمضان\)|\s*\(طبعة الجمعة\)|\s*\(إعادة\)|\s*\(اعادة\)|\s*\(رمضان\)/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/\s*×\s*/g, ' × ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function findRefDuration(title, dateKey) {
+      const k = normProgKey(title);
+      if (!k) return null;
+      const dow = getDayOfWeek(dateKey || state.currentDate); // 0=Sun..5=Fri..6=Sat
+
+      // Day-specific exact rules from December 2026
+      if (k.includes('صباح القاهره')) {
+        if (dow === 5) return { name: 'صباح القاهرة (الجمعة)', dur: 3900, alt: [], note: 'مرجع ديسمبر: 4 جمع (01:05:00)' };
+        return { name: 'صباح القاهرة (سبت–خميس)', dur: 6600, alt: [], note: 'مرجع ديسمبر: 21 يوماً (01:50:00)' };
+      }
+      if (k.includes('الكاميرا بين الناس')) {
+        if (dow === 6 || dow === 3) {
+          return { name: 'الكاميرا بين الناس (السبت والأربعاء)', dur: 3300, alt: [3120], note: 'مرجع ديسمبر: 00:55:00 (سبت/أربعاء)' };
+        }
+        return { name: 'الكاميرا بين الناس (أحد/إثنين/ثلاثاء/خميس)', dur: 3120, alt: [3300], note: 'مرجع ديسمبر: 00:52:00' };
+      }
+      if (k.includes('اخبار القاهره')) {
+        return { name: 'أخبار القاهرة', dur: 3300, alt: [], note: 'مرجع ديسمبر: 25/25 يوماً (00:55:00)' };
+      }
+      if (k.includes('القاهره هذا المساء')) {
+        return { name: 'القاهرة هذا المساء', dur: 5400, alt: [], note: 'مرجع ديسمبر: 25/25 يوماً (01:30:00)' };
+      }
+      if (k.includes('المسلسل العربي')) {
+        return { name: 'المسلسل العربي اليومي', dur: 2100, alt: [2400], note: 'مرجع ديسمبر: 00:35:00 (وأحياناً 00:40:00)' };
+      }
+      if (k.includes('رياضه') && k.includes('رياضه')) {
+        return { name: 'رياضة × رياضة', dur: 2700, alt: [2400], note: 'مرجع ديسمبر: 00:45:00' };
+      }
+
+      // Exact or strong substring match against extracted 70 recurring entries
+      let found = DEC2026_REF_DURATIONS.find((r) => r.k === k);
+      if (!found) {
+        found = DEC2026_REF_DURATIONS.find((r) => r.k.length >= 6 && (k.includes(r.k) || (k.length >= 6 && r.k.includes(k))));
+      }
+      if (!found) return null;
+      return { name: found.name, dur: found.dur, alt: found.alt || [], note: `مرجع ديسمبر (${found.n} مرة)` };
+    }
+
+    function initProgramRefDatalist() {
+      const dl = $('programRefDatalist');
+      if (!dl) return;
+      dl.innerHTML = DEC2026_REF_DURATIONS.map((r) => `<option value="${escHtml(r.name)}"></option>`).join('');
+    }
 
     /* Quick Educational Sheet Samples from 2–5 Jan 2027 */
     const EDU_SAMPLES = {
@@ -2907,40 +3018,51 @@
     }
 
     function buildTemplateSchedule(mapType, dateKey) {
-      const dow = getDayOfWeek(dateKey);
+      const dow = getDayOfWeek(dateKey); // 0=Sun..5=Fri..6=Sat
       const isFriday = dow === 5;
       const prayers = calcCairoPrayers(dateKey);
+      const padArr = [];
+      const push = (start, durStr, title, type, source, extra = {}) => {
+        padArr.push(mkItem(start, durStr, title, type, source, extra));
+      };
 
       if (mapType === 'ramadan') {
         return [
-          mkItem('07:30:00', '00:15:00', 'الافتتاح والقرآن الكريم (رمضان)', 'recorded', 'Server'),
-          mkItem('07:45:00', '00:00:30', 'تنويه التعليمية', 'edu', 'على السيرفر', { isPromo: true, eduSlot: 0 }),
-          mkItem('07:45:30', '00:30:00', 'برنامج تعليمي (1)', 'edu', 'Server', { eduSlot: 1 }),
-          mkItem('08:15:30', '00:27:00', 'برنامج تعليمي (2)', 'edu', 'Server', { eduSlot: 2 }),
-          mkItem('08:42:30', '00:30:00', 'برنامج تعليمي (3)', 'edu', 'Server', { eduSlot: 3 }),
-          mkItem('09:12:30', '00:29:00', 'برنامج تعليمي (4)', 'edu', 'Server', { eduSlot: 4 }),
-          mkItem('09:41:30', '00:18:30', 'تنويهات وفواصل رمضانية', 'promo', 'Server', { isPromo: true }),
-          mkItem('10:00:00', '01:30:00', 'صباح القاهرة (نسخة رمضان)', 'live', 'S7', { locked: !isFriday }),
-          mkItem('11:30:00', '00:45:00', 'مسلسل ديني / تاريخي', 'recorded', 'Server'),
-          mkItem('12:15:00', '01:15:00', 'برامج نهار رمضان', 'recorded', 'Server'),
-          mkItem('13:30:00', '01:00:00', 'الكاميرا بين الناس (رمضان)', 'live', 'S32'),
-          mkItem('14:30:00', '01:15:00', 'المسلسل العربي (إعادة)', 'recorded', 'Server'),
-          mkItem('15:45:00', '00:14:30', 'تنويهات وفواصل قبل النشرة', 'promo', 'Server', { isPromo: true }),
-          mkItem('15:59:30', '00:00:30', 'ضمّ على نشرة الرابعة', 'news', 'MC', { locked: true }),
-          mkItem('16:00:00', '00:30:00', 'نشرة الرابعة', 'news', 'MC', { locked: true }),
+          mkItem('07:30:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('07:30:30', '00:04:00', 'القرآن الكريم (رمضان)', 'recorded', '2725 /94'),
+          mkItem('07:34:30', '00:00:30', 'الآن البرامج التعليمية', 'edu', 'على السيرفر', { isPromo: true, eduSlot: 0, topic: 'تنويه التعليمية' }),
+          mkItem('07:35:00', '00:30:00', 'برنامج تعليمي (1) — أزهري', 'edu', 'Server', { eduSlot: 1 }),
+          mkItem('08:05:00', '00:30:00', 'برنامج تعليمي (2) — أزهري', 'edu', 'Server', { eduSlot: 2 }),
+          mkItem('08:35:00', '00:30:00', 'برنامج تعليمي (3) — ثانوي/بكالوريا', 'edu', 'Server', { eduSlot: 3 }),
+          mkItem('09:05:00', '00:30:00', 'برنامج تعليمي (4) — إعدادي', 'edu', 'Server', { eduSlot: 4 }),
+          mkItem('09:35:00', '00:05:00', 'لوجو وأغنية بلادي وتنويه البرامج', 'promo', 'Server', { isPromo: true }),
+          mkItem('09:40:00', '01:50:00', 'صباح القاهرة (نسخة رمضان)', 'live', 'S7', { locked: !isFriday }),
+          mkItem('11:30:00', '00:30:00', 'برنامج ديني رمضاني', 'recorded', 'Server'),
+          mkItem('12:00:00', '00:10:00', 'تنويه البرامج + فواصل رمضانية', 'promo', 'Server', { isPromo: true }),
+          mkItem('12:10:00', '00:45:00', 'برنامج نهار رمضان', 'recorded', 'Server'),
+          mkItem('12:55:00', '00:05:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('13:00:00', '00:55:00', 'برنامج لايف رمضاني', 'live', 'S32'),
+          mkItem('13:55:00', '01:12:00', 'دراما / فيلم رمضاني قصير', 'recorded', 'Server'),
+          mkItem('15:07:00', '00:52:00', 'الكاميرا بين الناس (رمضان)', 'live', 'S7'),
+          mkItem('15:59:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('15:59:30', '00:00:30', 'الضم على قطاع الأخبار', 'news', 'Server', { locked: true }),
+          mkItem('16:00:00', '00:30:00', 'نشرة الرابعة من قطاع الأخبار', 'news', 'MC', { locked: true }),
           mkItem('16:30:00', '00:45:00', 'برنامج مطبخ رمضان', 'recorded', 'Server'),
           mkItem('17:15:00', '00:25:00', 'قرآن المغرب والابتهالات', 'adhan', 'MC', { locked: true }),
-          mkItem('17:40:00', '00:05:00', 'مدفع الإفطار وأذان المغرب', 'adhan', 'MC', { locked: true, notes: `المغرب الفلكي: ${prayers.maghrib}` }),
+          mkItem('17:40:00', '00:05:00', 'مدفع الإفطار وآذان المغرب', 'adhan', 'MC', { locked: true, notes: `المغرب الفلكي: ${prayers.maghrib}` }),
           mkItem('17:45:00', '00:45:00', 'مسلسل الفطار الرمضاني', 'recorded', 'Server'),
-          mkItem('18:30:00', '00:30:00', 'برنامج رمضاني خفيف', 'recorded', 'Server'),
-          mkItem('19:00:00', '01:00:00', 'دراما رمضان المسائية', 'recorded', 'Server'),
-          mkItem('20:00:00', '01:30:00', 'القاهرة هذا المساء (سهرة رمضان)', 'live', 'S7', { locked: true }),
-          mkItem('21:30:00', '01:25:00', 'مسرحية / فيلم سهرة رمضان', 'recorded', 'Server'),
-          mkItem('22:55:00', '00:05:00', 'تنويهات وفواصل قبل الأخبار', 'promo', 'Server', { isPromo: true }),
-          mkItem('23:00:00', '00:30:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
-          mkItem('23:30:00', '01:00:00', 'ليالي رمضان (سحور مباشر)', 'live', 'S32'),
-          mkItem('00:30:00', '00:25:00', 'تواشيح وابتهالات السحور', 'recorded', 'Server'),
-          mkItem('00:55:00', '00:05:00', 'الختام والقرآن الكريم', 'recorded', 'Server')
+          mkItem('18:30:00', '00:55:00', 'دراما رمضان المسائية', 'recorded', 'Server'),
+          mkItem('19:25:00', '00:05:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('19:30:00', '01:30:00', 'القاهرة هذا المساء (سهرة رمضان)', 'live', 'S7', { locked: true }),
+          mkItem('21:00:00', '01:55:00', 'مسرحية / فيلم سهرة رمضان', 'recorded', 'Server'),
+          mkItem('22:55:00', '00:05:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('23:00:00', '00:55:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
+          mkItem('23:55:00', '00:05:30', 'تنويه البرامج + أغاني + لوجو', 'promo', 'Server', { isPromo: true }),
+          mkItem('00:00:30', '00:35:00', 'المسلسل العربي اليومي', 'recorded', 'Server'),
+          mkItem('00:35:30', '01:00:00', 'ليالي رمضان (سحور مباشر)', 'live', 'S32'),
+          mkItem('01:35:30', '01:45:00', 'برنامج / سهرة رمضان (إعادة)', 'recorded', 'Server'),
+          mkItem('03:20:30', '00:03:30', 'القرآن الكريم (الختام)', 'recorded', '2725 /94'),
+          mkItem('03:24:00', '00:01:00', 'السلام الجمهوري', 'recorded', 'Server')
         ];
       }
 
@@ -2949,81 +3071,309 @@
         return [
           mkItem('06:30:00', '01:00:00', `تكبيرات وشعائر صلاة ${eidName}`, 'adhan', 'MC', { locked: true }),
           mkItem('07:30:00', '01:00:00', `تهاني ${eidName} وكارتون الأطفال`, 'recorded', 'Server'),
-          mkItem('08:30:00', '01:30:00', 'منوعات وأغانٍ احتفالية', 'recorded', 'Server'),
-          mkItem('10:00:00', '01:30:00', `صباح القاهرة (فرحة ${eidName})`, 'live', 'S7', { locked: !isFriday }),
+          mkItem('08:30:00', '01:10:00', 'منوعات وأغانٍ احتفالية', 'recorded', 'Server'),
+          mkItem('09:40:00', '01:50:00', `صباح القاهرة (فرحة ${eidName})`, 'live', 'S7', { locked: !isFriday }),
           mkItem('11:30:00', '02:00:00', `مسرحية ${eidName} الكوميدية`, 'recorded', 'Server'),
-          mkItem('13:30:00', '01:00:00', `الكاميرا بين الناس (${eidName})`, 'live', 'S32'),
-          mkItem('14:30:00', '01:15:00', `فيلم ${eidName} العائلي (ج1)`, 'recorded', 'Server'),
-          mkItem('15:45:00', '00:14:30', 'تنويهات وفواصل قبل النشرة', 'promo', 'Server', { isPromo: true }),
-          mkItem('15:59:30', '00:00:30', 'ضمّ على نشرة الرابعة', 'news', 'MC', { locked: true }),
-          mkItem('16:00:00', '00:30:00', 'نشرة الرابعة', 'news', 'MC', { locked: true }),
-          mkItem('16:30:00', '02:00:00', `فيلم ${eidName} العربي`, 'recorded', 'Server'),
-          mkItem('18:30:00', '01:30:00', `حفلة غنائية وسهرة ${eidName}`, 'recorded', 'Server'),
-          mkItem('20:00:00', '01:30:00', `القاهرة هذا المساء (سهرة ${eidName})`, 'live', 'S7', { locked: true }),
-          mkItem('21:30:00', '01:25:00', `مسرحية السهرة (${eidName})`, 'recorded', 'Server'),
-          mkItem('22:55:00', '00:05:00', 'تنويهات وفواصل قبل الأخبار', 'promo', 'Server', { isPromo: true }),
-          mkItem('23:00:00', '00:30:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
-          mkItem('23:30:00', '01:25:00', `سهرة فنية (${eidName})`, 'recorded', 'Server'),
-          mkItem('00:55:00', '00:05:00', 'الختام والقرآن الكريم', 'recorded', 'Server')
+          mkItem('13:30:00', '01:37:00', `فيلم ${eidName} العائلي`, 'recorded', 'Server'),
+          mkItem('15:07:00', '00:52:00', `الكاميرا بين الناس (${eidName})`, 'live', 'S7'),
+          mkItem('15:59:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('15:59:30', '00:00:30', 'الضم على قطاع الأخبار', 'news', 'Server', { locked: true }),
+          mkItem('16:00:00', '00:30:00', 'نشرة الرابعة من قطاع الأخبار', 'news', 'MC', { locked: true }),
+          mkItem('16:30:00', '01:55:00', `فيلم ${eidName} العربي`, 'recorded', 'Server'),
+          mkItem('18:25:00', '01:00:00', `حفلة غنائية احتفالية (${eidName})`, 'recorded', 'Server'),
+          mkItem('19:25:00', '00:05:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('19:30:00', '01:30:00', `القاهرة هذا المساء (سهرة ${eidName})`, 'live', 'S7', { locked: true }),
+          mkItem('21:00:00', '01:55:00', `مسرحية السهرة (${eidName})`, 'recorded', 'Server'),
+          mkItem('22:55:00', '00:05:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('23:00:00', '00:55:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
+          mkItem('23:55:00', '00:05:30', 'تنويه البرامج + أغاني + لوجو', 'promo', 'Server', { isPromo: true }),
+          mkItem('00:00:30', '00:35:00', 'المسلسل العربي اليومي', 'recorded', 'Server'),
+          mkItem('00:35:30', '02:45:00', `سهرة فنية / مسرحية (${eidName})`, 'recorded', 'Server'),
+          mkItem('03:20:30', '00:03:30', 'القرآن الكريم (الختام)', 'recorded', '2725 /94'),
+          mkItem('03:24:00', '00:01:00', 'السلام الجمهوري', 'recorded', 'Server')
         ];
       }
 
       if (mapType === 'friday') {
+        // Friday template grounded directly in ديسمبر2026.xlsx (الجمعة18-12 / 25-12) with القاهرة هذا المساء at 19:30:00!
         return [
-          mkItem('07:30:00', '00:15:00', 'الافتتاح والقرآن الكريم', 'recorded', 'Server'),
-          mkItem('07:45:00', '00:45:00', 'كارتون الأطفال ومجلة الجمعة', 'recorded', 'Server'),
-          mkItem('08:30:00', '01:00:00', 'برنامج صباحي مسجل', 'recorded', 'Server'),
-          mkItem('09:30:00', '00:30:00', 'فواصل وتنويهات الخريطة', 'promo', 'Server', { isPromo: true }),
-          // Explicitly UNLOCKED on Friday per user instruction!
-          mkItem('10:00:00', '01:15:00', 'صباح القاهرة (طبعة الجمعة)', 'live', 'S7', { locked: false, notes: 'مرن يوم الجمعة' }),
-          mkItem('11:15:00', '00:15:00', 'قرآن ما قبل شعائر الجمعة', 'recorded', 'Server'),
-          mkItem('11:30:00', '01:15:00', 'شعائر صلاة الجمعة (ضمّ)', 'adhan', 'MC', { locked: true, notes: `الظهر الفلكي: ${prayers.dhuhr}` }),
-          mkItem('12:45:00', '01:45:00', 'الفيلم العربي (ظهيرة الجمعة)', 'recorded', 'Server'),
-          mkItem('14:30:00', '01:15:00', 'برنامج منوعات وحواري الجمعة', 'live', 'S32'),
-          mkItem('15:45:00', '00:14:30', 'تنويهات وفواصل ما قبل النشرة', 'promo', 'Server', { isPromo: true }),
-          mkItem('15:59:30', '00:00:30', 'ضمّ على نشرة الرابعة', 'news', 'MC', { locked: true }),
-          mkItem('16:00:00', '00:30:00', 'نشرة الرابعة', 'news', 'MC', { locked: true }),
-          mkItem('16:30:00', '01:30:00', 'استوديو الرياضة (الجمعة)', 'live', 'S32'),
-          mkItem('18:00:00', '02:00:00', 'مسرحية الجمعة المختارة', 'recorded', 'Server'),
-          mkItem('20:00:00', '01:30:00', 'القاهرة هذا المساء', 'live', 'S7', { locked: true }),
-          mkItem('21:30:00', '01:25:00', 'فيلم السهرة الكبير', 'recorded', 'Server'),
-          mkItem('22:55:00', '00:05:00', 'تنويهات وفواصل قبل الأخبار', 'promo', 'Server', { isPromo: true }),
-          mkItem('23:00:00', '00:30:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
-          mkItem('23:30:00', '01:25:00', 'سهرة الغناء والطرب', 'recorded', 'Server'),
-          mkItem('00:55:00', '00:05:00', 'الختام والقرآن الكريم', 'recorded', 'Server')
+          mkItem('07:30:00', '00:04:30', 'القرآن الكريم', 'recorded', '2725 /94'),
+          mkItem('07:34:30', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('07:35:00', '00:00:30', 'الآن البرامج التعليمية', 'edu', 'على السيرفر', { isPromo: true, eduSlot: 0, topic: 'تنويه التعليمية' }),
+          mkItem('07:35:30', '00:30:00', 'برنامج تعليمي (1) — أزهري', 'edu', 'Server', { eduSlot: 1 }),
+          mkItem('08:05:30', '00:30:00', 'برنامج تعليمي (2) — أزهري', 'edu', 'Server', { eduSlot: 2 }),
+          mkItem('08:35:30', '00:30:00', 'برنامج تعليمي (3) — ثانوي/بكالوريا', 'edu', 'Server', { eduSlot: 3 }),
+          mkItem('09:05:30', '00:30:00', 'برنامج تعليمي (4) — إعدادي', 'edu', 'Server', { eduSlot: 4 }),
+          mkItem('09:35:30', '00:05:00', 'لوجو + أغنية بلادي + تنويه البرامج', 'promo', 'Server', { isPromo: true }),
+          mkItem('09:40:30', '00:17:00', 'برنامج أمم أمثالكم', 'recorded', 'Server'),
+          mkItem('09:57:30', '00:02:30', 'تنويهات البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          // Explicitly UNLOCKED on Friday per user rule! Exact Dec 2026 duration: 01:05:00
+          mkItem('10:00:00', '01:05:00', 'صباح القاهرة (طبعة الجمعة)', 'live', 'S7', { locked: false, notes: 'مرن يوم الجمعة — مرجع ديسمبر 01:05:00' }),
+          mkItem('11:05:00', '00:17:30', 'تنويه + أدعية دينية + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('11:22:30', '00:00:30', 'الآن نقل شعائر صلاة الجمعة', 'promo', 'Server', { isPromo: true }),
+          mkItem('11:23:00', '01:00:00', 'شعائر صلاة الجمعة (ضمّ)', 'adhan', 'MC', { locked: true, notes: `الظهر الفلكي: ${prayers.dhuhr}` }),
+          mkItem('12:23:00', '00:10:30', 'لوجو القناة + أدعية دينية', 'promo', 'Server', { isPromo: true }),
+          mkItem('12:33:30', '00:30:00', 'برنامج طريق الحياة', 'recorded', '1051 /94'),
+          mkItem('13:03:30', '00:05:30', 'تنويه البرامج + فواصل القاهرة الفاطمية', 'promo', 'Server', { isPromo: true }),
+          mkItem('13:09:00', '00:10:00', 'برنامج بيوت مطمئنة', 'recorded', 'Server'),
+          mkItem('13:19:00', '00:02:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('13:21:30', '01:35:00', 'الفيلم العربي (ظهيرة الجمعة)', 'recorded', '1788 /124'),
+          mkItem('14:56:30', '00:07:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('15:04:00', '00:55:00', 'برنامج نص الدنيا', 'recorded', '1034 /64'),
+          mkItem('15:59:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('15:59:30', '00:00:30', 'الضم على قطاع الأخبار', 'news', 'Server', { locked: true }),
+          mkItem('16:00:00', '00:30:00', 'نشرة الرابعة من قطاع الأخبار', 'news', 'MC', { locked: true }),
+          mkItem('16:30:00', '00:02:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('16:32:30', '00:30:00', 'برنامج فيها حاجة حلوة', 'recorded', '1161 /94'),
+          mkItem('17:02:30', '00:06:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('17:09:00', '01:45:00', 'برنامج حصاد مصر', 'live', 'S7'),
+          mkItem('18:54:00', '00:02:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('18:56:00', '00:30:00', 'برنامج سينمائيات', 'recorded', '146 /124'),
+          mkItem('19:26:00', '00:04:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('19:30:00', '01:30:00', 'القاهرة هذا المساء', 'live', 'S7', { locked: true }),
+          mkItem('21:00:00', '00:15:30', 'تنويه البرامج + فقرة أغاني متنوعة', 'promo', 'Server', { isPromo: true }),
+          mkItem('21:15:30', '00:30:00', 'برنامج مصر المستقبل', 'recorded', 'Server'),
+          mkItem('21:45:30', '00:02:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('21:48:00', '00:30:00', 'برنامج بحر النجوم', 'recorded', 'Server'),
+          mkItem('22:18:00', '00:06:30', 'تنويه البرامج + يلا نلف مصر', 'promo', 'Server', { isPromo: true }),
+          mkItem('22:24:30', '00:30:00', 'برنامج أفلام وأغاني', 'recorded', 'Server'),
+          mkItem('22:54:30', '00:05:30', 'تنويه البرامج + لوحة وفنان + لوجو', 'promo', 'Server', { isPromo: true }),
+          mkItem('23:00:00', '00:55:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
+          mkItem('23:55:00', '00:05:30', 'تنويه البرامج + فقرة أغاني + لوجو', 'promo', 'Server', { isPromo: true }),
+          mkItem('00:00:30', '00:35:00', 'المسلسل العربي اليومي', 'recorded', 'Server'),
+          mkItem('00:35:30', '00:02:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('00:38:00', '00:45:00', 'فقرة غنائية / أم كلثوم', 'recorded', '1343 /124'),
+          mkItem('01:23:00', '00:01:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('01:24:30', '01:40:00', 'الفيلم العربي (السهرة)', 'recorded', '2473 /124'),
+          mkItem('03:04:30', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('03:05:00', '00:03:00', 'القرآن الكريم (الختام)', 'recorded', '2725 /94'),
+          mkItem('03:08:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }),
+          mkItem('03:08:30', '00:01:00', 'السلام الجمهوري', 'recorded', 'Server')
         ];
       }
 
-      // Default Sat–Thu Normal Schedule — mathematically contiguous 07:30:00 to 01:00:00 (17:30 hrs)
-      return [
-        mkItem('07:30:00', '00:05:00', 'الافتتاح والسلام الوطني والقرآن الكريم', 'recorded', 'Server'),
-        mkItem('07:35:00', '00:00:30', 'تنويه التعليمية', 'edu', 'على السيرفر', { isPromo: true, eduSlot: 0, topic: 'تنويه التعليمية' }),
-        mkItem('07:35:30', '00:30:00', 'برنامج تعليمي (1) — أزهري', 'edu', 'Server', { eduSlot: 1 }),
-        mkItem('08:05:30', '00:27:00', 'برنامج تعليمي (2) — أزهري', 'edu', 'Server', { eduSlot: 2 }),
-        mkItem('08:32:30', '00:30:00', 'برنامج تعليمي (3) — ثانوي/بكالوريا', 'edu', 'Server', { eduSlot: 3 }),
-        mkItem('09:02:30', '00:29:00', 'برنامج تعليمي (4) — إعدادي', 'edu', 'Server', { eduSlot: 4 }),
-        mkItem('09:31:30', '00:08:30', 'تنويهات وفواصل الخريطة', 'promo', 'Server', { isPromo: true }),
-        mkItem('09:40:00', '00:20:00', 'كارتون الأطفال', 'recorded', 'Server'),
-        mkItem('10:00:00', '01:30:00', 'صباح القاهرة', 'live', 'S7', { locked: !isFriday }),
-        mkItem('11:30:00', '00:45:00', 'المسلسل العربي اليومي', 'recorded', 'Server'),
-        mkItem('12:15:00', '00:45:00', 'برنامج ثقافي / منوعات', 'recorded', 'Server'),
-        mkItem('13:00:00', '01:30:00', 'الفيلم العربي الصباحي', 'recorded', 'Server'),
-        mkItem('14:30:00', '00:30:00', 'الكاميرا بين الناس', 'live', 'S32'),
-        mkItem('15:00:00', '00:45:00', 'برنامج خدمي / طبي', 'recorded', 'Server'),
-        mkItem('15:45:00', '00:14:30', 'تنويهات وفواصل ما قبل النشرة', 'promo', 'Server', { isPromo: true }),
-        mkItem('15:59:30', '00:00:30', 'ضمّ على نشرة الرابعة', 'news', 'MC', { locked: true }),
-        mkItem('16:00:00', '00:30:00', 'نشرة الرابعة', 'news', 'MC', { locked: true }),
-        mkItem('16:30:00', '00:30:00', 'برنامج ديني / اجتماعي', 'recorded', 'Server'),
-        mkItem('17:00:00', '00:45:00', 'مسلسل عربي (إعادة)', 'recorded', 'Server'),
-        mkItem('17:45:00', '01:00:00', 'برنامج رياضي / حواري', 'live', 'S32'),
-        mkItem('18:45:00', '01:15:00', 'سهرة وثائقية / منوعات', 'recorded', 'Server'),
-        mkItem('20:00:00', '01:30:00', 'القاهرة هذا المساء', 'live', 'S7', { locked: true }),
-        mkItem('21:30:00', '01:25:00', 'فيلم السهرة العربي', 'recorded', 'Server'),
-        mkItem('22:55:00', '00:05:00', 'تنويهات وفواصل قبل الأخبار', 'promo', 'Server', { isPromo: true }),
-        mkItem('23:00:00', '00:30:00', 'أخبار القاهرة', 'news', 'S7', { locked: true }),
-        mkItem('23:30:00', '01:25:00', 'سهرة درامية / مسرحية', 'recorded', 'Server'),
-        mkItem('00:55:00', '00:05:00', 'الختام والقرآن الكريم', 'recorded', 'Server')
-      ];
+      // Normal Sat–Thu Schedule — grounded per-weekday in ديسمبر2026.xlsx (ZERO gaps, 07:30 -> ~03:28–03:58!)
+      const isSatWed = (dow === 6 || dow === 3);
+      const morningStart = isSatWed ? '09:41:00' : '09:40:00';
+      const morningDur = '01:50:00';
+      const preMorningGap = isSatWed ? '00:06:00' : '00:05:00';
+
+      const religByDow = {
+        6: ['برنامج أهل الجنة', '9491 /124'],
+        0: ['برنامج على خطى الحبيب', '5666 /124'],
+        1: ['برنامج واحة القلوب', '10016 /94'],
+        2: ['برنامج في حب الرسول', '10 /64'],
+        3: ['برنامج روضة الرحمن', '10349 /64'],
+        4: ['برنامج جدد حياتك', '6756 /124']
+      };
+      const slot1210ByDow = {
+        6: ['فيلم تسجيلي / سقارة', '00:35:00', '646 /94', 'recorded'],
+        0: ['برنامج كايروتيوب (إعادة)', '00:45:00', 'Server', 'recorded'],
+        1: ['برنامج عيادة ق3 (إعادة)', '00:45:00', 'Server', 'recorded'],
+        2: ['برنامج رياضة × رياضة (إعادة)', '00:45:00', 'Server', 'recorded'],
+        3: ['برنامج عيادة ق3 (إعادة)', '00:45:00', 'Server', 'recorded'],
+        4: ['برنامج رياضة × رياضة (إعادة)', '00:45:00', 'Server', 'recorded']
+      };
+      const slot1300ByDow = {
+        6: ['برنامج لايف استايل', '00:55:00', 'S32', 'live'],
+        0: ['برنامج هي والحياة', '00:52:00', 'S32', 'live'],
+        1: ['برنامج عشها صح', '00:55:00', 'S32', 'live'],
+        2: ['برنامج بيت العز', '00:52:00', 'S32', 'live'],
+        3: ['برنامج بيتي جنتي', '00:55:00', 'S32', 'live'],
+        4: ['برنامج عش الحب', '00:55:00', 'S32', 'live']
+      };
+      const slot1406ByDow = {
+        6: ['برنامج شخصيات درامية', '00:43:00', '2173 /124', 'recorded'],
+        0: ['برنامج عيادة ق3', '00:45:00', 'S7', 'live'],
+        1: ['برنامج الشوارع حواديت', '00:30:00', 'Server', 'recorded'],
+        2: ['برنامج عيادة ق3', '00:45:00', 'S7', 'live'],
+        3: ['برنامج شخصيات درامية', '00:45:00', '2204 /124', 'recorded'],
+        4: ['برنامج الثالثة زمان', '00:30:00', 'Server', 'recorded']
+      };
+      const camStart = isSatWed ? '15:04:00' : '15:07:00';
+      const camDur = isSatWed ? '00:55:00' : '00:52:00';
+
+      const eveByDow = {
+        6: [
+          ['الفيلم التسجيلي / مآذن وقباب', '00:12:00', '647 /94', 'recorded'],
+          ['برنامج بيت العيلة', '00:30:00', 'Server', 'recorded'],
+          ['برنامج سفير بلا سفارة', '00:40:00', '1091 /40', 'recorded'],
+          ['برنامج العالم غنوة', '00:30:00', 'Server', 'recorded'],
+          ['برنامج سينمائيات', '00:30:00', '146 /124', 'recorded']
+        ],
+        0: [
+          ['برنامج انتبهوا يا سادة', '00:35:00', 'Server', 'recorded'],
+          ['برنامج الشوارع حواديت', '00:30:00', 'Server', 'recorded'],
+          ['برنامج قصر الثقافة', '00:30:00', '354 /32', 'recorded']
+        ],
+        1: [
+          ['الفيلم الروائي القصير', '00:33:00', '947 /94', 'recorded'],
+          ['برنامج شباب المستقبل', '00:30:00', 'Server', 'recorded'],
+          ['برنامج بيوت مطمئنة', '00:12:00', 'Server', 'recorded'],
+          ['برنامج شباب المبدعين', '00:30:00', 'Server', 'recorded'],
+          ['برنامج رؤية وطن', '00:30:00', 'Server', 'recorded']
+        ],
+        2: [
+          ['برنامج تحية للوطن', '01:00:00', 'S7', 'live'],
+          ['برنامج مقالي', '00:30:00', 'Server', 'recorded'],
+          ['برنامج فنون', '00:30:00', '10892 /124 + Server', 'recorded']
+        ],
+        3: [
+          ['الفيلم التسجيلي / بليغ حمدي', '00:35:00', '645 /94', 'recorded'],
+          ['برنامج أصل الحكاية', '00:30:00', '872 /64', 'recorded'],
+          ['برنامج مقالي', '00:30:00', 'Server', 'recorded'],
+          ['برنامج مواقف أنيس منصور', '00:30:00', '7841 /124', 'recorded']
+        ],
+        4: [
+          ['برنامج يلا يا شباب', '01:00:00', 'S7', 'live'],
+          ['برنامج أفلام وأغاني', '00:30:00', 'Server', 'recorded'],
+          ['برنامج فوتوجرافيا', '00:30:00', 'Server', 'recorded'],
+          ['برنامج تراثنا', '00:30:00', 'Server', 'recorded']
+        ]
+      };
+
+      const lateByDow = {
+        6: [
+          ['مواقف أنيس منصور', '00:35:00', '288 /94', 'recorded'],
+          ['برنامج كايروتيوب', '00:45:00', 'S7', 'live'],
+          ['برنامج أوبرا القاهرة', '00:30:00', 'Server', 'recorded']
+        ],
+        0: [
+          ['برنامج مسرح الزمن الجميل', '00:30:00', 'Server', 'recorded'],
+          ['برنامج بانوراما رياضة', '00:45:00', 'S7', 'live'],
+          ['جزء من حفل غنائي', '00:30:00', 'Server', 'recorded']
+        ],
+        1: [
+          ['برنامج صندوق الدنيا', '00:45:00', 'S7', 'live'],
+          ['برنامج رياضة × رياضة', '00:45:00', 'S7', 'live']
+        ],
+        2: [
+          ['برنامج فيها حاجة حلوة', '00:35:00', '1161 /94', 'recorded'],
+          ['مواقف أنيس منصور', '00:35:00', '7841 /124', 'recorded'],
+          ['جزء من حفل غنائي', '00:40:00', 'Server', 'recorded']
+        ],
+        3: [
+          ['برنامج آلة الزمن', '00:30:00', 'Server', 'recorded'],
+          ['برنامج ليلة فن', '00:30:00', 'Server', 'recorded'],
+          ['برنامج رياضة × رياضة', '00:45:00', 'S7', 'live']
+        ],
+        4: [
+          ['برنامج طرب', '00:45:00', 'S7', 'live'],
+          ['برنامج رياضة × رياضة', '00:40:00', 'S7', 'live']
+        ]
+      };
+
+      const safeDow = religByDow[dow] ? dow : 6;
+      const spreadBlock = (startSec, endSec, shows, fillerTitle) => {
+        const tot = shows.reduce((a, x) => a + (parseDurationToSec(x[1]) || 0), 0);
+        const spare = Math.max(0, (endSec - startSec) - tot);
+        const perGap = Math.floor((spare / (shows.length + 1)) / 30) * 30;
+        const rem = spare - perGap * (shows.length + 1);
+        let c = startSec;
+        for (const [tt, ddStr, ss, tp] of shows) {
+          if (perGap > 0) {
+            push(secToTimeStr(c), durToStr(perGap), fillerTitle, 'promo', 'Server', { isPromo: true });
+            c += perGap;
+          }
+          push(secToTimeStr(c), ddStr, tt, tp, ss);
+          c += parseDurationToSec(ddStr) || 0;
+        }
+        const lastG = perGap + rem;
+        if (lastG > 0) {
+          push(secToTimeStr(c), durToStr(lastG), 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true });
+        }
+      };
+
+      push('07:30:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true });
+      push('07:30:30', '00:04:00', 'القرآن الكريم', 'recorded', '2725 /94');
+      push('07:34:30', '00:00:30', 'الآن البرامج التعليمية', 'edu', 'على السيرفر', { isPromo: true, eduSlot: 0, topic: 'تنويه التعليمية' });
+      push('07:35:00', '00:30:00', 'برنامج تعليمي (1) — أزهري', 'edu', 'Server', { eduSlot: 1 });
+      push('08:05:00', '00:30:00', 'برنامج تعليمي (2) — أزهري', 'edu', 'Server', { eduSlot: 2 });
+      push('08:35:00', '00:30:00', 'برنامج تعليمي (3) — ثانوي/بكالوريا', 'edu', 'Server', { eduSlot: 3 });
+      push('09:05:00', '00:30:00', 'برنامج تعليمي (4) — إعدادي', 'edu', 'Server', { eduSlot: 4 });
+      push('09:35:00', preMorningGap, 'لوجو وأغنية بلادي وتنويه البرامج', 'promo', 'Server', { isPromo: true });
+      push(morningStart, morningDur, 'صباح القاهرة', 'live', 'S7', { locked: true, notes: 'مرجع ديسمبر: 01:50:00' });
+
+      let cur = timeStrToSec(morningStart) + (parseDurationToSec(morningDur) || 6600);
+      push(secToTimeStr(cur), '00:02:00', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true });
+      cur += 120;
+      const [relName, relSrc] = religByDow[safeDow];
+      push(secToTimeStr(cur), '00:30:00', relName, 'recorded', relSrc);
+      cur += 1800;
+
+      const s1210Start = timeStrToSec('12:10:00');
+      if (s1210Start > cur) {
+        push(secToTimeStr(cur), durToStr(s1210Start - cur), 'تنويه البرامج + لوحة وفنان', 'promo', 'Server', { isPromo: true });
+        cur = s1210Start;
+      }
+      const [t12, d12, src12, tp12] = slot1210ByDow[safeDow];
+      push(secToTimeStr(cur), d12, t12, tp12, src12);
+      cur += parseDurationToSec(d12) || 0;
+
+      const s1300Start = timeStrToSec('13:00:00');
+      if (s1300Start > cur) {
+        push(secToTimeStr(cur), durToStr(s1300Start - cur), 'تنويه البرامج + فقرة أغاني متنوعة', 'promo', 'Server', { isPromo: true });
+        cur = s1300Start;
+      }
+      const [t13, d13, src13, tp13] = slot1300ByDow[safeDow];
+      push(secToTimeStr(cur), d13, t13, tp13, src13);
+      cur += parseDurationToSec(d13) || 0;
+
+      const s1406Start = timeStrToSec('14:06:00');
+      if (s1406Start > cur) {
+        push(secToTimeStr(cur), durToStr(s1406Start - cur), 'تنويهات وفواصل + فيلم تسجيلي قصير', 'promo', 'Server', { isPromo: true });
+        cur = s1406Start;
+      }
+      const [t14, d14, src14, tp14] = slot1406ByDow[safeDow];
+      push(secToTimeStr(cur), d14, t14, tp14, src14);
+      cur += parseDurationToSec(d14) || 0;
+
+      const camStartSec = timeStrToSec(camStart);
+      if (camStartSec > cur) {
+        push(secToTimeStr(cur), durToStr(camStartSec - cur), 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true });
+        cur = camStartSec;
+      }
+      push(camStart, camDur, 'الكاميرا بين الناس', 'live', 'S7', { notes: `مرجع ديسمبر: ${camDur}` });
+      cur += parseDurationToSec(camDur) || 0;
+
+      const joinSec = timeStrToSec('15:59:30');
+      if (joinSec > cur) {
+        push(secToTimeStr(cur), durToStr(joinSec - cur), 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true });
+      }
+      push('15:59:30', '00:00:30', 'الضم على قطاع الأخبار', 'news', 'Server', { locked: true });
+      push('16:00:00', '00:30:00', 'نشرة الرابعة من قطاع الأخبار', 'news', 'MC', { locked: true });
+      push('16:30:00', '00:04:00', 'تنويه البرامج + لوحة وفنان', 'promo', 'Server', { isPromo: true });
+      push('16:34:00', '00:12:00', 'كارتون الأطفال (الإسلام والمسلمون)', 'recorded', '1847 /124');
+
+      spreadBlock(timeStrToSec('16:46:00'), timeStrToSec('19:30:00'), eveByDow[safeDow], 'تنويه البرامج + فواصل');
+      push('19:30:00', '01:30:00', 'القاهرة هذا المساء', 'live', 'S7', { locked: true });
+      spreadBlock(timeStrToSec('21:00:00'), timeStrToSec('23:00:00'), lateByDow[safeDow], 'تنويه البرامج + أغاني متنوعة');
+
+      push('23:00:00', '00:55:00', 'أخبار القاهرة', 'news', 'S7', { locked: true });
+      push('23:55:00', '00:05:30', 'تنويه البرامج + أغاني + لوجو', 'promo', 'Server', { isPromo: true });
+      push('00:00:30', '00:35:00', 'المسلسل العربي اليومي', 'recorded', 'Server');
+      push('00:35:30', '00:02:30', 'تنويه البرامج + لوجو القناة', 'promo', 'Server', { isPromo: true });
+
+      let nightCur = timeStrToSec('00:38:00');
+      if (safeDow === 4) {
+        push('00:38:00', '02:50:00', 'المسرحية الكوميدية (سهرة الخميس)', 'recorded', '1892 /124');
+        nightCur += parseDurationToSec('02:50:00');
+      } else if (safeDow === 6) {
+        push('00:38:00', '01:45:00', 'برنامج حصاد مصر (إعادة)', 'recorded', 'Server');
+        nightCur += parseDurationToSec('01:45:00');
+        push(secToTimeStr(nightCur), '01:30:00', 'السهرة الدرامية', 'recorded', 'Server');
+        nightCur += parseDurationToSec('01:30:00');
+      } else {
+        push('00:38:00', '00:45:00', 'فقرة غنائية / تراث', 'recorded', 'Server');
+        nightCur += parseDurationToSec('00:45:00');
+        push(secToTimeStr(nightCur), '02:00:00', 'الفيلم العربي (السهرة)', 'recorded', 'Server');
+        nightCur += parseDurationToSec('02:00:00');
+      }
+
+      push(secToTimeStr(nightCur), '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true }); nightCur += 30;
+      push(secToTimeStr(nightCur), '00:03:30', 'القرآن الكريم (الختام)', 'recorded', '2725 /94'); nightCur += 210;
+      push(secToTimeStr(nightCur), '00:01:00', 'السلام الجمهوري', 'recorded', 'Server');
+      return padArr;
     }
 
     function defaultBackupTapes() {
@@ -3142,10 +3492,14 @@
       for (const p of required) {
         const pSec = clockStrToRawSec(p.time);
         if (pSec === null) continue;
-        const adhanMatch = sorted.find((it) => it.type === 'adhan' && Math.abs(timeStrToSec(it.start) - pSec) <= 3600);
+        const adhanMatch = sorted.find((it) => {
+          if (it.type !== 'adhan') return false;
+          if (/^(سنعود|عدنا)/.test((it.title || '').trim())) return false;
+          return Math.abs(timeStrToSec(it.start) - pSec) <= 3600;
+        });
         if (!adhanMatch) {
           missing++;
-        } else if (Math.abs(timeStrToSec(adhanMatch.start) - pSec) > 120) {
+        } else if (Math.abs(timeStrToSec(adhanMatch.start) - pSec) > 60) {
           misplaced++;
         }
       }
@@ -3210,7 +3564,8 @@
       filter: 'all',
       search: '',
       printDensity: 'compact', // 'compact' | 'comfortable'
-      adhanMode: 'deduct_live', // 'deduct_live' | 'deduct_all' | 'add_gap'
+      adhanMode: 'natural_split', // 'natural_split' (default) | 'deduct_live' | 'deduct_all'
+      adhanPolicyVersion: 2,
       customLogo: '',
       days: {}, // { 'YYYY-MM-DD': { items: [...], prayers: {...}, templateOverride: 'auto', notes: '', tapes: [...] } }
       globalTapes: defaultBackupTapes(),
@@ -3230,9 +3585,13 @@
           if (parsed.printDensity === 'compact' || parsed.printDensity === 'comfortable') {
             state.printDensity = parsed.printDensity;
           }
-          if (['deduct_live', 'deduct_all', 'add_gap'].includes(parsed.adhanMode)) {
+          // One-time upgrade: cancel old default ('deduct_live') and switch to 'natural_split'
+          if (parsed.adhanPolicyVersion === 2 && ['natural_split', 'deduct_live', 'deduct_all'].includes(parsed.adhanMode)) {
             state.adhanMode = parsed.adhanMode;
+          } else {
+            state.adhanMode = 'natural_split';
           }
+          state.adhanPolicyVersion = 2;
           if (typeof parsed.customLogo === 'string') state.customLogo = parsed.customLogo;
           if (parsed.days && typeof parsed.days === 'object') state.days = parsed.days;
           if (Array.isArray(parsed.globalTapes) && parsed.globalTapes.length === 16) {
@@ -3253,6 +3612,7 @@
           currentDate: state.currentDate,
           printDensity: state.printDensity,
           adhanMode: state.adhanMode,
+          adhanPolicyVersion: 2,
           customLogo: state.customLogo,
           days: state.days,
           globalTapes: state.globalTapes,
@@ -3356,18 +3716,12 @@
     }
 
     /* ==================== SMART ADHAN SPLITTER ==================== */
-    function applyAdhanCuts() {
-      const dd = getDayData(state.currentDate);
-      const mode = state.adhanMode;
-      const prayers = dd.prayers;
-      const isFriday = getDayOfWeek(state.currentDate) === 5;
-
-      // Remove previously auto-inserted adhan blocks and merge adjacent split parts cleanly first
-      let working = [];
-      for (const it of dd.items) {
+    function stripAndMergeAutoAdhan(items) {
+      const filtered = [];
+      for (const it of items) {
         if (it.isAutoAdhan) continue;
-        if (it._splitBaseId && working.length) {
-          const prev = working[working.length - 1];
+        if (it._splitBaseId && filtered.length) {
+          const prev = filtered[filtered.length - 1];
           if (prev._splitBaseId === it._splitBaseId) {
             prev.duration = prev._originalDur || (prev.duration + it.duration + (it._deducted || 0));
             prev.title = prev._originalTitle || prev.title.replace(/\s*\(ج[12]\)$/, '');
@@ -3378,9 +3732,34 @@
             continue;
           }
         }
-        working.push({ ...it });
+        filtered.push({ ...it });
       }
-      sortItems(working);
+      sortItems(filtered);
+      return filtered;
+    }
+
+    function removeAutoAdhan() {
+      const dd = getDayData(state.currentDate);
+      const hadAuto = dd.items.some((it) => it.isAutoAdhan || it._splitBaseId);
+      if (!hadAuto) {
+        showToast('لا توجد صفوف أذان تلقائية حالياً لفكّها.');
+        return;
+      }
+      dd.items = stripAndMergeAutoAdhan(dd.items);
+      saveState();
+      renderAll();
+      showToast('↩️ تمت إزالة صفوف الأذان التلقائية وإرجاع البرامج لمددها الأصلية.');
+    }
+
+    function applyAdhanCuts() {
+      const dd = getDayData(state.currentDate);
+      const mode = state.adhanMode; // 'natural_split' | 'deduct_live' | 'deduct_all'
+      const prayers = dd.prayers;
+      const isFriday = getDayOfWeek(state.currentDate) === 5;
+      const crew = ensureDayCrew(dd);
+      const adhanTapeRef = (crew.adhanTapeText || DEFAULT_ADHAN_TAPE).split('|')[0].trim();
+
+      let working = stripAndMergeAutoAdhan(dd.items);
 
       const adhanList = [
         { key: 'dhuhr', name: 'الظهر', time: prayers.dhuhr, skip: isFriday },
@@ -3395,7 +3774,7 @@
         const pSec = clockStrToRawSec(p.time);
         if (pSec === null) continue;
 
-        // Skip if an existing adhan / prayer block already covers this prayer time
+        // Skip if an existing manual adhan/prayer block covers [pSec-600, pSec+600] (e.g., Friday prayer / Ramadan Iftar)
         const alreadyCovered = working.some((it) => {
           if (it.type !== 'adhan') return false;
           const s = timeStrToSec(it.start);
@@ -3404,101 +3783,179 @@
         });
         if (alreadyCovered) continue;
 
-        // Find program strictly spanning pSec
         const idx = working.findIndex((it) => {
           if (it.type === 'news' || it.type === 'adhan') return false;
           const s = timeStrToSec(it.start);
           const e = s + it.duration;
-          return pSec > s + 60 && pSec < e - 60;
+          return pSec >= s && pSec < e;
         });
-
         if (idx === -1) continue;
 
         const target = working[idx];
         const tStart = timeStrToSec(target.start);
         const tEnd = tStart + target.duration;
-        const cutSec = 300; // 5 minutes: سنعود (00:30) + الأذان والدعاء (04:00) + عدنا (00:30)
+        const adhanDur = 240; // 00:04:00
+        const leadSec = 30;   // سنعود 00:00:30 before exact prayer time
+        const tailSec = 30;   // عدنا 00:00:30 after adhan
+        const adhanTotalBlock = leadSec + adhanDur + tailSec; // 300s (00:05:00)
 
         const shouldDeduct =
           (mode === 'deduct_live' && target.type === 'live') ||
           (mode === 'deduct_all');
 
-        const part1Dur = pSec - tStart;
-        const minPart2 = 60;
-        let part2Dur = tEnd - (pSec + cutSec);
-        let deducted = 0;
+        const isPromoOrTight = target.type === 'promo' || (pSec - tStart < 90) || (tEnd - pSec < 330);
 
-        if (shouldDeduct) {
-          deducted = cutSec;
-          part2Dur = Math.max(minPart2, tEnd - (pSec + cutSec));
+        const makeAdhanRows = (withBookends) => {
+          const rows = [];
+          if (withBookends) {
+            rows.push({
+              id: uid(),
+              start: secToTimeStr(pSec - leadSec),
+              duration: leadSec,
+              title: 'سنعود',
+              part: '',
+              source: 'Server',
+              presenter: '',
+              topic: `فاصل ما قبل آذان ${p.name}`,
+              director: '',
+              notes: '',
+              type: 'adhan',
+              locked: true,
+              isPromo: false,
+              eduSlot: null,
+              isAutoAdhan: true
+            });
+          }
+          rows.push({
+            id: uid(),
+            start: secToTimeStr(pSec),
+            duration: adhanDur,
+            title: `آذان ${p.name} + دعاء`,
+            part: 'آذانات',
+            source: 'Server',
+            presenter: '',
+            topic: `آذان ${p.name} في ميعاده الطبيعي (${p.time})`,
+            director: '',
+            notes: `شريط الأذانات: ${adhanTapeRef}`,
+            type: 'adhan',
+            locked: true,
+            isPromo: false,
+            eduSlot: null,
+            isAutoAdhan: true
+          });
+          if (withBookends) {
+            rows.push({
+              id: uid(),
+              start: secToTimeStr(pSec + adhanDur),
+              duration: tailSec,
+              title: 'عدنا',
+              part: '',
+              source: 'Server',
+              presenter: '',
+              topic: `العودة بعد آذان ${p.name}`,
+              director: '',
+              notes: '',
+              type: 'adhan',
+              locked: true,
+              isPromo: false,
+              eduSlot: null,
+              isAutoAdhan: true
+            });
+          }
+          return rows;
+        };
+
+        let replaceCount = 1;
+        let replacement = [];
+        let resumeCursor = pSec + adhanDur;
+
+        if (isPromoOrTight) {
+          // Place exact 4-min adhan inside promo/edge without unnecessary سنعود/عدنا
+          // Always absorb inside flexible promo/filler blocks so downstream shows don't shift unnecessarily
+          const preDur = pSec - tStart;
+          const absorbHere = shouldDeduct || target.type === 'promo';
+          const postDur = absorbHere ? Math.max(0, tEnd - (pSec + adhanDur)) : Math.max(0, tEnd - pSec);
+          if (preDur > 0) {
+            replacement.push({ ...target, id: uid(), duration: preDur });
+          }
+          replacement.push(...makeAdhanRows(false));
+          if (postDur > 0) {
+            replacement.push({
+              ...target,
+              id: uid(),
+              start: secToTimeStr(pSec + adhanDur),
+              duration: postDur,
+              locked: false
+            });
+            resumeCursor = pSec + adhanDur + postDur;
+          }
         } else {
-          // add_gap mode: keep remaining duration of program without deducting
-          part2Dur = Math.max(minPart2, tEnd - pSec);
+          // Full program cleanly split around exact prayer time:
+          // [ج1 ends pSec-30] -> [سنعود pSec-30] -> [آذان pSec] -> [عدنا pSec+240] -> [ج2 starts pSec+270]
+          const baseId = uid();
+          const origTitle = target.title.replace(/\s*\(ج[12]\)$/, '');
+          const part1Dur = (pSec - leadSec) - tStart;
+          const part2Start = pSec + adhanDur + tailSec;
+          const naturalPart2Dur = target.duration - part1Dur; // FULL natural duration preserved!
+          const part2Dur = shouldDeduct
+            ? Math.max(60, tEnd - part2Start)
+            : naturalPart2Dur;
+          const deducted = shouldDeduct ? adhanTotalBlock : 0;
+
+          const part1 = {
+            ...target,
+            id: uid(),
+            duration: part1Dur,
+            title: `${origTitle} (ج1)`,
+            _splitBaseId: baseId,
+            _originalDur: target.duration,
+            _originalTitle: origTitle
+          };
+          const adhanRows = makeAdhanRows(true);
+          if (shouldDeduct) {
+            adhanRows[1].notes += ' • مخصوم 5 د من البرنامج';
+          }
+          const part2 = {
+            ...target,
+            id: uid(),
+            start: secToTimeStr(part2Start),
+            duration: part2Dur,
+            title: `${origTitle} (ج2)`,
+            locked: false,
+            _splitBaseId: baseId,
+            _originalDur: target.duration,
+            _originalTitle: origTitle,
+            _deducted: deducted
+          };
+          replacement = [part1, ...adhanRows, part2];
+          resumeCursor = part2Start + part2Dur;
         }
 
-        const baseId = uid();
-        const origTitle = target.title.replace(/\s*\(ج[12]\)$/, '');
-
-        const part1 = {
-          ...target,
-          id: uid(),
-          duration: part1Dur,
-          title: `${origTitle} (ج1)`,
-          _splitBaseId: baseId,
-          _originalDur: target.duration,
-          _originalTitle: origTitle
-        };
-
-        const adhanItem = {
-          id: uid(),
-          start: secToTimeStr(pSec),
-          duration: cutSec,
-          title: `قطع أذان ${p.name} والدعاء`,
-          part: 'سنعود + الأذان + عدنا',
-          source: 'MC',
-          presenter: '',
-          topic: 'سنعود بعد قليل (00:30) + الأذان والدعاء (04:00) + عدنا (00:30)',
-          director: '',
-          notes: shouldDeduct ? 'مخصوم 5 د من البرنامج' : 'فاصل +5 د مضاف بدون خصم',
-          type: 'adhan',
-          locked: true,
-          isPromo: false,
-          eduSlot: null,
-          isAutoAdhan: true
-        };
-
-        const part2 = {
-          ...target,
-          id: uid(),
-          start: secToTimeStr(pSec + cutSec),
-          duration: part2Dur,
-          title: `${origTitle} (ج2)`,
-          locked: false, // keep unlocked so it never blocks locked anchors
-          _splitBaseId: baseId,
-          _originalDur: target.duration,
-          _originalTitle: origTitle,
-          _deducted: deducted
-        };
-
-        working.splice(idx, 1, part1, adhanItem, part2);
-        state.flashIds.add(part1.id);
-        state.flashIds.add(adhanItem.id);
-        state.flashIds.add(part2.id);
+        replacement.forEach((r) => state.flashIds.add(r.id));
+        working.splice(idx, replaceCount, ...replacement);
         insertedCount++;
 
-        // If add_gap mode pushed past part2, shift unlocked subsequent items until hitting a locked slot
-        if (!shouldDeduct) {
-          let cursor = pSec + cutSec + part2Dur;
-          for (let j = idx + 3; j < working.length; j++) {
+        // Ripple unlocked subsequent items when needed, absorbing extra minutes from flexible promo/filler blocks!
+        if (!shouldDeduct || (isPromoOrTight && pSec + adhanDur > tEnd)) {
+          let cursor = resumeCursor;
+          for (let j = idx + replacement.length; j < working.length; j++) {
             const nxt = working[j];
             if (nxt.locked) break;
             const ns = timeStrToSec(nxt.start);
-            if (cursor > ns) {
-              nxt.start = secToTimeStr(cursor);
-              cursor += nxt.duration;
-            } else {
-              break;
+            if (cursor <= ns) break; // Slack absorbed cleanly!
+            const deficit = cursor - ns;
+            if (nxt.type === 'promo') {
+              // Shrink or drop flexible filler (logo/promos) so real programs & locked anchors stay on time
+              const absorb = Math.min(deficit, nxt.duration);
+              nxt.duration -= absorb;
+              if (nxt.duration <= 0) {
+                working.splice(j, 1);
+                j--;
+                continue;
+              }
             }
+            nxt.start = secToTimeStr(cursor);
+            cursor += nxt.duration;
           }
         }
       }
@@ -3509,14 +3966,14 @@
       renderAll();
 
       if (insertedCount === 0) {
-        showToast('لا توجد برامج جديدة تقع ضمن مواقيت الأذان أو تم تطبيقها مسبقاً.');
+        showToast('لا توجد مواقيت أذان جديدة لإدراجها أو تم ضبطها مسبقاً.');
       } else {
-        const modeTxt = mode === 'deduct_live'
-          ? 'مع خصم 5 د من المباشر فقط'
-          : mode === 'deduct_all'
-            ? 'مع خصم 5 د من كل برنامج مقطوع'
-            : 'مع إضافة +5 د كفاصل';
-        showToast(`🕌 تم إدراج ${insertedCount} قطع أذان مثبّت (🔒) ${modeTxt}`);
+        const modeTxt = mode === 'natural_split'
+          ? 'في ميعادها الطبيعي بالثانية مع الحفاظ على مدد البرامج كاملة'
+          : mode === 'deduct_live'
+            ? 'مع خصم 5 د من البرامج المباشرة فقط'
+            : 'مع خصم 5 د من كل برنامج مقطوع';
+        showToast(`🕌 تم إدراج ${insertedCount} أذان ${modeTxt}`);
       }
     }
 
@@ -4079,19 +4536,85 @@
       showToast(count ? `✂️ تم ضبط وتقليص ${count} تداخلات قبل المواعيد المثبّتة.` : 'لا توجد تداخلات قابلة للتقليص التلقائي قبل الثوابت.');
     }
 
+    function analyzeDurationRefs(dd, dateKey) {
+      // Group split (ج1)+(ج2) pairs so natural adhan splits are summed to natural duration before checking!
+      const groups = new Map();
+      const order = [];
+      for (const it of dd.items || []) {
+        if (it.type === 'adhan' || it.type === 'promo' || it.type === 'edu') continue;
+        const gKey = it._splitBaseId ? `split:${it._splitBaseId}` : `item:${it.id}`;
+        if (!groups.has(gKey)) {
+          groups.set(gKey, { items: [], totalDur: 0, title: (it._originalTitle || it.title || '').replace(/\s*\(ج[12]\)$/, '') });
+          order.push(gKey);
+        }
+        const g = groups.get(gKey);
+        g.items.push(it);
+        g.totalDur += it.duration;
+      }
+
+      const mismatches = [];
+      for (const gKey of order) {
+        const g = groups.get(gKey);
+        const ref = findRefDuration(g.title, dateKey);
+        if (!ref) continue;
+        const valid = [ref.dur, ...(ref.alt || [])];
+        if (!valid.includes(g.totalDur)) {
+          mismatches.push({
+            title: g.title,
+            primaryId: g.items[0].id,
+            isSplit: g.items.length > 1,
+            currentDur: g.totalDur,
+            refDur: ref.dur,
+            altDurs: ref.alt || [],
+            note: ref.note,
+            diff: g.totalDur - ref.dur
+          });
+        }
+      }
+      return mismatches;
+    }
+
+    function applyRefDurationToItem(itemId, targetSec) {
+      const dd = getDayData(state.currentDate);
+      const it = dd.items.find((x) => x.id === itemId);
+      if (!it) return;
+      if (it._splitBaseId) {
+        // Adjust part 2 cleanly if split
+        const siblings = dd.items.filter((x) => x._splitBaseId === it._splitBaseId);
+        const curTot = siblings.reduce((a, x) => a + x.duration, 0);
+        const delta = targetSec - curTot;
+        const last = siblings[siblings.length - 1];
+        if (last.duration + delta > 30) {
+          last.duration += delta;
+          siblings.forEach((s) => { s._originalDur = targetSec; state.flashIds.add(s.id); });
+        } else {
+          showToast('الفرق أكبر من مدة الجزء الثاني — فك قطع الأذان أولاً ثم عدّل المدة.');
+          return;
+        }
+      } else {
+        it.duration = targetSec;
+        state.flashIds.add(it.id);
+      }
+      saveState();
+      renderAll();
+      renderGapsModal();
+      showToast(`✓ تم ضبط مدة «${it.title.replace(/\s*\(ج[12]\)$/, '')}» إلى ${durToStr(targetSec)}`);
+    }
+
     function renderGapsModal() {
       const dd = getDayData(state.currentDate);
       const { issues } = analyzeSchedule(dd.items);
+      const durMismatches = analyzeDurationRefs(dd, state.currentDate);
       const body = $('gapsModalBody');
 
+      let html = '';
       if (!issues.length) {
-        body.innerHTML = `<div class="empty-state" style="color:var(--edu-text);border-color:var(--edu-border);background:var(--edu-bg);">
+        html += `<div class="empty-state" style="color:var(--edu-text);border-color:var(--edu-border);background:var(--edu-bg);padding:16px;">
           ✅ الخريطة متصلة ومظبوطة بالثانية بدون أي تداخلات أو فجوات زمنية!
         </div>`;
-        return;
-      }
+      } else {
 
-      body.innerHTML = issues.map((iss) => {
+      html += issues.map((iss) => {
         const curEndStr = secToTimeStr(iss.curEnd);
         if (iss.kind === 'overlap') {
           return `
@@ -4126,6 +4649,45 @@
           </div>
         `;
       }).join('');
+      }
+
+      // Duration reference audit section (December 2026)
+      html += `<div class="audit-divider">
+        <span>📏 مراجعة المدد الزمنية مقابل مرجع ديسمبر 2026</span>
+        <span class="badge ${durMismatches.length ? 'badge-warn' : 'badge-edu'}">${durMismatches.length ? `مختلفة: ${durMismatches.length}` : 'مطابقة للمرجع ✓'}</span>
+      </div>`;
+
+      if (!durMismatches.length) {
+        html += `<div style="font-size:12px;font-weight:700;color:var(--edu-text);background:var(--edu-bg);border:1px solid var(--edu-border);border-radius:10px;padding:9px 11px;">
+          ✅ كل البرامج المتكررة الظاهرة في جدول اليوم مطابقة لمددها في مرجع ديسمبر 2026.
+        </div>`;
+      } else {
+        html += durMismatches.map((mm) => {
+          const diffSign = mm.diff > 0 ? `+${durToArabicLabel(mm.diff)} زيادة` : `-${durToArabicLabel(Math.abs(mm.diff))} نقص`;
+          return `
+            <div class="issue-card gap">
+              <div class="issue-title">📏 «${escHtml(mm.title)}» ${mm.isSplit ? '<span class="badge badge-adhan">مجموع ج1+ج2</span>' : ''}</div>
+              <div class="issue-detail">
+                المدة الحالية: <strong dir="ltr">${durToStr(mm.currentDur)}</strong> •
+                المدة المرجعية: <strong dir="ltr">${durToStr(mm.refDur)}</strong>
+                (${diffSign}) — ${escHtml(mm.note)}
+              </div>
+              <div class="issue-actions">
+                <button type="button" class="btn btn-edu-soft btn-sm" data-apply-ref="${mm.primaryId}" data-ref-sec="${mm.refDur}">✓ ضبط إلى ${durToStr(mm.refDur)}</button>
+                ${mm.altDurs.map((altS) => `<button type="button" class="btn btn-soft btn-sm" data-apply-ref="${mm.primaryId}" data-ref-sec="${altS}">بديل: ${durToStr(altS)}</button>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      body.innerHTML = html;
+
+      body.querySelectorAll('[data-apply-ref]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyRefDurationToItem(btn.dataset.applyRef, parseInt(btn.dataset.refSec, 10));
+        });
+      });
 
       body.querySelectorAll('[data-fix]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -4440,13 +5002,16 @@
           'الإخراج': it.director,
           'النوع': TYPE_LABELS[it.type] || it.type,
           'القفل الزمني': it.locked ? 'مثبّت' : 'مرن',
-          'ملاحظات': it.notes
+          'ملاحظات': it.notes,
+          _startSec: timeStrToSec(it.start) % 86400,
+          _rawStartAbs: timeStrToSec(it.start),
+          _durSec: it.duration
         };
       });
 
       if (typeof window.XLSX === 'undefined') {
         // Offline CSV fallback with UTF-8 BOM for Arabic Excel
-        const headers = Object.keys(rows[0] || { 'اسم البرنامج': '' });
+        const headers = Object.keys(rows[0] || { 'اسم البرنامج': '' }).filter((k) => !k.startsWith('_'));
         const csvLines = [
           `\uFEFFقناة القاهرة (الثالثة) - جدول بث يوم ${dowName} ${formatDisplayDate(state.currentDate)}`,
           headers.join(','),
@@ -4485,8 +5050,42 @@
         [`${crewEx.responsibleTitle || 'المسئول'}:`, crewEx.responsibleName || '', '', '', '', `${crewEx.reviewerTitle || 'المراجع'}:`, crewEx.reviewerName || ''],
         []
       ];
-      const ws = window.XLSX.utils.aoa_to_sheet(headerBlock);
-      window.XLSX.utils.sheet_add_json(ws, rows, { origin: 'A13' });
+      const colHeaders = ['م', 'من', 'إلى', 'المدة', 'اسم البرنامج / المادة', 'الجزء / الحلقة', 'المصدر / رقم الشريط', 'التقديم / الضيوف', 'موضوع الحلقة', 'الإخراج', 'النوع', 'القفل الزمني', 'ملاحظات'];
+      const ws = window.XLSX.utils.aoa_to_sheet([...headerBlock, colHeaders]);
+
+      // Write data rows with CLEAN contiguous Excel formulas (NO +5 min jump formulas!)
+      rows.forEach((rObj, idx) => {
+        const er = 14 + idx; // 1-indexed Excel row
+        const prev = idx > 0 ? rows[idx - 1] : null;
+        const isContiguous = prev && (prev._rawStartAbs + prev._durSec === rObj._rawStartAbs);
+        const startSerial = rObj._startSec / 86400;
+        const durSerial = rObj._durSec / 86400;
+        const endSerial = ((rObj._startSec + rObj._durSec) % 86400) / 86400;
+
+        ws[`A${er}`] = { t: 'n', v: rObj['م'] };
+        ws[`B${er}`] = isContiguous
+          ? { t: 'n', v: startSerial, f: `C${er - 1}`, z: 'hh:mm:ss' }
+          : { t: 'n', v: startSerial, z: 'hh:mm:ss' };
+        ws[`C${er}`] = { t: 'n', v: endSerial, f: `MOD(B${er}+D${er},1)`, z: 'hh:mm:ss' };
+        ws[`D${er}`] = { t: 'n', v: durSerial, z: 'hh:mm:ss' };
+        ws[`E${er}`] = { t: 's', v: rObj['اسم البرنامج / المادة'] || '' };
+        ws[`F${er}`] = { t: 's', v: rObj['الجزء / الحلقة'] || '' };
+        ws[`G${er}`] = { t: 's', v: rObj['المصدر / رقم الشريط'] || '' };
+        ws[`H${er}`] = { t: 's', v: rObj['التقديم / الضيوف'] || '' };
+        ws[`I${er}`] = { t: 's', v: rObj['موضوع الحلقة'] || '' };
+        ws[`J${er}`] = { t: 's', v: rObj['الإخراج'] || '' };
+        ws[`K${er}`] = { t: 's', v: rObj['النوع'] || '' };
+        ws[`L${er}`] = { t: 's', v: rObj['القفل الزمني'] || '' };
+        ws[`M${er}`] = { t: 's', v: rObj['ملاحظات'] || '' };
+      });
+
+      const lastDataRow = 13 + rows.length;
+      const totRow = lastDataRow + 1;
+      if (rows.length > 0) {
+        ws[`C${totRow}`] = { t: 's', v: 'إجمالي البث:' };
+        ws[`D${totRow}`] = { t: 'n', v: totalSec / 86400, f: `SUM(D14:D${lastDataRow})`, z: '[h]:mm:ss' };
+      }
+      ws['!ref'] = `A1:M${Math.max(13, totRow)}`;
       ws['!cols'] = [
         { wch: 5 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 28 }, { wch: 14 },
         { wch: 19 }, { wch: 18 }, { wch: 28 }, { wch: 16 }, { wch: 12 }, { wch: 10 }, { wch: 24 }
@@ -4671,7 +5270,24 @@
         $('fLocked').checked = false;
         $('fIsPromo').checked = false;
       }
+      updateModalRefDurationHint();
       openModal('itemModal');
+    }
+
+    function updateModalRefDurationHint() {
+      const hint = $('durationRefHint');
+      const txt = $('durationRefText');
+      const btn = $('applyRefDurBtn');
+      if (!hint || !txt || !btn) return;
+      const title = $('fTitle').value.trim();
+      const ref = findRefDuration(title, state.currentDate);
+      if (!ref) {
+        hint.classList.remove('show');
+        return;
+      }
+      txt.textContent = `📎 ${ref.note}: ${durToStr(ref.dur)}${ref.alt && ref.alt.length ? ' (بديل: ' + ref.alt.map(durToStr).join(' / ') + ')' : ''}`;
+      btn.dataset.refSec = String(ref.dur);
+      hint.classList.add('show');
     }
 
     function saveItemFromModal() {
@@ -5130,6 +5746,12 @@
         saveState();
       });
       $('applyAdhanBtn').addEventListener('click', applyAdhanCuts);
+      $('removeAdhanBtn').addEventListener('click', removeAutoAdhan);
+      $('fTitle').addEventListener('input', updateModalRefDurationHint);
+      $('applyRefDurBtn').addEventListener('click', () => {
+        const sec = parseInt($('applyRefDurBtn').dataset.refSec || '0', 10);
+        if (sec > 0) $('fDuration').value = durToStr(sec);
+      });
 
       // Main Tools
       $('smartPasteBtn').addEventListener('click', () => {
@@ -5155,7 +5777,7 @@
       });
 
       $('resetDayBtn').addEventListener('click', () => {
-        if (!confirm('هل تريد استعادة القالب الافتراضي لهذا اليوم؟ سيتم مسح تعديلات اليوم فقط.')) return;
+        if (!confirm('هل تريد تحميل القالب المحدّث لهذا اليوم (المطابق لمدد ديسمبر 2026 وميعاد القاهرة هذا المساء 19:30)؟ سيتم استبدال فقرات اليوم فقط.')) return;
         const dd = getDayData(state.currentDate);
         const prayers = calcCairoPrayers(state.currentDate);
         dd.prayers = { dhuhr: prayers.dhuhr, asr: prayers.asr, maghrib: prayers.maghrib, isha: prayers.isha };
@@ -5485,6 +6107,7 @@
       loadState();
       applyLogos();
       initDateDropdowns();
+      initProgramRefDatalist();
       renderFilterChips();
       bindEvents();
       renderAll();
