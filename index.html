@@ -525,6 +525,30 @@
       gap: 6px;
     }
 
+    .adhan-policy-note {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      background: #fff;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-top: 2px;
+    }
+
+    .dur-warn-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
     .adhan-mode-row label {
       font-size: 12px;
       font-weight: 700;
@@ -1939,10 +1963,14 @@
       <div class="adhan-mode-row">
         <label for="adhanModeSelect">طريقة حساب وقت الأذان داخل البرامج:</label>
         <select id="adhanModeSelect" class="input-ctrl">
-          <option value="natural_split">الوضع الطبيعي: الأذان في ميعاده بالثانية (سنعود + آذان + عدنا) بدون خصم</option>
+          <option value="natural_split">الوضع الطبيعي: سنعود + آذان + عدنا في ميعاده بالثانية (بدون خصم)</option>
           <option value="deduct_live">خيار بديل: خصم 5 د من البرامج المباشرة فقط</option>
           <option value="deduct_all">خيار بديل: خصم 5 د من أي برنامج مقطوع بالأذان</option>
         </select>
+        <div class="adhan-policy-note">
+          • <strong>داخل أي برنامج (مباشر / مسجل / تعليمي):</strong> يُدرَج تلقائياً <strong>سنعود (00:30) ← آذان + دعاء (04:00) ← عدنا (00:30)</strong> في ميعاده بالثانية مع الحفاظ على مدة البرنامج كاملة.<br />
+          • <strong>داخل فاصل تنويهات أو لوجو:</strong> يُدرَج <strong>فاصل ديني (00:30) ← آذان + دعاء (04:00)</strong> (مطابق لدفتر ديسمبر 2026، بدون سنعود وعدنا لعدم وجود برنامج متوقف).
+        </div>
       </div>
     </section>
 
@@ -1950,7 +1978,7 @@
     <section class="panel" aria-label="أدوات الإدارة والطباعة">
       <div class="actions-grid">
         <button type="button" class="btn btn-gold" id="smartPasteBtn">📋 لصق ذكي (واتساب / كشوف)</button>
-        <button type="button" class="btn btn-danger-soft" id="checkGapsBtn">🔍 فحص الفجوات والمدد (<span id="gapsCountSpan">0</span>)</button>
+        <button type="button" class="btn btn-danger-soft" id="checkGapsBtn">🔍 فحص الفجوات والمدد (<span id="gapsCountSpan">0</span>)<span id="durWarnSpan" class="dur-warn-pill" style="display:none"></span></button>
         <button type="button" class="btn btn-soft" id="addItemBtn">+ إضافة فقرة</button>
         <button type="button" class="btn btn-edu-soft" id="exportExcelBtn">📊 تحميل Excel (.xlsx)</button>
       </div>
@@ -2510,6 +2538,16 @@
         return { name: 'رياضة × رياضة', dur: 2700, alt: [2400], note: 'مرجع ديسمبر: 00:45:00' };
       }
 
+      // Educational lesson duration check (201/201 lessons in Oct–Dec 2026 = 00:30:00)
+      if (k.startsWith('ماده /') || k.includes('ازهري') || k.includes('بكالوريا') || k.includes('اعداديه') || /^برنامج تعليمي/.test(k)) {
+        return {
+          name: 'حلقة برامج تعليمية',
+          dur: 1800,
+          alt: [],
+          note: 'مرجع أكتوبر–ديسمبر 2026: 00:30:00 (201/201 حلقة) — عدّل فقط لو الكشف الورقي لليوم مختلف (مثل 27–29 د)'
+        };
+      }
+
       // Exact or strong substring match against extracted 70 recurring entries
       let found = DEC2026_REF_DURATIONS.find((r) => r.k === k);
       if (!found) {
@@ -2526,11 +2564,12 @@
     }
 
     /* Quick Educational Sheet Samples from 2–5 Jan 2027 */
+    /* Cross-checked Jan 2–5, 2027 educational logs against Oct–Dec 2026 Excel (49 sheets) */
     const EDU_SAMPLES = {
       sat2: `تفاصيل البرامج التعليمية للقناة الثالثة
 عن يوم: السبت الموافق: 2 / 1 / 2027
 
-اسم البرنامج: تنويه التعليمية
+اسم البرنامج: الآن البرامج التعليمية
 الجزء: -
 رقم الشريط: على السيرفر
 التقديم: -
@@ -2538,42 +2577,42 @@
 موضوع الحلقة: تنويه التعليمية
 الإخراج: -
 
-اسم البرنامج: فقه شافعي / [راجع الصف] / أزهري
+اسم البرنامج: فقه شافعي / ع / أزهري
 الجزء: الثاني
 رقم الشريط: 17866 / 124 ص 2
 التقديم: محمد عمارة
-المدة: 30 د*
+المدة: 30 د
 موضوع الحلقة: تطبيقات على باب الجنايات والحدود
 الإخراج: عبير وجدي
 
-اسم البرنامج: حديث / [راجع الصف] / أزهري
+اسم البرنامج: حديث / ث / أزهري
 الجزء: الثاني
 رقم الشريط: 22427 / 94 ص 2
-التقديم: عماد صقر
-المدة: 27 د
+التقديم: عماد فتحي
+المدة: 27 د*
 موضوع الحلقة: الحديث الثالث عشر
 الإخراج: محمد فؤاد
 
-اسم البرنامج: برمجة / 1ث بكالوريا
+اسم البرنامج: برمجة / 2ث بكالوريا
 الجزء: الرابع
 رقم الشريط: 21687 / 124 ص 4
 التقديم: إيهاب المصري
-المدة: 30 د*
+المدة: 30 د
 موضوع الحلقة: طريقة تقييم المواقع الإلكترونية
-الإخراج: زينب يحيى
+الإخراج: زينب بخيت
 
 اسم البرنامج: رياضيات / إعدادية
 الجزء: الثاني
 رقم الشريط: 13212 / 94 ص 2
 التقديم: محمد حسن
-المدة: 29 د
+المدة: 29 د*
 موضوع الحلقة: معادلات الخط المستقيم
 الإخراج: وداد أحمد`,
 
       sun3: `تفاصيل البرامج التعليمية للقناة الثالثة
 عن يوم: الأحد الموافق: 3 / 1 / 2027
 
-اسم البرنامج: تنويه التعليمية
+اسم البرنامج: الآن البرامج التعليمية
 الجزء: -
 رقم الشريط: على السيرفر
 التقديم: -
@@ -2581,42 +2620,42 @@
 موضوع الحلقة: تنويه التعليمية
 الإخراج: -
 
-اسم البرنامج: تجويد / [راجع الصف] / أزهري
+اسم البرنامج: تجويد / ع / أزهري
 الجزء: الرابع
 رقم الشريط: 14178 / 124 ص 4
 التقديم: صبري رجب
-المدة: 30 د*
+المدة: 30 د
 موضوع الحلقة: مراجعة عامة
 الإخراج: هيام سعد
 
-اسم البرنامج: أدب ونصوص / [راجع الصف] / أزهري
+اسم البرنامج: أدب ونصوص / ث / أزهري
 الجزء: الثاني
 رقم الشريط: 11989 / 64 ص 2
-التقديم: أحمد [راجع الاسم]
-المدة: 30 د*
+التقديم: أحمد العربي
+المدة: 30 د
 موضوع الحلقة: من فنون النثر المسرحية
 الإخراج: وداد أحمد
 
-اسم البرنامج: لغة إنجليزية / 1ث بكالوريا
+اسم البرنامج: لغة إنجليزية / 2ث بكالوريا
 الجزء: الثاني
 رقم الشريط: 14302 / 64 ص 2
 التقديم: خالد جوهر
-المدة: 27 د
+المدة: 27 د*
 موضوع الحلقة: Chapter (2)
-الإخراج: نجلاء ضو
+الإخراج: نجلاء فتحي
 
 اسم البرنامج: علوم / إعدادية
 الجزء: الثاني
 رقم الشريط: 14429 / 124 ص 2
 التقديم: محمد عبد القوي
-المدة: 27 د
+المدة: 27 د*
 موضوع الحلقة: الوراثة وتنوع الصفات
 الإخراج: عماد قابيل`,
 
       mon4: `تفاصيل البرامج التعليمية للقناة الثالثة
 عن يوم: الاثنين الموافق: 4 / 1 / 2027
 
-اسم البرنامج: تنويه التعليمية
+اسم البرنامج: الآن البرامج التعليمية
 الجزء: -
 رقم الشريط: على السيرفر
 التقديم: -
@@ -2624,42 +2663,42 @@
 موضوع الحلقة: تنويه التعليمية
 الإخراج: -
 
-اسم البرنامج: لغة عربية / [راجع الصف] / أزهري
+اسم البرنامج: لغة عربية / ع / أزهري
 الجزء: الثالث
 رقم الشريط: 262 / 124 ص 3
 التقديم: محمود ربيع
-المدة: 30 د*
+المدة: 30 د
 موضوع الحلقة: مراكز الحضارة الإسلامية والذكاء الاصطناعي
 الإخراج: إلهام يوسف
 
-اسم البرنامج: تفسير / [راجع الصف] / أزهري
+اسم البرنامج: تفسير / ث / أزهري
 الجزء: الأول
 رقم الشريط: 11278 / 94 ص 1
-التقديم: منال منيب
-المدة: 30 د*
+التقديم: منال شبيب
+المدة: 30 د
 موضوع الحلقة: سورة الطور
 الإخراج: أمينة جمال
 
 اسم البرنامج: لغة عربية / 1ث بكالوريا
 الجزء: الثالث
 رقم الشريط: 10946 / 124 ص 3
-التقديم: محمد حسين
-المدة: 30 د*
+التقديم: محمد حسين [راجع الاسم]
+المدة: 30 د
 موضوع الحلقة: ممنوع من الصرف
 الإخراج: هيام سعد
 
 اسم البرنامج: لغة عربية / إعدادية
 الجزء: EDU (126)
 رقم الشريط: على السيرفر (Share)
-التقديم: ناصر فارس
-المدة: 28 د
+التقديم: ناصر فارس [راجع الاسم]
+المدة: 28 د*
 موضوع الحلقة: مراجعة نحوية
 الإخراج: سامح شوقي`,
 
       tue5: `تفاصيل البرامج التعليمية للقناة الثالثة
 عن يوم: الثلاثاء الموافق: 5 / 1 / 2027
 
-اسم البرنامج: تنويه التعليمية
+اسم البرنامج: الآن البرامج التعليمية
 الجزء: -
 رقم الشريط: على السيرفر
 التقديم: -
@@ -2667,43 +2706,71 @@
 موضوع الحلقة: تنويه التعليمية
 الإخراج: -
 
-اسم البرنامج: فقه مالكي / [راجع الصف] / أزهري
+اسم البرنامج: فقه مالكي / ع / أزهري
 الجزء: EDU (178)
 رقم الشريط: على السيرفر (Share)
-التقديم: علي حسن
-المدة: 30 د*
+التقديم: علي حسين
+المدة: 30 د
 موضوع الحلقة: الوصية
 الإخراج: سامح شوقي
 
-اسم البرنامج: فقه حنفي / [راجع الصف] / أزهري
+اسم البرنامج: فقه حنفي / ث / أزهري
 الجزء: الثالث
 رقم الشريط: 16378 / 94 ص 3
-التقديم: عمارة عبد المعطي
-المدة: 28 د
+التقديم: عمارة عبد اللطيف
+المدة: 28 د*
 موضوع الحلقة: كتاب الطلاق
-الإخراج: علياء وصيف
+الإخراج: لمياء وفيق
 
 اسم البرنامج: رياضيات / 1ث بكالوريا
 الجزء: الأول
 رقم الشريط: 10384 / 124 ص 1
-التقديم: أحمد الشربيني
-المدة: 30 د*
+التقديم: أحمد الشربيني [راجع الاسم]
+المدة: 30 د
 موضوع الحلقة: الزاوية في الوضع القياسي
 الإخراج: سماح رمضان
 
 اسم البرنامج: دراسات / إعدادية
 الجزء: EDU (132)
 رقم الشريط: على السيرفر (Share)
-التقديم: أشرف كمال
-المدة: 30 د*
+التقديم: أشرف كمال [راجع الاسم]
+المدة: 30 د
 موضوع الحلقة: مراجعة عامة
-الإخراج: رانيا ياسين`,
+الإخراج: رانيا ياسين [راجع الاسم]`,
 
-      pipe: `تنويه التعليمية | على السيرفر | 30 ثانية | تنويه التعليمية
-فقه شافعي / أزهري | الجزء الثاني | 17866 / 124 ص 2 | 30 د | تقديم: محمد عمارة | تطبيقات على باب الجنايات والحدود | إخراج: عبير وجدي
-حديث / أزهري | الجزء الثاني | 22427 / 94 ص 2 | 27 د | تقديم: عماد صقر | الحديث الثالث عشر | إخراج: محمد فؤاد
-برمجة / 1ث بكالوريا | الجزء الرابع | 21687 / 124 ص 4 | 30 د | تقديم: إيهاب المصري | طريقة تقييم المواقع الإلكترونية | إخراج: زينب يحيى
+      pipe: `الآن البرامج التعليمية | على السيرفر | 30 ثانية | تنويه التعليمية
+فقه شافعي / ع / أزهري | الجزء الثاني | 17866 / 124 ص 2 | 30 د | تقديم: محمد عمارة | تطبيقات على باب الجنايات والحدود | إخراج: عبير وجدي
+حديث / ث / أزهري | الجزء الثاني | 22427 / 94 ص 2 | 27 د | تقديم: عماد فتحي | الحديث الثالث عشر | إخراج: محمد فؤاد
+برمجة / 2ث بكالوريا | الجزء الرابع | 21687 / 124 ص 4 | 30 د | تقديم: إيهاب المصري | طريقة تقييم المواقع الإلكترونية | إخراج: زينب بخيت
 رياضيات / إعدادية | الجزء الثاني | 13212 / 94 ص 2 | 29 د | تقديم: محمد حسن | معادلات الخط المستقيم | إخراج: وداد أحمد`
+    };
+
+    /* Pre-built verified Jan 2–5, 2027 educational blocks so 'استعادة القالب' keeps real sheets! */
+    const VERIFIED_JAN_EDU = {
+      '2027-01-02': [
+        { title: 'فقه شافعي / ع / أزهري', part: 'الثاني', source: '17866 / 124 ص 2', dur: '00:30:00', presenter: 'محمد عمارة', topic: 'تطبيقات على باب الجنايات والحدود', director: 'عبير وجدي', notes: 'تم التحقق من الصف والمخرج من إكسيل ديسمبر 2026' },
+        { title: 'حديث / ث / أزهري', part: 'الثاني', source: '22427 / 94 ص 2', dur: '00:27:00', presenter: 'عماد فتحي', topic: 'الحديث الثالث عشر', director: 'محمد فؤاد', notes: 'راجع المدة: بالكشف 27 د (الإكسيل 30 د) • بالدفتر عماد فتحي' },
+        { title: 'برمجة / 2ث بكالوريا', part: 'الرابع', source: '21687 / 124 ص 4', dur: '00:30:00', presenter: 'إيهاب المصري', topic: 'طريقة تقييم المواقع الإلكترونية', director: 'زينب بخيت', notes: 'تم التحقق: 2ث بكالوريا وإخراج زينب بخيت' },
+        { title: 'رياضيات / إعدادية', part: 'الثاني', source: '13212 / 94 ص 2', dur: '00:29:00', presenter: 'محمد حسن', topic: 'معادلات الخط المستقيم', director: 'وداد أحمد', notes: 'راجع المدة: بالكشف 29 د (الإكسيل 30 د)' }
+      ],
+      '2027-01-03': [
+        { title: 'تجويد / ع / أزهري', part: 'الرابع', source: '14178 / 124 ص 4', dur: '00:30:00', presenter: 'صبري رجب', topic: 'مراجعة عامة', director: 'هيام سعد', notes: 'تم التحقق من الصف والأسماء من إكسيل ديسمبر 2026' },
+        { title: 'أدب ونصوص / ث / أزهري', part: 'الثاني', source: '11989 / 64 ص 2', dur: '00:30:00', presenter: 'أحمد العربي', topic: 'من فنون النثر المسرحية', director: 'وداد أحمد', notes: 'تم التحقق: تقديم أحمد العربي' },
+        { title: 'لغة إنجليزية / 2ث بكالوريا', part: 'الثاني', source: '14302 / 64 ص 2', dur: '00:27:00', presenter: 'خالد جوهر', topic: 'Chapter (2)', director: 'نجلاء فتحي', notes: 'راجع المدة: بالكشف 27 د • إخراج نجلاء فتحي' },
+        { title: 'علوم / إعدادية', part: 'الثاني', source: '14429 / 124 ص 2', dur: '00:27:00', presenter: 'محمد عبد القوي', topic: 'الوراثة وتنوع الصفات', director: 'عماد قابيل', notes: 'راجع المدة: بالكشف 27 د (الإكسيل 30 د)' }
+      ],
+      '2027-01-04': [
+        { title: 'لغة عربية / ع / أزهري', part: 'الثالث', source: '262 / 124 ص 3', dur: '00:30:00', presenter: 'محمود ربيع', topic: 'مراكز الحضارة الإسلامية والذكاء الاصطناعي', director: 'إلهام يوسف', notes: 'تم التحقق من إكسيل ديسمبر 2026' },
+        { title: 'تفسير / ث / أزهري', part: 'الأول', source: '11278 / 94 ص 1', dur: '00:30:00', presenter: 'منال شبيب', topic: 'سورة الطور', director: 'أمينة جمال', notes: 'تم التحقق من أكتوبر–نوفمبر 2026' },
+        { title: 'لغة عربية / 1ث بكالوريا', part: 'الثالث', source: '10946 / 124 ص 3', dur: '00:30:00', presenter: 'محمد حسين [راجع الاسم]', topic: 'ممنوع من الصرف', director: 'هيام سعد', notes: 'راجع اسم المقدم ورقم الشريط مع أصل الكشف' },
+        { title: 'لغة عربية / إعدادية', part: 'EDU (126)', source: 'على السيرفر (Share)', dur: '00:28:00', presenter: 'ناصر فارس [راجع الاسم]', topic: 'مراجعة نحوية', director: 'سامح شوقي', notes: 'راجع المدة: بالكشف 28 د (الإكسيل 30 د)' }
+      ],
+      '2027-01-05': [
+        { title: 'فقه مالكي / ع / أزهري', part: 'EDU (178)', source: 'على السيرفر (Share)', dur: '00:30:00', presenter: 'علي حسين', topic: 'الوصية', director: 'سامح شوقي', notes: 'تم التحقق: علي حسين (EDU178)' },
+        { title: 'فقه حنفي / ث / أزهري', part: 'الثالث', source: '16378 / 94 ص 3', dur: '00:28:00', presenter: 'عمارة عبد اللطيف', topic: 'كتاب الطلاق', director: 'لمياء وفيق', notes: 'راجع المدة: بالكشف 28 د • إخراج لمياء وفيق' },
+        { title: 'رياضيات / 1ث بكالوريا', part: 'الأول', source: '10384 / 124 ص 1', dur: '00:30:00', presenter: 'أحمد الشربيني [راجع الاسم]', topic: 'الزاوية في الوضع القياسي', director: 'سماح رمضان', notes: 'راجع رقم الشريط واسم المقدم' },
+        { title: 'دراسات / إعدادية', part: 'EDU (132)', source: 'على السيرفر (Share)', dur: '00:30:00', presenter: 'أشرف كمال [راجع الاسم]', topic: 'مراجعة عامة', director: 'رانيا ياسين [راجع الاسم]', notes: 'راجع الأسماء مع أصل الكشف' }
+      ]
     };
 
     /* ==================== UTILITY FUNCTIONS ==================== */
@@ -3287,11 +3354,31 @@
       push('07:30:00', '00:00:30', 'لوجو القناة', 'promo', 'Server', { isPromo: true });
       push('07:30:30', '00:04:00', 'القرآن الكريم', 'recorded', '2725 /94');
       push('07:34:30', '00:00:30', 'الآن البرامج التعليمية', 'edu', 'على السيرفر', { isPromo: true, eduSlot: 0, topic: 'تنويه التعليمية' });
-      push('07:35:00', '00:30:00', 'برنامج تعليمي (1) — أزهري', 'edu', 'Server', { eduSlot: 1 });
-      push('08:05:00', '00:30:00', 'برنامج تعليمي (2) — أزهري', 'edu', 'Server', { eduSlot: 2 });
-      push('08:35:00', '00:30:00', 'برنامج تعليمي (3) — ثانوي/بكالوريا', 'edu', 'Server', { eduSlot: 3 });
-      push('09:05:00', '00:30:00', 'برنامج تعليمي (4) — إعدادي', 'edu', 'Server', { eduSlot: 4 });
-      push('09:35:00', preMorningGap, 'لوجو وأغنية بلادي وتنويه البرامج', 'promo', 'Server', { isPromo: true });
+      const janEdu = VERIFIED_JAN_EDU[dateKey];
+      let eduCur = timeStrToSec('07:35:00');
+      if (janEdu && janEdu.length) {
+        janEdu.forEach((ed, idx) => {
+          push(secToTimeStr(eduCur), ed.dur, ed.title, 'edu', ed.source, {
+            part: ed.part,
+            presenter: ed.presenter,
+            topic: ed.topic,
+            director: ed.director,
+            notes: ed.notes,
+            eduSlot: idx + 1
+          });
+          eduCur += parseDurationToSec(ed.dur) || 1800;
+        });
+      } else {
+        push('07:35:00', '00:30:00', 'برنامج تعليمي (1) — أزهري', 'edu', 'Server', { eduSlot: 1 });
+        push('08:05:00', '00:30:00', 'برنامج تعليمي (2) — أزهري', 'edu', 'Server', { eduSlot: 2 });
+        push('08:35:00', '00:30:00', 'برنامج تعليمي (3) — ثانوي/بكالوريا', 'edu', 'Server', { eduSlot: 3 });
+        push('09:05:00', '00:30:00', 'برنامج تعليمي (4) — إعدادي', 'edu', 'Server', { eduSlot: 4 });
+        eduCur = timeStrToSec('09:35:00');
+      }
+      const morningStartSec = timeStrToSec(morningStart);
+      if (morningStartSec > eduCur) {
+        push(secToTimeStr(eduCur), durToStr(morningStartSec - eduCur), 'لوجو وأغنية بلادي وتنويه البرامج', 'promo', 'Server', { isPromo: true });
+      }
       push(morningStart, morningDur, 'صباح القاهرة', 'live', 'S7', { locked: true, notes: 'مرجع ديسمبر: 01:50:00' });
 
       let cur = timeStrToSec(morningStart) + (parseDurationToSec(morningDur) || 6600);
@@ -3494,7 +3581,7 @@
         if (pSec === null) continue;
         const adhanMatch = sorted.find((it) => {
           if (it.type !== 'adhan') return false;
-          if (/^(سنعود|عدنا)/.test((it.title || '').trim())) return false;
+          if (/^(سنعود|عدنا|فاصل ديني)/.test((it.title || '').trim())) return false;
           return Math.abs(timeStrToSec(it.start) - pSec) <= 3600;
         });
         if (!adhanMatch) {
@@ -3720,22 +3807,44 @@
       const filtered = [];
       for (const it of items) {
         if (it.isAutoAdhan) continue;
-        if (it._splitBaseId && filtered.length) {
-          const prev = filtered[filtered.length - 1];
-          if (prev._splitBaseId === it._splitBaseId) {
-            prev.duration = prev._originalDur || (prev.duration + it.duration + (it._deducted || 0));
-            prev.title = prev._originalTitle || prev.title.replace(/\s*\(ج[12]\)$/, '');
-            delete prev._splitBaseId;
-            delete prev._originalDur;
-            delete prev._originalTitle;
-            delete prev._deducted;
-            continue;
-          }
-        }
         filtered.push({ ...it });
       }
       sortItems(filtered);
-      return filtered;
+      // Multi-pass merge for 2-way or 3-way splits (e.g., movie spanning two prayers)
+      const merged = [];
+      for (const it of filtered) {
+        if (it._splitBaseId && merged.length) {
+          const prev = merged[merged.length - 1];
+          if (prev._splitBaseId === it._splitBaseId) {
+            prev.duration = prev.duration + it.duration + (it._deducted || 0);
+            prev.title = prev._originalTitle || prev.title.replace(/\s*\(ج\d+\)$/, '');
+            if (prev._wasLocked !== undefined) prev.locked = prev._wasLocked;
+            if (prev._originalDur !== undefined) {
+              prev._originalDur = prev.duration;
+            }
+            continue;
+          }
+        }
+        merged.push(it);
+      }
+      // Clean temporary split markers on restored items
+      for (const it of merged) {
+        if (it._splitBaseId) {
+          it.title = it._originalTitle || it.title.replace(/\s*\(ج\d+\)$/, '');
+          if (it._wasLocked !== undefined) it.locked = it._wasLocked;
+          delete it._splitBaseId;
+          delete it._originalDur;
+          delete it._originalTitle;
+          delete it._deducted;
+          delete it._wasLocked;
+        }
+      }
+      sortItems(merged);
+      return merged;
+    }
+
+    function clearAdhanSnapshot(dd) {
+      if (dd && dd._preAdhanSnapshot) delete dd._preAdhanSnapshot;
     }
 
     function removeAutoAdhan() {
@@ -3745,7 +3854,22 @@
         showToast('لا توجد صفوف أذان تلقائية حالياً لفكّها.');
         return;
       }
+      if (dd._preAdhanSnapshot) {
+        try {
+          const restored = JSON.parse(dd._preAdhanSnapshot);
+          if (Array.isArray(restored) && restored.length) {
+            dd.items = restored;
+            delete dd._preAdhanSnapshot;
+            sortItems(dd.items);
+            saveState();
+            renderAll();
+            showToast('↩️ تمت إزالة صفوف الأذان وإرجاع البرامج والفواصل لحالتها الأصلية تماماً.');
+            return;
+          }
+        } catch (e) { /* fall back to stripAndMergeAutoAdhan */ }
+      }
       dd.items = stripAndMergeAutoAdhan(dd.items);
+      delete dd._preAdhanSnapshot;
       saveState();
       renderAll();
       showToast('↩️ تمت إزالة صفوف الأذان التلقائية وإرجاع البرامج لمددها الأصلية.');
@@ -3759,7 +3883,20 @@
       const crew = ensureDayCrew(dd);
       const adhanTapeRef = (crew.adhanTapeText || DEFAULT_ADHAN_TAPE).split('|')[0].trim();
 
-      let working = stripAndMergeAutoAdhan(dd.items);
+      // Start from clean pre-adhan snapshot if no manual edits occurred since last apply; else strip/merge cleanly
+      let working;
+      const hasAuto = dd.items.some((it) => it.isAutoAdhan || it._splitBaseId);
+      if (hasAuto && dd._preAdhanSnapshot) {
+        try {
+          working = JSON.parse(dd._preAdhanSnapshot);
+        } catch (e) {
+          working = stripAndMergeAutoAdhan(dd.items);
+        }
+      } else {
+        working = stripAndMergeAutoAdhan(dd.items);
+        dd._preAdhanSnapshot = JSON.stringify(working);
+      }
+      sortItems(working);
 
       const adhanList = [
         { key: 'dhuhr', name: 'الظهر', time: prayers.dhuhr, skip: isFriday },
@@ -3769,6 +3906,8 @@
       ].filter((p) => !p.skip);
 
       let insertedCount = 0;
+      let withBookendsCount = 0;
+      let inPromoCount = 0;
 
       for (const p of adhanList) {
         const pSec = clockStrToRawSec(p.time);
@@ -3777,6 +3916,7 @@
         // Skip if an existing manual adhan/prayer block covers [pSec-600, pSec+600] (e.g., Friday prayer / Ramadan Iftar)
         const alreadyCovered = working.some((it) => {
           if (it.type !== 'adhan') return false;
+          if (/^(سنعود|عدنا|فاصل ديني)/.test((it.title || '').trim())) return false;
           const s = timeStrToSec(it.start);
           const e = s + it.duration;
           return pSec >= s - 600 && pSec <= e + 600;
@@ -3795,7 +3935,7 @@
         const tStart = timeStrToSec(target.start);
         const tEnd = tStart + target.duration;
         const adhanDur = 240; // 00:04:00
-        const leadSec = 30;   // سنعود 00:00:30 before exact prayer time
+        const leadSec = 30;   // سنعود (أو فاصل ديني) 00:00:30 before exact prayer time
         const tailSec = 30;   // عدنا 00:00:30 after adhan
         const adhanTotalBlock = leadSec + adhanDur + tailSec; // 300s (00:05:00)
 
@@ -3803,11 +3943,17 @@
           (mode === 'deduct_live' && target.type === 'live') ||
           (mode === 'deduct_all');
 
-        const isPromoOrTight = target.type === 'promo' || (pSec - tStart < 90) || (tEnd - pSec < 330);
+        const isPromo = (target.type === 'promo');
+        // In natural_split mode, ANY real program with >= 30s elapsed before prayer gets full سنعود + آذان + عدنا
+        // (because part2Dur = target.duration - part1Dur = (tEnd - pSec) + 30s >= 31s — NEVER loses natural duration!)
+        // In deduct modes, ensure at least 60s remains for part2 after deducting 5 min.
+        const canBookendProgram = !isPromo && (pSec - tStart >= leadSec) && (
+          shouldDeduct ? (tEnd - (pSec + adhanDur + tailSec) >= 60) : (tEnd > pSec)
+        );
 
-        const makeAdhanRows = (withBookends) => {
+        const makeAdhanRows = (kind) => {
           const rows = [];
-          if (withBookends) {
+          if (kind === 'bookends') {
             rows.push({
               id: uid(),
               start: secToTimeStr(pSec - leadSec),
@@ -3817,6 +3963,24 @@
               source: 'Server',
               presenter: '',
               topic: `فاصل ما قبل آذان ${p.name}`,
+              director: '',
+              notes: '',
+              type: 'adhan',
+              locked: true,
+              isPromo: false,
+              eduSlot: null,
+              isAutoAdhan: true
+            });
+          } else if (kind === 'fasel') {
+            rows.push({
+              id: uid(),
+              start: secToTimeStr(pSec - leadSec),
+              duration: leadSec,
+              title: 'فاصل ديني',
+              part: '',
+              source: 'Server',
+              presenter: '',
+              topic: `فاصل ديني قبل آذان ${p.name}`,
               director: '',
               notes: '',
               type: 'adhan',
@@ -3843,7 +4007,7 @@
             eduSlot: null,
             isAutoAdhan: true
           });
-          if (withBookends) {
+          if (kind === 'bookends') {
             rows.push({
               id: uid(),
               start: secToTimeStr(pSec + adhanDur),
@@ -3865,20 +4029,57 @@
           return rows;
         };
 
-        let replaceCount = 1;
         let replacement = [];
         let resumeCursor = pSec + adhanDur;
 
-        if (isPromoOrTight) {
-          // Place exact 4-min adhan inside promo/edge without unnecessary سنعود/عدنا
-          // Always absorb inside flexible promo/filler blocks so downstream shows don't shift unnecessarily
-          const preDur = pSec - tStart;
-          const absorbHere = shouldDeduct || target.type === 'promo';
-          const postDur = absorbHere ? Math.max(0, tEnd - (pSec + adhanDur)) : Math.max(0, tEnd - pSec);
+        if (canBookendProgram) {
+          // FULL 5-part split around exact prayer time: [ج1] -> [سنعود] -> [آذان + دعاء] -> [عدنا] -> [ج2]
+          const baseId = target._splitBaseId || uid();
+          const origTitle = (target._originalTitle || target.title).replace(/\s*\(ج\d+\)$/, '');
+          const origLocked = target._wasLocked !== undefined ? target._wasLocked : Boolean(target.locked);
+          const part1Dur = (pSec - leadSec) - tStart;
+          const part2Start = pSec + adhanDur + tailSec;
+          const naturalPart2Dur = target.duration - part1Dur;
+          const part2Dur = shouldDeduct ? Math.max(60, tEnd - part2Start) : naturalPart2Dur;
+          const deducted = shouldDeduct ? adhanTotalBlock : 0;
+
+          const part1 = {
+            ...target,
+            id: uid(),
+            duration: part1Dur,
+            title: `${origTitle} (ج1)`,
+            _splitBaseId: baseId,
+            _originalDur: target._originalDur || target.duration,
+            _originalTitle: origTitle,
+            _wasLocked: origLocked
+          };
+          const adhanRows = makeAdhanRows('bookends');
+          if (shouldDeduct) adhanRows[1].notes += ' • مخصوم 5 د من البرنامج';
+          const part2 = {
+            ...target,
+            id: uid(),
+            start: secToTimeStr(part2Start),
+            duration: part2Dur,
+            title: `${origTitle} (ج2)`,
+            locked: false,
+            _splitBaseId: baseId,
+            _originalDur: target._originalDur || target.duration,
+            _originalTitle: origTitle,
+            _deducted: deducted,
+            _wasLocked: origLocked
+          };
+          replacement = [part1, ...adhanRows, part2];
+          resumeCursor = part2Start + part2Dur;
+          withBookendsCount++;
+        } else if (isPromo) {
+          // Inside a promo/filler: insert فاصل ديني (30s if space) + آذان + دعاء (04:00), absorbing inside promo
+          const hasFaselSpace = (pSec - tStart >= leadSec);
+          const preDur = hasFaselSpace ? (pSec - leadSec - tStart) : (pSec - tStart);
+          const postDur = Math.max(0, tEnd - (pSec + adhanDur));
           if (preDur > 0) {
             replacement.push({ ...target, id: uid(), duration: preDur });
           }
-          replacement.push(...makeAdhanRows(false));
+          replacement.push(...makeAdhanRows(hasFaselSpace ? 'fasel' : 'none'));
           if (postDur > 0) {
             replacement.push({
               ...target,
@@ -3889,73 +4090,66 @@
             });
             resumeCursor = pSec + adhanDur + postDur;
           }
+          inPromoCount++;
         } else {
-          // Full program cleanly split around exact prayer time:
-          // [ج1 ends pSec-30] -> [سنعود pSec-30] -> [آذان pSec] -> [عدنا pSec+240] -> [ج2 starts pSec+270]
-          const baseId = uid();
-          const origTitle = target.title.replace(/\s*\(ج[12]\)$/, '');
-          const part1Dur = (pSec - leadSec) - tStart;
-          const part2Start = pSec + adhanDur + tailSec;
-          const naturalPart2Dur = target.duration - part1Dur; // FULL natural duration preserved!
-          const part2Dur = shouldDeduct
-            ? Math.max(60, tEnd - part2Start)
-            : naturalPart2Dur;
-          const deducted = shouldDeduct ? adhanTotalBlock : 0;
-
-          const part1 = {
-            ...target,
-            id: uid(),
-            duration: part1Dur,
-            title: `${origTitle} (ج1)`,
-            _splitBaseId: baseId,
-            _originalDur: target.duration,
-            _originalTitle: origTitle
-          };
-          const adhanRows = makeAdhanRows(true);
-          if (shouldDeduct) {
-            adhanRows[1].notes += ' • مخصوم 5 د من البرنامج';
+          // Edge case on a real program where prayer hits in the very first 0–29s (no room for ج1 + سنعود):
+          // Shift the full program cleanly to start right after الآذان (and put فاصل ديني 30s if space in previous promo)
+          const hasPreLead = idx > 0 && working[idx - 1].type === 'promo' && !working[idx - 1].locked && working[idx - 1].duration >= leadSec;
+          if (hasPreLead && pSec - tStart === 0) {
+            working[idx - 1].duration -= leadSec;
+            if (working[idx - 1].duration <= 0) working.splice(idx - 1, 1);
+            replacement.push(...makeAdhanRows('fasel'));
+            replacement.push({ ...target, id: uid(), start: secToTimeStr(pSec + adhanDur), locked: false });
+            resumeCursor = pSec + adhanDur + target.duration;
+            inPromoCount++;
+          } else {
+            const preDur = pSec - tStart;
+            if (preDur > 0) {
+              replacement.push({ ...target, id: uid(), duration: preDur, locked: false });
+            }
+            replacement.push(...makeAdhanRows('none'));
+            const postDur = shouldDeduct ? Math.max(0, tEnd - (pSec + adhanDur)) : Math.max(0, tEnd - pSec);
+            if (postDur > 0) {
+              replacement.push({
+                ...target,
+                id: uid(),
+                start: secToTimeStr(pSec + adhanDur),
+                duration: postDur,
+                locked: false
+              });
+              resumeCursor = pSec + adhanDur + postDur;
+            }
+            inPromoCount++;
           }
-          const part2 = {
-            ...target,
-            id: uid(),
-            start: secToTimeStr(part2Start),
-            duration: part2Dur,
-            title: `${origTitle} (ج2)`,
-            locked: false,
-            _splitBaseId: baseId,
-            _originalDur: target.duration,
-            _originalTitle: origTitle,
-            _deducted: deducted
-          };
-          replacement = [part1, ...adhanRows, part2];
-          resumeCursor = part2Start + part2Dur;
         }
 
-        replacement.forEach((r) => state.flashIds.add(r.id));
-        working.splice(idx, replaceCount, ...replacement);
-        insertedCount++;
+        // Handle edge case where prev promo was shrunk and idx shifted by 1
+        const liveIdx = working.indexOf(target);
+        if (liveIdx !== -1) {
+          replacement.forEach((r) => state.flashIds.add(r.id));
+          working.splice(liveIdx, 1, ...replacement);
+          insertedCount++;
 
-        // Ripple unlocked subsequent items when needed, absorbing extra minutes from flexible promo/filler blocks!
-        if (!shouldDeduct || (isPromoOrTight && pSec + adhanDur > tEnd)) {
+          // Ripple unlocked subsequent items when needed, absorbing extra minutes from flexible promo/filler blocks!
           let cursor = resumeCursor;
-          for (let j = idx + replacement.length; j < working.length; j++) {
+          let j = liveIdx + replacement.length;
+          while (j < working.length) {
             const nxt = working[j];
             if (nxt.locked) break;
             const ns = timeStrToSec(nxt.start);
-            if (cursor <= ns) break; // Slack absorbed cleanly!
+            if (cursor <= ns) break;
             const deficit = cursor - ns;
             if (nxt.type === 'promo') {
-              // Shrink or drop flexible filler (logo/promos) so real programs & locked anchors stay on time
               const absorb = Math.min(deficit, nxt.duration);
               nxt.duration -= absorb;
               if (nxt.duration <= 0) {
                 working.splice(j, 1);
-                j--;
                 continue;
               }
             }
             nxt.start = secToTimeStr(cursor);
             cursor += nxt.duration;
+            j++;
           }
         }
       }
@@ -3968,12 +4162,10 @@
       if (insertedCount === 0) {
         showToast('لا توجد مواقيت أذان جديدة لإدراجها أو تم ضبطها مسبقاً.');
       } else {
-        const modeTxt = mode === 'natural_split'
-          ? 'في ميعادها الطبيعي بالثانية مع الحفاظ على مدد البرامج كاملة'
-          : mode === 'deduct_live'
-            ? 'مع خصم 5 د من البرامج المباشرة فقط'
-            : 'مع خصم 5 د من كل برنامج مقطوع';
-        showToast(`🕌 تم إدراج ${insertedCount} أذان ${modeTxt}`);
+        const parts = [];
+        if (withBookendsCount) parts.push(`${withBookendsCount} داخل برامج (بسنعود وعدنا)`);
+        if (inPromoCount) parts.push(`${inPromoCount} داخل فاصل/حافة (بفاصل ديني بدون سنعود وعدنا)`);
+        showToast(`🕌 تم إدراج ${insertedCount} أذان في ميعاده: ${parts.join(' • ')}`, 4200);
       }
     }
 
@@ -4404,14 +4596,16 @@
           return it;
         });
 
-        // Adjust buffer promo directly after educational block to protect locked morning show!
+        // Adjust or remove buffer promo directly after educational block to protect locked morning show!
         if (bufferAfterEdu) {
-          const bufObj = kept.find((x) => x.id === bufferAfterEdu.id);
-          if (bufObj) {
+          const bufIdx = kept.findIndex((x) => x.id === bufferAfterEdu.id);
+          if (bufIdx !== -1) {
             const avail = nextAfterEduStart - cursor;
             if (avail > 0) {
-              bufObj.start = secToTimeStr(cursor);
-              bufObj.duration = avail;
+              kept[bufIdx].start = secToTimeStr(cursor);
+              kept[bufIdx].duration = avail;
+            } else {
+              kept.splice(bufIdx, 1);
             }
           }
         }
@@ -4419,6 +4613,7 @@
         dd.items = [...kept, ...inserted];
       }
 
+      clearAdhanSnapshot(dd);
       sortItems(dd.items);
       state.flashIds = new Set(newIds);
       saveState();
@@ -4541,7 +4736,8 @@
       const groups = new Map();
       const order = [];
       for (const it of dd.items || []) {
-        if (it.type === 'adhan' || it.type === 'promo' || it.type === 'edu') continue;
+        if (it.type === 'adhan' || it.type === 'promo') continue;
+        if (it.type === 'edu' && (it.isPromo || /^(الآن البرامج التعليمية|الان البرامج التعليميه|تنويه التعليمية|برومو التعليمية)/.test((it.title || '').trim()))) continue;
         const gKey = it._splitBaseId ? `split:${it._splitBaseId}` : `item:${it.id}`;
         if (!groups.has(gKey)) {
           groups.set(gKey, { items: [], totalDur: 0, title: (it._originalTitle || it.title || '').replace(/\s*\(ج[12]\)$/, '') });
@@ -5342,6 +5538,7 @@
         state.flashIds.add(newItem.id);
       }
 
+      clearAdhanSnapshot(dd);
       sortItems(dd.items);
       saveState();
       closeModal('itemModal');
@@ -5419,7 +5616,17 @@
 
       // Analysis
       const { sorted, issues, conflictIds } = analyzeSchedule(dd.items);
+      const durMismatchesMain = analyzeDurationRefs(dd, state.currentDate);
       $('gapsCountSpan').textContent = String(issues.length);
+      const dwEl = $('durWarnSpan');
+      if (dwEl) {
+        if (durMismatchesMain.length > 0) {
+          dwEl.textContent = `مدد: ${durMismatchesMain.length}`;
+          dwEl.style.display = 'inline-flex';
+        } else {
+          dwEl.style.display = 'none';
+        }
+      }
 
       let totalSec = 0, liveSec = 0, eduSec = 0, lockedCount = 0;
       for (const it of sorted) {
@@ -5777,10 +5984,11 @@
       });
 
       $('resetDayBtn').addEventListener('click', () => {
-        if (!confirm('هل تريد تحميل القالب المحدّث لهذا اليوم (المطابق لمدد ديسمبر 2026 وميعاد القاهرة هذا المساء 19:30)؟ سيتم استبدال فقرات اليوم فقط.')) return;
+        if (!confirm('هل تريد تحميل القالب المحدّث لهذا اليوم (مدد ديسمبر 2026 + القاهرة هذا المساء 19:30 + كشوف التعليمية المؤكدة لأيام 2–5 يناير)؟ سيتم استبدال فقرات اليوم فقط.')) return;
         const dd = getDayData(state.currentDate);
         const prayers = calcCairoPrayers(state.currentDate);
         dd.prayers = { dhuhr: prayers.dhuhr, asr: prayers.asr, maghrib: prayers.maghrib, isha: prayers.isha };
+        clearAdhanSnapshot(dd);
         dd.items = buildTemplateSchedule(getActiveMapType(state.currentDate), state.currentDate);
         saveState();
         renderAll();
@@ -5849,6 +6057,7 @@
         } else if (act === 'delete') {
           if (it.locked && !confirm(`«${it.title}» فقرة مثبّتة بالقفل الزمني (🔒). هل أنت متأكد من حذفها؟`)) return;
           if (!it.locked && !confirm(`حذف «${it.title}» من جدول اليوم؟`)) return;
+          clearAdhanSnapshot(dd);
           dd.items.splice(idx, 1);
           saveState();
           renderAll();
